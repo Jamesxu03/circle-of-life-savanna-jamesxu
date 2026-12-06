@@ -1,0 +1,110 @@
+[
+[
+"Title",
+"04 · M3 — closing the circle: nutrients from the dead return to the grass"
+],
+[
+"Text",
+"Skeleton notebook; every code cell has been run in Wolfram 15.0.1 (about two minutes; the Lyapunov cell is the slow one). Replace the prompts with your own explanation."
+],
+[
+"Text",
+"Questions this notebook answers: What happens to the lions, and to the irregular behaviour, when dead grazers and lions return nutrients to the grass? Does the answer depend on how the return is written down? What are the assumptions of the return term, and where is its weak point?"
+],
+[
+"Section",
+"Setup"
+],
+[
+"Input",
+"If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get[\"00_common.wl\"]; pars"
+],
+[
+"Section",
+"Three ways to build the feedback"
+],
+[
+"Text",
+"(1) Instantaneous: the carrying capacity is 1 + rho (d1 y + d2 z). (2) A nutrient pool n with turnover m, capacity 1 + rho n. (3) Growth-rate form: nutrients speed regrowth and leave capacity alone. rho = 0 recovers M2 in all three."
+],
+[
+"Input",
+"{circleInstantEqs[rho, pars], circleEqs[rho, m, pars], circleRateEqs[rho, pars]} // Column"
+],
+[
+"Text",
+"Your notes: write the dimensional form of the term, say which of the three you take as the main model and why, and name the weak point (for example: where does the nutrient go when it is not taken up?)."
+],
+[
+"Section",
+"Mean lions against rho"
+],
+[
+"Input",
+"u0 = {0.8, 0.15, 9.};\nrhos = {0., 0.25, 0.5, 0.75, 0.85, 1., 1.25, 1.5, 2., 2.6, 3.};\nzInstant = {#, meanZ3[circleInstantEqs[#, pars], u0, 30000, 10000]} & /@ rhos;\nzPool = {#, meanZ4[circleEqs[#, 0.1, pars], u0, 30000, 10000, pars]} & /@ rhos;\nzRate = {#, meanZ3[circleRateEqs[#, pars], u0, 30000, 10000]} & /@ rhos;\nGrid[Prepend[Transpose[{rhos, Round[zInstant[[All, 2]], 0.01], Round[zPool[[All, 2]], 0.01], Round[zRate[[All, 2]], 0.01]}],\n  {\"rho\", \"instantaneous\", \"pool m = 0.1\", \"growth rate\"}], Frame -> All]"
+],
+[
+"Section",
+"Largest Lyapunov exponent against rho"
+],
+[
+"Input",
+"rhosL = {0., 0.25, 0.5, 0.75, 1., 1.5, 2.};\nlamInstant = {#, lyapVar[chain[0, 1 + # (d1 y + d2 z), 0, 0], {x, y, z}, pars, u0]} & /@ rhosL;\nlamPool = {#, lyapVar[Join[chain[0, 1 + # n, 0, 0], {0.1 (d1 y + d2 z - n)}], {x, y, z, n}, pars, Append[u0, 0.15]]} & /@ rhosL;\nlamRate = {#, lyapVar[{(1 + # (d1 y + d2 z)) x (1 - x) - f1[x] y, f1[x] y - f2[y] z - d1 y, f2[y] z - d2 z}, {x, y, z}, pars, u0]} & /@ rhosL;\nGrid[Prepend[Transpose[{rhosL, Round[lamInstant[[All, 2]], 0.0001], Round[lamPool[[All, 2]], 0.0001], Round[lamRate[[All, 2]], 0.0001]}],\n  {\"rho\", \"instantaneous\", \"pool m = 0.1\", \"growth rate\"}], Frame -> All]"
+],
+[
+"Section",
+"F9: two stacked panels"
+],
+[
+"Input",
+"leg = {\"instantaneous\", \"pool, m = 0.1\", \"growth rate\"};\nfigM3 = GraphicsColumn[{\n   ListLinePlot[{zInstant, zPool, zRate}, PlotMarkers -> Automatic, PlotLegends -> Placed[leg, {0.8, 0.75}], PlotRange -> {0, All},\n    FrameLabel -> {\"rho\", \"mean lions\"}, AspectRatio -> 0.4, Evaluate[figStyle], ImageSize -> 600],\n   ListLinePlot[{lamInstant, lamPool, lamRate}, PlotMarkers -> Automatic, PlotRange -> All, GridLines -> {None, {0}},\n    FrameLabel -> {\"rho\", \"largest Lyapunov exponent\"}, AspectRatio -> 0.4, Evaluate[figStyle], ImageSize -> 600]}, ImageSize -> 650]"
+],
+[
+"Text",
+"Your notes: for each of the three forms, what happens to the lions and to the largest Lyapunov exponent as rho grows? Compare with what enrichment did in notebook 03."
+],
+[
+"Section",
+"Which modelling choices matter (the table stays in the notebook)"
+],
+[
+"Input",
+"grazerOnly[rho_] := Thread[{x'[t], y'[t], z'[t]} == (chain[0, 1 + rho d1 y, 0, 0] /. pars /. toT)];\nlionOnly[rho_] := Thread[{x'[t], y'[t], z'[t]} == (chain[0, 1 + rho d2 z, 0, 0] /. pars /. toT)];\nvariants = {\n   {\"instantaneous\", meanZ3[circleInstantEqs[#, pars], u0, 30000, 10000] &},\n   {\"pool, m = 10\", meanZ4[circleEqs[#, 10., pars], u0, 30000, 10000, pars] &},\n   {\"pool, m = 1\", meanZ4[circleEqs[#, 1., pars], u0, 30000, 10000, pars] &},\n   {\"pool, m = 0.1\", meanZ4[circleEqs[#, 0.1, pars], u0, 30000, 10000, pars] &},\n   {\"pool, m = 0.003\", meanZ4[circleEqs[#, 0.003, pars], u0, 30000, 10000, pars] &},\n   {\"growth-rate form\", meanZ3[circleRateEqs[#, pars], u0, 30000, 10000] &},\n   {\"grazer carcasses only\", meanZ3[grazerOnly[#], u0, 30000, 10000] &},\n   {\"lion carcasses only\", meanZ3[lionOnly[#], u0, 30000, 10000] &}};\nGrid[Prepend[{#[[1]], Round[#[[2]][1.], 0.01], Round[#[[2]][2.], 0.01]} & /@ variants, {\"variant\", \"mean lions, rho = 1\", \"mean lions, rho = 2\"}], Frame -> All, Alignment -> Left]"
+],
+[
+"Text",
+"Your notes: which choice changes the answer most (the turnover of the pool, or whose carcasses count)? One sentence in the report, the table here."
+],
+[
+"Section",
+"An additive return (the form Danby suggests, with this report's weights)"
+],
+[
+"Text",
+"Danby suggests fertilisation as a variation on his three-level chain: add a term linear in the animal populations to the plant equation. Here that is rho (d1 y + d2 z) added to the grass equation. Compare it with the three forms above, and find where it stops being bounded."
+],
+[
+"Input",
+"addRhs[rho_] := chain[0, 1, 0, 0] + {rho (d1 y + d2 z), 0, 0};\naddEqs[rho_] := Thread[{x'[t], y'[t], z'[t]} == (addRhs[rho] /. pars /. toT)];\nGrid[Prepend[{#, Round[meanZ3[addEqs[#], u0, 30000, 10000], 0.01], Round[lyapVar[addRhs[#], {x, y, z}, pars, u0], 0.0001]} & /@ {0., 0.25, 0.5, 1.},\n  {\"rho\", \"mean lions\", \"largest Lyapunov exponent\"}], Frame -> All]"
+],
+[
+"Input",
+"(* the additive return in log variables (the herd swings over many decades). withLions = False drops the lion equation.\n   Returns {rho, time reached, herd at half that time, herd at that time, largest herd, mean lions over the second half}.\n   The run stops early if the herd passes 10^6. *)\naddLog[rv_, u_, T_, withLions_] := Module[{s, te, la, lb, lc, ml, ts},\n   s = Quiet[NDSolveValue[{\n       la'[t] == (1 - Exp[la[t]] - a1 Exp[lb[t]]/(1 + b1 Exp[la[t]]) + rv (d1 Exp[lb[t]] + If[withLions, d2 Exp[lc[t]], 0]) Exp[-la[t]] /. pars),\n       lb'[t] == (a1 Exp[la[t]]/(1 + b1 Exp[la[t]]) - If[withLions, a2 Exp[lc[t]]/(1 + b2 Exp[lb[t]]), 0] - d1 /. pars),\n       lc'[t] == If[withLions, (a2 Exp[lb[t]]/(1 + b2 Exp[lb[t]]) - d2 /. pars), 0],\n       la[0] == Log[u[[1]]], lb[0] == Log[u[[2]]], lc[0] == Log[u[[3]]],\n       WhenEvent[lb[t] > Log[10.^6], \"StopIntegration\"]}, {la, lb, lc}, {t, 0, T}, MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9]];\n   te = s[[1]][\"Domain\"][[1, 2]]; ts = Subdivide[te/2, te, 4000];\n   {rv, Round[te], Exp[s[[2]][te/2]], Exp[s[[2]][te]], Exp[Max[s[[2]] /@ Subdivide[0, te, 8000]]], If[withLions, Mean[Exp[s[[3]] /@ ts]], 0]}];\nGrid[Prepend[addLog[#, u0, 20000, True] & /@ {0.9, 1., 1.05, 1.1, 1.15, 1.2, 1.5},\n  {\"rho\", \"time reached\", \"herd at half time\", \"herd at the end\", \"largest herd\", \"mean lions\"}], Frame -> All]"
+],
+[
+"Input",
+"(* the same without lions, from two starts *)\nGrid[Prepend[Join[addLog[#, {0.8, 0.15, 1.}, 4000, False] & /@ {0.9, 0.95, 1., 1.05}, addLog[#, {0.3, 0.5, 1.}, 4000, False] & /@ {0.9, 1.}],\n  {\"rho\", \"time reached\", \"herd at half time\", \"herd at the end\", \"largest herd\", \"mean lions\"}], Frame -> All]"
+],
+[
+"Text",
+"Your notes: for which values of rho does the herd stay bounded, with and without lions? Write d(x + y)/dt for the lion-free pair and say what rho = 1 means. Why can lions hold the herd down a little beyond rho = 1? The weights rho d1 and rho d2 are this notebook's choice, not Danby's; check his wording in the printed book."
+],
+[
+"Section",
+"Export"
+],
+[
+"Input",
+"saveFig[\"F9_M3_nutrient_return\", figM3]"
+]
+]

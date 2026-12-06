@@ -1,0 +1,218 @@
+[
+[
+"Title",
+"05 · Interventions — poaching, culling, and the requirement"
+],
+[
+"Text",
+"Skeleton notebook; every code cell has been run in Wolfram 15.0.1 (about six minutes in all; the design chart and the scoreboard are the slow cells). Replace the prompts with your own explanation."
+],
+[
+"Text",
+"Questions this notebook answers: At what poaching rates do the lions disappear, and at what rates can they come back? What does culling the grazers do to the lions? Which combinations of kappa, q and c meet the requirement for a pride, for the nominal parameters and for parameters drawn at random?"
+],
+[
+"Section",
+"Setup"
+],
+[
+"Input",
+"If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get[\"00_common.wl\"]; pars"
+],
+[
+"Section",
+"Poaching thresholds at kappa = 1"
+],
+[
+"Text",
+"Four numbers: where the coexistence point becomes stable (lower Hopf root), where it loses stability (qH), where it disappears (qSN), and the lowest q at which lions already in the reserve are lost, against the q at which lions released into a lion-free reserve can establish (qInv)."
+],
+[
+"Input",
+"qTicks = {{0, \"0\"}, {0.002, \"0.002\"}, {0.004, \"0.004\"}, {0.006, \"0.006\"}};\nqH = vv /. FindRoot[maxRe[1., vv], {vv, 0.0064, 0.0068}];\nqLow = vv /. FindRoot[maxRe[1., vv], {vv, 0.0030, 0.0035}];\nqS = qSN[1] /. pars;\nqI = qInv[pars];\n<|\"qH\" -> qH, \"lower Hopf\" -> qLow, \"qSN\" -> qS, \"qInv\" -> qI|>"
+],
+[
+"Input",
+"figEig = Plot[maxRe[1., qv], {qv, 0, 0.0073}, PlotPoints -> 60, PlotRange -> {{0, 0.0075}, {-0.1, 0.11}}, FrameTicks -> {{Automatic, None}, {qTicks, None}},\n  GridLines -> {{qLow, qI, qH, qS}, {0}}, FrameLabel -> {\"q (extra lion mortality)\", \"largest real part\"},\n  Epilog -> {Text[\"qL\", {qLow + 0.00005, 0.1}, {-1, 0}], Text[\"qInv\", {qI + 0.00005, 0.08}, {-1, 0}],\n    Text[\"qH\", {qH - 0.00005, 0.1}, {1, 0}], Text[\"qSN\", {qS - 0.00005, 0.08}, {1, 0}]},\n  PlotStyle -> Black, Evaluate[figStyle]]"
+],
+[
+"Text",
+"Your notes: what does a negative largest real part mean here, and why is the stable window (lower Hopf to qH) not the same as the range of q where the coexistence point exists (0 to qSN)? What does qInv say that qH does not?"
+],
+[
+"Section",
+"Runs either side of qH"
+],
+[
+"Text",
+"Start 1% off the coexistence point and run 40,000 time units; the figure shows lions on a linear axis for the first 3,000 units only. The runs use log variables because the lions get very small."
+],
+[
+"Input",
+"logRun[u0_, qv_, T_] := NDSolveValue[{\n    la'[t] == (1 - Exp[la[t]] - a1 Exp[lb[t]]/(1 + b1 Exp[la[t]]) /. pars),\n    lb'[t] == (a1 Exp[la[t]]/(1 + b1 Exp[la[t]]) - a2 Exp[lc[t]]/(1 + b2 Exp[lb[t]]) - d1 /. pars),\n    lc'[t] == (a2 Exp[lb[t]]/(1 + b2 Exp[lb[t]]) - d2 - qv /. pars),\n    la[0] == Log[u0[[1]]], lb[0] == Log[u0[[2]]], lc[0] == Log[u0[[3]]]},\n   lc, {t, 0, T}, MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];\nrunBelow = logRun[1.01 fp3[1., 0.0065], 0.0065, 40000];\nrunAbove = logRun[1.01 fp3[1., 0.0067], 0.0067, 40000];\nfigRuns = Plot[{Exp[runBelow[tt]], Exp[runAbove[tt]]}, {tt, 0, 3000}, PlotPoints -> 600, MaxRecursion -> 1, PlotRange -> All,\n  PlotStyle -> {Black, {Red, Dashing[0.02]}}, PlotLegends -> Placed[{\"q = 0.0065\", \"q = 0.0067\"}, {0.62, 0.62}],\n  FrameLabel -> {\"time\", \"lions\"}, Evaluate[figStyle]]"
+],
+[
+"Text",
+"Your notes: what does each run do over the first 3,000 units, and how would you find out how long the one above qH takes to lose its lions? Why is a run a better test of the threshold than reading it off the eigenvalue plot?"
+],
+[
+"Section",
+"Stepwise sweep up and down"
+],
+[
+"Text",
+"Up: q = 0 to 0.0072 in steps of 0.0003, carrying the state with a small multiplicative nudge. Down: from the lion-free state, q = 0.0070 to 0.0002 in steps of 0.0004, with lions floored at 10^-6 at each step so that they can return if the dynamics allow it."
+],
+[
+"Input",
+"sweepUp = Module[{u = holdL[{0.8, 0.15, 9.}, 0, 1, 30000, 10000, pars][[1]], r, out = {}},\n   Do[r = holdL[kick[u], qv, 1, 30000, 10000, pars]; u = r[[1]]; AppendTo[out, {qv, r[[2]], u}], {qv, 0.0003 Range[0, 24]}];\n   out];\nsweepDown = Module[{u = holdL[{0.5, 0.3, 1.*^-6}, 0.0076, 1, 30000, 10000, pars][[1]], r, out = {}},\n   Do[r = holdL[floor6[u], qv, 1, 60000, 30000, pars]; u = r[[1]]; AppendTo[out, {qv, r[[2]], u}], {qv, Range[0.0070, 0.0002, -0.0004]}];\n   out];\n{Round[sweepUp[[All, {1, 2}]], 0.0001], Round[sweepDown[[All, {1, 2}]], 0.0001]}"
+],
+[
+"Input",
+"figLoop = ListLinePlot[{sweepUp[[All, {1, 2}]], sweepDown[[All, {1, 2}]]}, PlotMarkers -> {Automatic, 6}, PlotRange -> {{0, 0.0075}, {-0.4, 11.5}},\n  PlotStyle -> {Black, {Red, Dashing[0.02]}}, PlotLegends -> Placed[{\"q increasing\", \"q decreasing\"}, {0.7, 0.3}], FrameTicks -> {{Automatic, None}, {qTicks, None}},\n  GridLines -> {{qH, qI}, None}, FrameLabel -> {\"q (extra lion mortality)\", \"mean lions\"}, Evaluate[figStyle]]"
+],
+[
+"Text",
+"Your notes (caption): read off where the lions are lost going up and where they return coming down. Say in the caption that the down sweep floors the lions at 10^-6 at every step and uses coarse steps, so the return point is approximate. Which of the two thresholds should a manager plan around?"
+],
+[
+"Section",
+"The herd indicator"
+],
+[
+"Text",
+"The herd at the coexistence point is fixed by the lions' own balance: y*(q) = (d2 + q)/(a2 - b2 (d2 + q)). The lions z*(q) come from fp3. The dots show the mean herd on the attractor actually reached: from each up-sweep state (q from 0 to 0.0066 in steps of 0.0006), a 30,000-unit run, averaged over the last 10,000 units. This section sits after the sweep because it uses the sweep's states."
+],
+[
+"Input",
+"herdStar[qv_] := (d2 + qv)/(a2 - b2 (d2 + qv)) /. pars;\nzStar[qv_?NumericQ] := With[{f = fp3[1., qv]}, If[MissingQ[f], Indeterminate, f[[3]]]];\nfigInd = Module[{avgY},\n  avgY = Table[Module[{r = SelectFirst[sweepUp, Abs[#[[1]] - qv] < 10^-9 &], s},\n     s = NDSolveValue[{\n        la'[t] == (1 - Exp[la[t]] - a1 Exp[lb[t]]/(1 + b1 Exp[la[t]]) /. pars),\n        lb'[t] == (a1 Exp[la[t]]/(1 + b1 Exp[la[t]]) - a2 Exp[lc[t]]/(1 + b2 Exp[lb[t]]) - d1 /. pars),\n        lc'[t] == (a2 Exp[lb[t]]/(1 + b2 Exp[lb[t]]) - d2 - qv /. pars),\n        la[0] == Log[r[[3, 1]]], lb[0] == Log[r[[3, 2]]], lc[0] == Log[r[[3, 3]]]},\n       lb, {t, 0, 30000}, MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];\n     {qv, Mean[Exp[s /@ Subdivide[20000., 30000., 4000]]]}], {qv, 0.0006 Range[0, 11]}];\n  GraphicsRow[{\n    Legended[Show[Plot[herdStar[qv], {qv, 0, 0.0073}, PlotStyle -> Black, GridLines -> {{qH}, None}],\n     ListPlot[avgY, PlotStyle -> Directive[Red, PointSize[0.02]]],\n     FrameLabel -> {\"q (extra lion mortality)\", \"grazers y\"}, FrameTicks -> {{Automatic, None}, {qTicks, None}}, Evaluate[figStyle]],\n     Placed[SwatchLegend[{Red, Black}, {\"average herd on the attractor\", \"herd at the coexistence point\"}], {0.4, 0.85}]],\n    Plot[zStar[qv], {qv, 0, 0.0073}, PlotPoints -> 60, PlotRange -> {0, 12}, FrameLabel -> {\"q (extra lion mortality)\", \"lions z*\"}, FrameTicks -> {{Automatic, None}, {qTicks, None}}, PlotStyle -> Black, GridLines -> {{qH}, None}, Evaluate[figStyle]]},\n   ImageSize -> 800]]"
+],
+[
+"Text",
+"Your notes: as q rises towards the threshold, which of the two quantities changes and which barely moves? If a manager could count only one of them each year, which gives warning?"
+],
+[
+"Section",
+"Animation of the sweep"
+],
+[
+"Text",
+"The state point (mean lions) moves along the up-and-down path over the bifurcation diagram: the lions' coexistence branch is solid where the point is stable (largest real part below zero) and dashed otherwise, and the lion-free state is the line z = 0."
+],
+[
+"Input",
+"branchPts = Table[With[{f = fp3[1., qv]}, If[MissingQ[f], Nothing, {qv, f[[3]], maxRe[1., qv] < 0}]], {qv, Range[0., 0.0073, 0.0001]}];\nbranchRuns = Split[branchPts, #1[[3]] === #2[[3]] &];\nbranchRuns = Table[If[j < Length[branchRuns], Append[branchRuns[[j]], First[branchRuns[[j + 1]]]], branchRuns[[j]]], {j, Length[branchRuns]}];\nbranchGr = Graphics[{\n    {Gray, Thick, Line[{{0, 0}, {0.0078, 0}}]},\n    Table[{Black, If[run[[1, 3]], Thickness[0.006], Directive[Thickness[0.004], Dashing[0.02]]], Line[run[[All, {1, 2}]]]}, {run, branchRuns}]},\n   Frame -> True, FrameTicks -> {{Automatic, None}, {qTicks, None}}, PlotRange -> {{0, 0.0078}, {-0.6, 11.5}}, AspectRatio -> 0.7,\n   FrameLabel -> {\"q (extra lion mortality)\", \"mean lions\"}, Evaluate[figStyle]];\npathPts = Join[sweepUp[[All, {1, 2}]], sweepDown[[All, {1, 2}]]];\nnUp = Length[sweepUp];\nframeAt[i_] := Show[branchGr, Graphics[{{GrayLevel[0.6], Line[pathPts[[;; i]]]},\n     {If[i <= nUp, Red, RGBColor[0, 0.35, 0.8]], EdgeForm[Black], Disk[pathPts[[i]], {0.00012, 0.3}]}}],\n   PlotLabel -> Style[If[i <= nUp, \"q increasing, q = \", \"q decreasing, q = \"] <> ToString[NumberForm[pathPts[[i, 1]], {5, 4}]], 12]];\nframes = Table[frameAt[i], {i, Length[pathPts]}];\niAfter = First@Flatten@Position[sweepUp[[All, 2]], _?(# < 0.5 &), {1}, Heads -> False];\nfigStrip3 = GraphicsRow[frames[[{1, iAfter - 1, iAfter}]], ImageSize -> 1000];\n{Length[frames], iAfter, sweepUp[[iAfter, 1]]}"
+],
+[
+"Input",
+"If[! DirectoryQ[\"figures\"], CreateDirectory[\"figures\"]];\nExport[\"figures/poaching_sweep.gif\", frames, \"DisplayDurations\" -> 0.25]"
+],
+[
+"Input",
+"figStrip3"
+],
+[
+"Text",
+"Your notes: the report figure is the three-frame strip (start, the last step before the cliff, the first step after). The GIF is for the notebook and the talk. Describe what a manager watching only the lion count would have seen just before the cliff."
+],
+[
+"Section",
+"Culling grazers"
+],
+[
+"Input",
+"zCull[cv_?NumericQ] := With[{f = fp3[1., 0., cv, pars]}, If[MissingQ[f], 0., f[[3]]]];\ncStable = cv /. FindRoot[maxRe[1., 0., cv, pars], {cv, 0.30, 0.38}];\ncZero = (f1[First[fp3[1., 0., 0., pars]]] - d1) /. pars;\nfigCull = Plot[zCull[cv], {cv, 0, 0.85}, PlotPoints -> 60, PlotRange -> {0, 11}, GridLines -> {{cStable, cZero}, None}, PlotStyle -> Black,\n  FrameLabel -> {\"c (extra grazer mortality)\", \"lions at the coexistence point\"}, Evaluate[figStyle]];\n{cStable, cZero, figCull}"
+],
+[
+"Text",
+"Your notes: z* falls to zero at c of about 0.785, but the coexistence point is stable only from c of about 0.34. What does the run look like between the two? Is culling ever a safe way to protect lions on its own?"
+],
+[
+"Section",
+"Final mean lions for four (kappa, c) pairs"
+],
+[
+"Input",
+"umNom = unmanaged[pars];\ncullRows = {{1., 0.2}, {1., 0.4}, {1.15, 0.2}, {1.25, 0.4}};\ncullTable = Table[{r[[1]], r[[2]], Last@hold[umNom[\"state\"], 0, r[[1]], 3000, 500, 0, r[[2]], pars]}, {r, cullRows}];\nGrid[Prepend[{#[[1]], #[[2]], Round[#[[3]], 0.01]} & /@ cullTable, {\"kappa\", \"c\", \"mean lions, final 500\"}], Frame -> All]"
+],
+[
+"Text",
+"Your notes: compare with the unmanaged mean (the same run with c = 0). Which of the four would you keep, and what does your answer depend on?"
+],
+[
+"Section",
+"The requirement and the scoreboard"
+],
+[
+"Text",
+"A pride is kept when the final-500 mean of lions is more than half of the unmanaged mean, for the same parameter set. The nominal column starts from several phases on the unmanaged attractor; the draws column uses parameters drawn within 20% of nominal."
+],
+[
+"Input",
+"nDraws = 200;   (* quoted shares should use 2000: the scatter is about 3 points at 200 draws and 1 point at 2000 *)\nSeedRandom[2026];\ndraws = Table[draw[], nDraws];\nums = unmanaged /@ draws;\nkeep = Flatten@Position[ums, _?(#[\"pride\"] &), {1}, Heads -> False];\nns = nominalStarts[20];\nrows = {{\"baseline\", 1, 0, 0}, {\"poach q=0.003\", 1, 0.003, 0}, {\"poach q=0.006\", 1, 0.006, 0},\n   {\"enrich k=1.15\", 1.15, 0, 0}, {\"enrich k=1.25\", 1.25, 0, 0}, {\"lean k=0.7\", 0.7, 0, 0},\n   {\"lean k=0.7 + q=0.003\", 0.7, 0.003, 0}, {\"cull c=0.2\", 1, 0, 0.2}, {\"cull c=0.4\", 1, 0, 0.4},\n   {\"k=1.25 + c=0.4\", 1.25, 0, 0.4}, {\"k=1.15 + c=0.2\", 1.15, 0, 0.2}, {\"k=1.25 + c=0.2\", 1.25, 0, 0.2}};\nscoreRows = Table[Module[{nm, kp, qp, cp, nom, sh},\n    {nm, kp, qp, cp} = rw;\n    nom = Table[Last@hold[st[\"state\"], qp, kp, 3000, 500, 0, cp, pars], {st, ns}];\n    sh = N@Mean@Boole@Table[meetsFrom[ums[[i]], kp, qp, cp, draws[[i]]], {i, keep}];\n    {nm, Mean[nom], N@Mean@Boole[# > ns[[1]][\"mean\"]/2 & /@ nom], sh}], {rw, rows}];\nGrid[Prepend[{#[[1]], Round[#[[2]], 0.01], ToString[Round[100 #[[3]]]] <> \"%\", ToString[Round[100 #[[4]], 0.1]] <> \"%\"} & /@ scoreRows,\n  {\"intervention\", \"final-500 mean lions (nominal)\", \"share of nominal starts meeting it\", \"share of draws meeting it\"}], Frame -> All, Alignment -> Left]"
+],
+[
+"Text",
+"Your notes: which interventions pass the requirement for the nominal parameters but fail for a sizeable share of draws, and what does that say about trusting the nominal run? How many of the 200 draws had a pride at all, and why are the others excluded?"
+],
+[
+"Section",
+"F8: the design chart"
+],
+[
+"Text",
+"Counts out of the first nCell draws that have a pride (nCell = 30 here), for kappa from 0.3 to 1.4 and q from 0 to 0.007 (about 70 seconds). The black outline marks cells where all 10 nominal starts meet the requirement."
+],
+[
+"Input",
+"nCell = 30;   (* 200 for the report: about eight minutes; with 30 a share is good to about 4 points near 95 percent *)\nks = Range[0.3, 1.4, 0.1];\nqs = Range[0., 0.007, 0.001];\nkeepN = Take[keep, UpTo[nCell]]; nUse = Length[keepN];\ndesignGrid = Table[Total@Boole@Table[meetsFrom[ums[[i]], kv, qv, 0, draws[[i]]], {i, keepN}], {qv, qs}, {kv, ks}];\nns10 = nominalStarts[10];\ndesignNom = Table[Total@Boole@Table[meetsFrom[st, kv, qv, 0, pars], {st, ns10}], {qv, qs}, {kv, ks}];\n{designGrid, designNom}"
+],
+[
+"Input",
+"tickStr[v_] := StringReplace[ToString[Round[v, 0.001]], \".\" ~~ EndOfString -> \"\"];\nfigF8 = ArrayPlot[designGrid, DataReversed -> True,\n  ColorFunction -> (ColorData[\"BlueGreenYellow\"][#/nUse] &), ColorFunctionScaling -> False,\n  PlotLegends -> BarLegend[{ColorData[\"BlueGreenYellow\"][#/nUse] &, {0, nUse}}, LegendLabel -> \"draws meeting (of \" <> ToString[nUse] <> \")\"],\n  FrameTicks -> {{Table[{j, tickStr[qs[[j]]]}, {j, Length[qs]}], None}, {Table[{i, tickStr[ks[[i]]]}, {i, Length[ks]}], None}},\n  FrameLabel -> {\"q (extra lion mortality)\", \"kappa (relative carrying capacity)\"}, AspectRatio -> 0.65,\n  Epilog -> {\n    Table[Text[Style[designGrid[[j, i]], 9, If[designGrid[[j, i]] < nUse/2, White, Black]], {i - 0.5, j - 0.5}], {j, Length[qs]}, {i, Length[ks]}],\n    Table[If[designNom[[j, i]] == Length[ns10], {EdgeForm[{Black, Thickness[0.004]}], FaceForm[], Rectangle[{i - 1, j - 1}, {i, j}]}, Nothing],\n     {j, Length[qs]}, {i, Length[ks]}]},\n  Evaluate[figStyle], ImageSize -> 600]"
+],
+[
+"Text",
+"Your notes: describe the region where the requirement is met, its shape in the (kappa, q) plane, and where the nominal set and the random draws disagree."
+],
+[
+"Section",
+"Reintroduction (optional)"
+],
+[
+"Text",
+"Optional. After lions are lost the reserve sits on the lion-free cycle. Release z0 lions at 40 random phases of that cycle at q = 0.002 and count the releases that establish (final-500 mean above 4.53 after 5,000 units). With 40 phases the shares are noisy."
+],
+[
+"Input",
+"free = NDSolveValue[{Thread[{x'[t], y'[t]} == (rm2[1] /. pars /. {x -> x[t], y -> y[t]})], x[0] == 0.5, y[0] == 0.2}, {x, y}, {t, 0, 3000},\n   MaxSteps -> Infinity, PrecisionGoal -> 10, AccuracyGoal -> 12];\nSeedRandom[11];\nphases = 2000. + RandomReal[{0, 19.8015}, 40];\nzRel = {2, 4, 6, 7, 8, 9, 10, 11, 12};\nshareRel = Table[N@Mean@Boole@Table[Last[hold[{free[[1]][ph], free[[2]][ph], z0}, 0.002, 1, 5000, 500, 0, 0, pars]] > 4.53, {ph, phases}], {z0, zRel}];\nGrid[Prepend[Transpose[{zRel, shareRel}], {\"released lions z0\", \"share established\"}], Frame -> All]"
+],
+[
+"Text",
+"Your notes: why does a release that is too small fail, and why does one that is too large also fail? Compare with qInv from the thresholds section."
+],
+[
+"Section",
+"Interactive"
+],
+[
+"Text",
+"Drag kappa, q and c and watch the phase projection and the lion series for a 3,000-unit run from (0.8, 0.15, 9)."
+],
+[
+"Input",
+"Manipulate[\n Module[{sol = run[{0.8, 0.15, 9.}, qM, kapM, 3000, cM, pars]},\n  GraphicsRow[{\n    ParametricPlot[{sol[[1]][tt], sol[[2]][tt]}, {tt, 0, 3000}, PlotPoints -> 1500, PlotRange -> {{0, 1.5}, {0, 0.5}}, Frame -> True, Axes -> False,\n     FrameLabel -> {\"grass x\", \"grazers y\"}, ImageSize -> 260],\n    Plot[sol[[3]][tt], {tt, 0, 3000}, PlotPoints -> 1500, PlotRange -> {0, All}, Frame -> True, Axes -> False,\n     FrameLabel -> {\"time\", \"lions z\"}, ImageSize -> 260]}]],\n {{kapM, 1., \"kappa\"}, 0.4, 1.4}, {{qM, 0., \"q\"}, 0, 0.007}, {{cM, 0., \"c\"}, 0, 0.5},\n ContinuousAction -> False, SaveDefinitions -> True]"
+],
+[
+"Text",
+"Your notes: set q = 0.0067 and watch the lions run out; set kappa = 1.25 and c = 0.4 and compare with the scoreboard row."
+],
+[
+"Section",
+"Export"
+],
+[
+"Input",
+"figF7 = GraphicsColumn[{Show[figEig, ImageSize -> 600], Show[figRuns, ImageSize -> 600], figStrip3}, ImageSize -> 800, Spacings -> 20];\n{saveFig[\"F7_poaching\", figF7], saveFig[\"F7b_herd_indicator\", figInd], saveFig[\"F7c_poaching_loop\", figLoop], saveFig[\"F7d_culling\", figCull], saveFig[\"F8_design_chart\", figF8]}"
+]
+]

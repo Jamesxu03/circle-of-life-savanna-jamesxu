@@ -1,0 +1,429 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     21419,        420]
+NotebookOptionsPosition[     16643,        359]
+NotebookOutlinePosition[     16985,        374]
+CellTagsIndexPosition[     16942,        371]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["03 \[CenterDot] M2 \[LongDash] the full chain: grass, grazers, lions", \
+"Title",ExpressionUUID->"854690a1-1e4c-41d0-a843-cd41c8dddc52"],
+
+Cell["\<\
+Skeleton notebook; every code cell has been run in Wolfram 15.0.1 (about four \
+minutes in all; the Lyapunov cells are the slow ones). Replace the prompts \
+with your own explanation.\
+\>", "Text",ExpressionUUID->"b38de401-2837-4d15-a107-7b007c42cee9"],
+
+Cell["\<\
+Questions this notebook answers: Is the chain without saturation ever \
+unsteady? What do lions do to the stability of the grass and grazer pair? \
+What happens to the lions as the pasture is enriched, and why? Is the \
+irregular behaviour chaos, and how would you measure it?\
+\>", "Text",ExpressionUUID->"e6a4b82a-0f9e-43fb-a649-3035c42ae6e8"],
+
+Cell["Setup", "Section",ExpressionUUID->"d1386991-3f1c-47ad-8e6f-f92960a9751e"],
+
+Cell["\<\
+If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get[\"00_common.wl\
+\"]; pars\
+\>", "Input",ExpressionUUID->"ecbd1ed7-34a9-4701-90ad-d8846d536ad3"],
+
+Cell["\<\
+The chain without saturation (Danby's three-level chain, with this report's \
+rates)\
+\>", "Section",ExpressionUUID->"4ae42144-5e62-4558-9ce8-a043dec3284a"],
+
+Cell["\<\
+Set b1 = b2 = 0. There is one coexistence point; a Lyapunov function of \
+Volterra's form shows every positive start goes to it.\
+\>", "Text",ExpressionUUID->"d721753b-d984-49d5-93c1-68ef97990302"],
+
+Cell["\<\
+noSat = chain[0, k, 0, 0] /. {b1 -> 0, b2 -> 0};
+ptNoSat = First[Solve[{noSat[[1]]/x == 0, noSat[[2]]/y == 0, noSat[[3]]/z == \
+0}, {x, y, z}]] // Simplify;
+{noSat, ptNoSat, ptNoSat /. pars}\
+\>", "Input",ExpressionUUID->"85046537-9909-4d72-8e06-4a9e2413375d"],
+
+Cell["\<\
+(* Volterra's function V, summed over the three levels, and its rate of \
+change along the flow *)
+Module[{xs0, ys0, zs0, V},
+ {xs0, ys0, zs0} = {x, y, z} /. ptNoSat;
+ V = (x - xs0 - xs0 Log[x/xs0]) + (y - ys0 - ys0 Log[y/ys0]) + (z - zs0 - zs0 \
+Log[z/zs0]);
+ Simplify[D[V, {{x, y, z}}] . noSat + (x - xs0)^2/k]]\
+\>", "Input",ExpressionUUID->"b8699dfb-3d41-4568-aabf-9dc146f25dc3"],
+
+Cell["\<\
+Your notes: what does the cell above return, and what does that say about \
+dV/dt? What further step is needed before you can conclude that every \
+positive start goes to the coexistence point? Compare with what Danby states.\
+\
+\>", "Text",ExpressionUUID->"f00f06d7-eefc-4930-a3b4-83dce16f53b7"],
+
+Cell["The coexistence point with saturation, and its stability", "Section",ExpressionUUID->"6e834c58-065b-4b3d-8807-b0302ea284c3"],
+
+Cell["{fp3[1., 0.], eig3[1., 0., 0, pars]}", "Input",ExpressionUUID->"5f3d38ab-417f-4c0a-a922-532375e9591e"],
+
+Cell["\<\
+(* three values of kappa: where lions can first live (z* = 0, closed form), \
+the Hopf point of the pair without lions, the Hopf point of the chain *)
+ystar = d2/(a2 - b2 d2) /. pars;
+kapLions = xs/(1 - a1 ystar/(1 + b1 xs)) /. pars;
+kapH3 = kv /. FindRoot[maxRe[kv, 0], {kv, 0.75, 0.80}];
+{kapLions, kapH /. pars, kapH3}\
+\>", "Input",ExpressionUUID->"79ce3c72-d984-4616-b3e8-2aed1dd935fb"],
+
+Cell["\<\
+figEig = Plot[maxRe[kv, 0], {kv, 0.25, 1.2}, FrameLabel -> {\"kappa\", \
+\"largest real part of the eigenvalues\"},
+  GridLines -> {{kapH /. pars, kapH3}, {0}}, PlotRange -> All, \
+Evaluate[figStyle]]\
+\>", "Input",ExpressionUUID->"bbcc8422-58b9-4b50-9a83-a8951b1ee5e8"],
+
+Cell["\<\
+Your notes: compare the two Hopf values. Why does adding a top predator \
+change where the pair starts to cycle? Look at where the grass equilibrium \
+sits relative to the tip of the grass hump, with and without lions.\
+\>", "Text",ExpressionUUID->"886f7c9a-7e95-43e0-a8f2-b4e81b66fbc8"],
+
+Cell["The attractor at kappa = 1", "Section",ExpressionUUID->"d5e48b4a-8a59-46ad-b96a-aa919ad1ece9"],
+
+Cell["\<\
+sol1 = run[{0.8, 0.15, 9.}, 0, 1, 9000];
+figSeries = Plot[sol1[[3]][t], {t, 5000, 9000}, FrameLabel -> {\"time\", \
+\"lions\"}, PlotRange -> All, PlotPoints -> 400, AspectRatio -> 0.35, \
+Evaluate[figStyle], ImageSize -> 600]\
+\>", "Input",ExpressionUUID->"84b74cf2-750e-4c88-929f-ef8b8ac7d04e"],
+
+Cell["\<\
+figAttr = ParametricPlot3D[Through[sol1[t]], {t, 4000, 9000}, PlotPoints -> \
+4000, AxesLabel -> {\"grass\", \"grazers\", \"lions\"},
+  BoxRatios -> {1, 1, 1}, PlotStyle -> Directive[Black, Thickness[0.001]], \
+ImageSize -> 420]\
+\>", "Input",ExpressionUUID->"134160df-92c4-4f35-a966-07bb15e8d284"],
+
+Cell["Enrichment: sweep kappa up and down (F5)", "Section",ExpressionUUID->"379bd1b5-e0d5-4ceb-a5e2-d2184edc22ab"],
+
+Cell["\<\
+Carry the end state from one kappa to the next. Steps of 0.02, refined to \
+0.004 between 1.14 and 1.22, where two attractors coexist. The down sweep has \
+an immigration term of 10^-9 so that lions can return; say so in the caption. \
+For kappa of 1.24 and above the down sweep holds each value for 150,000 units \
+(mean over the last 30,000), because lions restarted from 10^-6 regrow very \
+slowly there.\
+\>", "Text",ExpressionUUID->"86ab908c-40b7-46b4-9af3-15b8d73cb461"],
+
+Cell["\<\
+kaps = Union[Round[Range[0.30, 1.14, 0.02], 0.001], Round[Range[1.14, 1.22, \
+0.004], 0.001], Round[Range[1.22, 1.50, 0.02], 0.001]];
+(* each row: {kappa, mean lions, end state} *)
+(* long = True: for kappa >= 1.24 hold 150,000 units and average over the \
+last 30,000. The down sweep restarts the lions
+   from 10^-6 and near the upper end they regrow with an e-folding time of \
+10^4 to 10^5, so 30,000 units would read zero
+   only because the run is too short. *)
+sweepS[ks_, u0_, imm_, long_] := Module[{u = u0, zm}, Table[{u, zm} = If[long \
+&& kv > 1.239, hold[u, 0, kv, 150000, 30000, imm, 0, pars], hold[u, 0, kv, \
+30000, 10000, imm, 0, pars]]; {kv, zm, u}, {kv, ks}]];
+up = sweepS[kaps, {0.3, 0.12, 2.}, 0, False];
+dn = sweepS[Reverse[kaps], {1.2, 0.3, 10.^-6}, 10.^-9, True];
+{Select[up[[All, {1, 2}]], 1.12 <= #[[1]] <= 1.24 &], Select[dn[[All, {1, \
+2}]], 1.12 <= #[[1]] <= 1.24 &]}\
+\>", "Input",ExpressionUUID->"82c23214-4dcf-4332-a7f0-fc0fb7ea06f8"],
+
+Cell["\<\
+(* orbit diagram: lion maxima. Lions peak when the herd falls through ystar. *)
+maxima[u0_, kap_, imm_] := Module[{r},
+   r = Reap[NDSolveValue[{eqs[0, kap, imm, 0, pars], Thread[{x[0], y[0], \
+z[0]} == u0],
+       WhenEvent[y[t] < ystar, If[t > 500, Sow[z[t]]]]}, z[4000], {t, 0, \
+4000}, MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 12]];
+   If[r[[2]] === {}, {}, {kap, #} & /@ r[[2, 1]]]];
+orbUp = Join @@ (maxima[#[[3]], #[[1]], 0] & /@ up);
+orbDn = Join @@ (maxima[#[[3]], #[[1]], 10.^-9] & /@ dn);
+{Length[orbUp], Length[orbDn]}\
+\>", "Input",ExpressionUUID->"b57fa8ca-d460-41ed-ad27-1fe341df95c9"],
+
+Cell["\<\
+figOrbit = Show[
+  ListPlot[{orbUp, orbDn}, PlotStyle -> {Directive[Black, PointSize[0.004]], \
+Directive[Red, PointSize[0.004]]},
+   PlotLegends -> Placed[{\"swept up\", \"swept down\"}, {0.2, 0.85}], \
+PlotRange -> {{0.7, 1.5}, {0, 13}}],
+  ListLinePlot[{up[[All, {1, 2}]], dn[[All, {1, 2}]]}, PlotStyle -> \
+{Directive[Black, Thin], Directive[Red, Thin, Dashed]}],
+  FrameLabel -> {\"kappa\", \"lion maxima (dots) and mean lions (lines)\"}, \
+AspectRatio -> 0.55, Evaluate[figStyle], ImageSize -> 600]\
+\>", "Input",ExpressionUUID->"6b64e4a7-8d8c-41d0-8fd9-5a8b0f73d1bd"],
+
+Cell["\<\
+Your notes: describe what happens to the lions as kappa rises. Over what \
+range do the up and down sweeps differ, and is any difference near the upper \
+end real or an effect of run length (check the slope of ln z)? Which \
+published result does this reproduce, and how does your figure differ from \
+theirs?\
+\>", "Text",ExpressionUUID->"2134f35d-1fcd-40d3-b90b-f83047121072"],
+
+Cell["The upper edge of the lion-rich state", "Section",ExpressionUUID->"9e89fd76-752c-4e6c-b278-e05360f460ad"],
+
+Cell["\<\
+From the up sweep's carried states at kappa from 1.188 to 1.208, run 3,000 \
+units and record the lion maximum each time the herd falls through y*. The \
+table gives the number of maxima, the mean interval between successive \
+maxima, and the largest and smallest maximum.\
+\>", "Text",ExpressionUUID->"106af3d7-bb83-4cda-8c6a-5f3199daeb43"],
+
+Cell["\<\
+edgeRows = Table[Module[{r = SelectFirst[up, Abs[#[[1]] - kv] < 10^-6 &], ev, \
+tm, zm},
+    ev = Reap[NDSolveValue[{eqs[0, kv, 0, 0, pars], Thread[{x[0], y[0], z[0]} \
+== r[[3]]], WhenEvent[y[t] < ystar, Sow[{t, z[t]}]]},
+        z[3000], {t, 0, 3000}, MaxSteps -> Infinity, PrecisionGoal -> 9, \
+AccuracyGoal -> 12]][[2]];
+    ev = If[ev === {}, {}, ev[[1]]]; tm = ev[[All, 1]]; zm = ev[[All, 2]];
+    If[Length[ev] < 2, {kv, Length[ev], \"-\", \"-\", \"-\"},
+     {kv, Length[ev], Round[Mean[Differences[tm]], 0.01], Round[Max[zm], \
+0.01], Round[Min[zm], 0.01]}]], {kv, Round[Range[1.188, 1.208, 0.004], \
+0.001]}];
+Grid[Prepend[edgeRows, {\"kappa\", \"number of maxima\", \"mean interval\", \
+\"largest maximum\", \"smallest maximum\"}], Frame -> All]\
+\>", "Input",ExpressionUUID->"e299583a-1217-444d-bdad-ffb3de6ef122"],
+
+Cell["\<\
+Your notes: is the lion-rich state a simple cycle here? How do its period and \
+amplitude behave as kappa approaches the edge, and which kind of bifurcation \
+is that consistent with? One start is not a proof: say so.\
+\>", "Text",ExpressionUUID->"554f844b-c8a0-454f-9e0e-b1fd6a3aab25"],
+
+Cell["Why the lions go: the invasion rate on the lion-free cycle", "Section",ExpressionUUID->"1472fe0c-68d2-4210-afe2-51019649940d"],
+
+Cell["\<\
+strip = Table[{kv, f2bar[kv, 0] - (d2 /. pars)}, {kv, 0.80, 1.50, 0.05}];
+kapInv = kv /. FindRoot[f2bar[kv, 0] - (d2 /. pars), {kv, 1.28, 1.36}];
+{kapInv, strip}\
+\>", "Input",ExpressionUUID->"a6a79928-6b02-47ca-8898-1582b21384db"],
+
+Cell["\<\
+figStrip = ListLinePlot[strip, PlotMarkers -> Automatic, GridLines -> \
+{{kapInv}, {0}}, PlotRange -> {{0.7, 1.5}, All},
+  FrameLabel -> {\"kappa\", \"lions' growth rate when rare\"}, AspectRatio -> \
+0.25, Evaluate[figStyle], ImageSize -> 600]\
+\>", "Input",ExpressionUUID->"19fb57c8-2a23-4f91-bb2b-763d0a5bfc9e"],
+
+Cell["\<\
+(* the same criterion against three more of Abrams & Roth's thresholds: lion \
+mortality -20%, +20%, and herd death rate doubled *)
+{kv /. FindRoot[f2bar[kv, 0] - 0.008, {kv, 2.0, 2.2}], kv /. \
+FindRoot[f2bar[kv, 0] - 0.012, {kv, 0.85, 0.92}], kv /. FindRoot[f2bar[kv, \
+0.4] - 0.010, {kv, 2.2, 2.4}]}\
+\>", "Input",ExpressionUUID->"4b7770d7-c439-48b7-8036-030927b13bd8"],
+
+Cell["\<\
+Your notes: where does the rate change sign, and how does that compare with \
+where the down sweep loses the lions? Compare the three roots with the \
+thresholds the paper reports (check the paper's own wording).\
+\>", "Text",ExpressionUUID->"06c0d64c-3162-4483-9eee-ae7cf57ea02f"],
+
+Cell["\<\
+Inset: the orbit over the grass nullcline, at kappa = 1.0 and 1.25\
+\>", "Section",ExpressionUUID->"5627bc89-2836-4fbd-94ff-cee5e37acbe2"],
+
+Cell["\<\
+inset[kap_, u0_] := Module[{s = run[u0, 0, kap, 12000]},
+   Show[Plot[(1 - x/kap) (1 + b1 x)/a1 /. pars, {x, 0, kap}, PlotStyle -> \
+{Red, Dashed}],
+    ParametricPlot[{s[[1]][t], s[[2]][t]}, {t, 9000, 12000}, PlotPoints -> \
+2000, PlotStyle -> Directive[Black, Thin]],
+    Graphics[{Blue, Dashed, Line[{{0, ystar}, {kap, ystar}}]}],
+    FrameLabel -> {\"grass\", \"grazers\"}, PlotLabel -> \"kappa = \" <> \
+ToString[kap], PlotRange -> {{0, 1.3}, {0, 0.5}}, AspectRatio -> 0.8, \
+Evaluate[figStyle], ImageSize -> 300]];
+figInset = GraphicsRow[{inset[1.0, {0.8, 0.15, 9.}], inset[1.25, {0.8, 0.15, \
+2.}]}, ImageSize -> 650]\
+\>", "Input",ExpressionUUID->"1267254d-23f9-4690-b509-fb7c7a41ee49"],
+
+Cell["\<\
+Your notes: the red dashed curve is the grass nullcline with its fold; the \
+blue line is the herd level at which lions neither grow nor decline. What \
+changes between the two panels?\
+\>", "Text",ExpressionUUID->"1e60b191-305e-499a-af35-e6ffa709fc66"],
+
+Cell["The chaos is measured (F6)", "Section",ExpressionUUID->"822c3f8a-66b2-45f3-9a8a-decee14a74e6"],
+
+Cell["\<\
+Largest Lyapunov exponent from the variational equation, at 25 values of \
+kappa (about 100 seconds), then on the lion-rich branch carried up to its end.\
+\>", "Text",ExpressionUUID->"6051f442-3bd7-4967-807f-439427e5d1e8"],
+
+Cell["\<\
+lamK = Table[{kv, lyapVar[chain[0, kv, 0, 0], {x, y, z}, pars, {0.8, 0.15, \
+9.}]}, {kv, Subdivide[0.75, 1.20, 24]}];
+Round[lamK, 0.0001]\
+\>", "Input",ExpressionUUID->"ddb8f078-d1fc-47af-8d1c-25fb983538bd"],
+
+Cell["\<\
+(* on the carried lion-rich branch: start from the up sweep's own end states, \
+no extra transient *)
+lamRich = Table[{r[[1]], lyapVar[chain[0, r[[1]], 0, 0], {x, y, z}, pars, \
+r[[3]], 5., 4000, 0.], r[[2]]}, {r, Select[up, Min[Abs[#[[1]] - {1.16, 1.172, \
+1.18, 1.188, 1.196, 1.204}]] < 10^-6 &]}];
+Round[lamRich, 0.0001]\
+\>", "Input",ExpressionUUID->"66ee0133-6502-4817-bf77-f5d939337cf2"],
+
+Cell["\<\
+figLam = ListLinePlot[{lamK, lamRich[[All, {1, 2}]]}, PlotMarkers -> \
+Automatic, PlotRange -> All, GridLines -> {None, {0}},
+  PlotLegends -> Placed[{\"fixed start\", \"carried on the lion-rich \
+branch\"}, {0.3, 0.8}],
+  FrameLabel -> {\"kappa\", \"largest Lyapunov exponent\"}, AspectRatio -> \
+0.4, Evaluate[figStyle], ImageSize -> 600]\
+\>", "Input",ExpressionUUID->"ae886ef9-a07b-4a57-b87d-f45aa064ba92"],
+
+Cell["\<\
+(* divergence of 40 pairs of starts 10^-8 apart on the kappa = 1 attractor *)
+um = unmanaged[pars]; SeedRandom[5];
+traj[u0_, T_] := NDSolveValue[{eqs[0, 1, 0, 0, pars], Thread[{x[0], y[0], \
+z[0]} == u0]}, {x, y, z}, {t, 0, T}, MaxSteps -> Infinity, PrecisionGoal -> \
+12, AccuracyGoal -> 14];
+starts = Module[{u = um[\"state\"]}, Table[u = hold[u, 0, 1, 137., 137., 0, \
+0, pars][[1]], {40}]];
+tsDiv = Range[0., 2500., 10.];
+seps = Table[Module[{s1 = traj[u, 2500], s2 = traj[u + 1.*^-8 \
+Normalize[RandomReal[{-1, 1}, 3]], 2500]},
+    Log[Norm[Through[s1[#]] - Through[s2[#]]]] & /@ tsDiv], {u, starts}];
+meanSep = Transpose[{tsDiv, Mean[seps]}];
+slopeDiv = Coefficient[Fit[Select[meanSep, 200 <= #[[1]] <= 1500 &], {1, tt}, \
+tt], tt]\
+\>", "Input",ExpressionUUID->"4165490d-28db-4cfa-83bc-ed50b4146df0"],
+
+Cell["\<\
+figDiv = Show[ListLinePlot[meanSep, PlotStyle -> Black],
+  Plot[meanSep[[21, 2]] + slopeDiv (tt - 200), {tt, 200, 1500}, PlotStyle -> \
+{Red, Dashed}],
+  FrameLabel -> {\"time\", \"mean ln(separation)\"}, AspectRatio -> 0.4, \
+Evaluate[figStyle], ImageSize -> 600]\
+\>", "Input",ExpressionUUID->"adb0978c-a392-4f40-bd57-54e195a94433"],
+
+Cell["\<\
+Your notes: do the two estimates of lambda agree? Turn lambda into a forecast \
+horizon (time for an error to grow tenfold) in the model's time units and in \
+years.\
+\>", "Text",ExpressionUUID->"02a0721f-5d05-4618-9f39-c016803573b2"],
+
+Cell["Optional: a Poincar\[EAcute] section and return map", "Section",ExpressionUUID->"374393b8-d00f-4a63-8ca7-118983e2fb5f"],
+
+Cell["\<\
+ptsP = Reap[NDSolveValue[{eqs[0, 1, 0, 0, pars], Thread[{x[0], y[0], z[0]} == \
+um[\"state\"]],
+      WhenEvent[z[t] < 9., Sow[{x[t], y[t]}]]}, z[30000], {t, 0, 30000}, \
+MaxSteps -> Infinity, PrecisionGoal -> 10, AccuracyGoal -> 12]][[2, 1]];
+figPoinc = GraphicsRow[{
+   ListPlot[ptsP, FrameLabel -> {\"grass at the crossing\", \"grazers at the \
+crossing\"}, PlotStyle -> PointSize[0.008], Evaluate[figStyle], ImageSize -> \
+300],
+   ListPlot[Transpose[{Most[ptsP[[All, 1]]], Rest[ptsP[[All, 1]]]}], \
+FrameLabel -> {\"grass at crossing n\", \"grass at crossing n+1\"},
+    PlotStyle -> PointSize[0.008], AspectRatio -> 1, Evaluate[figStyle], \
+ImageSize -> 300]}, ImageSize -> 650]\
+\>", "Input",ExpressionUUID->"dcb70e88-edb8-4fe3-9635-e901da6ce074"],
+
+Cell["\<\
+Your notes: the section is the plane lions = 9, crossed downward. What does a \
+single-valued, humped return map tell you about the attractor?\
+\>", "Text",ExpressionUUID->"801f3628-a39a-4a9c-af2e-3051e8c48e8c"],
+
+Cell["Export", "Section",ExpressionUUID->"9bc87981-aa87-48ed-a00d-f173e69a0b74"],
+
+Cell["\<\
+{saveFig[\"F5_M2_enrichment\", GraphicsColumn[{figOrbit, figStrip}, ImageSize \
+-> 650]], saveFig[\"F5_inset_nullcline\", figInset],
+ saveFig[\"F6_chaos_measured\", GraphicsColumn[{figLam, figDiv}, ImageSize -> \
+650]], saveFig[\"M2_attractor\", figAttr], saveFig[\"M2_series\", figSeries],
+ saveFig[\"M2_eigenvalue\", figEig], saveFig[\"M2_poincare\", figPoinc]}\
+\>", "Input",ExpressionUUID->"1d8d33fb-4555-4642-bc09-df9f41231ede"]
+},
+WindowSize->{1000, 800},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"1353627e-1080-4e5c-b53a-83b4ca37167a"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 142, 1, 70, "Title",ExpressionUUID->"854690a1-1e4c-41d0-a843-cd41c8dddc52"],
+Cell[699, 23, 262, 4, 70, "Text",ExpressionUUID->"b38de401-2837-4d15-a107-7b007c42cee9"],
+Cell[964, 29, 355, 5, 70, "Text",ExpressionUUID->"e6a4b82a-0f9e-43fb-a649-3035c42ae6e8"],
+Cell[1322, 36, 79, 0, 70, "Section",ExpressionUUID->"d1386991-3f1c-47ad-8e6f-f92960a9751e"],
+Cell[1404, 38, 168, 3, 70, "Input",ExpressionUUID->"ecbd1ed7-34a9-4701-90ad-d8846d536ad3"],
+Cell[1575, 43, 166, 3, 70, "Section",ExpressionUUID->"4ae42144-5e62-4558-9ce8-a043dec3284a"],
+Cell[1744, 48, 207, 3, 70, "Text",ExpressionUUID->"d721753b-d984-49d5-93c1-68ef97990302"],
+Cell[1954, 53, 270, 5, 70, "Input",ExpressionUUID->"85046537-9909-4d72-8e06-4a9e2413375d"],
+Cell[2227, 60, 393, 8, 70, "Input",ExpressionUUID->"b8699dfb-3d41-4568-aabf-9dc146f25dc3"],
+Cell[2623, 70, 306, 5, 70, "Text",ExpressionUUID->"f00f06d7-eefc-4930-a3b4-83dce16f53b7"],
+Cell[2932, 77, 130, 0, 70, "Section",ExpressionUUID->"6e834c58-065b-4b3d-8807-b0302ea284c3"],
+Cell[3065, 79, 108, 0, 70, "Input",ExpressionUUID->"5f3d38ab-417f-4c0a-a922-532375e9591e"],
+Cell[3176, 81, 401, 7, 70, "Input",ExpressionUUID->"79ce3c72-d984-4616-b3e8-2aed1dd935fb"],
+Cell[3580, 90, 280, 5, 70, "Input",ExpressionUUID->"bbcc8422-58b9-4b50-9a83-a8951b1ee5e8"],
+Cell[3863, 97, 297, 4, 70, "Text",ExpressionUUID->"886f7c9a-7e95-43e0-a8f2-b4e81b66fbc8"],
+Cell[4163, 103, 100, 0, 70, "Section",ExpressionUUID->"d5e48b4a-8a59-46ad-b96a-aa919ad1ece9"],
+Cell[4266, 105, 305, 5, 70, "Input",ExpressionUUID->"84b74cf2-750e-4c88-929f-ef8b8ac7d04e"],
+Cell[4574, 112, 308, 5, 70, "Input",ExpressionUUID->"134160df-92c4-4f35-a966-07bb15e8d284"],
+Cell[4885, 119, 114, 0, 70, "Section",ExpressionUUID->"379bd1b5-e0d5-4ceb-a5e2-d2184edc22ab"],
+Cell[5002, 121, 486, 7, 70, "Text",ExpressionUUID->"86ab908c-40b7-46b4-9af3-15b8d73cb461"],
+Cell[5491, 130, 976, 16, 70, "Input",ExpressionUUID->"82c23214-4dcf-4332-a7f0-fc0fb7ea06f8"],
+Cell[6470, 148, 627, 11, 70, "Input",ExpressionUUID->"b57fa8ca-d460-41ed-ad27-1fe341df95c9"],
+Cell[7100, 161, 584, 10, 70, "Input",ExpressionUUID->"6b64e4a7-8d8c-41d0-8fd9-5a8b0f73d1bd"],
+Cell[7687, 173, 388, 6, 70, "Text",ExpressionUUID->"2134f35d-1fcd-40d3-b90b-f83047121072"],
+Cell[8078, 181, 111, 0, 70, "Section",ExpressionUUID->"9e89fd76-752c-4e6c-b278-e05360f460ad"],
+Cell[8192, 183, 351, 5, 70, "Text",ExpressionUUID->"106af3d7-bb83-4cda-8c6a-5f3199daeb43"],
+Cell[8546, 190, 836, 14, 70, "Input",ExpressionUUID->"e299583a-1217-444d-bdad-ffb3de6ef122"],
+Cell[9385, 206, 296, 4, 70, "Text",ExpressionUUID->"554f844b-c8a0-454f-9e0e-b1fd6a3aab25"],
+Cell[9684, 212, 132, 0, 70, "Section",ExpressionUUID->"1472fe0c-68d2-4210-afe2-51019649940d"],
+Cell[9819, 214, 241, 4, 70, "Input",ExpressionUUID->"a6a79928-6b02-47ca-8898-1582b21384db"],
+Cell[10063, 220, 324, 5, 70, "Input",ExpressionUUID->"19fb57c8-2a23-4f91-bb2b-763d0a5bfc9e"],
+Cell[10390, 227, 382, 6, 70, "Input",ExpressionUUID->"4b7770d7-c439-48b7-8036-030927b13bd8"],
+Cell[10775, 235, 291, 4, 70, "Text",ExpressionUUID->"06c0d64c-3162-4483-9eee-ae7cf57ea02f"],
+Cell[11069, 241, 148, 2, 70, "Section",ExpressionUUID->"5627bc89-2836-4fbd-94ff-cee5e37acbe2"],
+Cell[11220, 245, 704, 12, 70, "Input",ExpressionUUID->"1267254d-23f9-4690-b509-fb7c7a41ee49"],
+Cell[11927, 259, 263, 4, 70, "Text",ExpressionUUID->"1e60b191-305e-499a-af35-e6ffa709fc66"],
+Cell[12193, 265, 100, 0, 70, "Section",ExpressionUUID->"822c3f8a-66b2-45f3-9a8a-decee14a74e6"],
+Cell[12296, 267, 232, 3, 70, "Text",ExpressionUUID->"6051f442-3bd7-4967-807f-439427e5d1e8"],
+Cell[12531, 272, 217, 4, 70, "Input",ExpressionUUID->"ddb8f078-d1fc-47af-8d1c-25fb983538bd"],
+Cell[12751, 278, 403, 7, 70, "Input",ExpressionUUID->"66ee0133-6502-4817-bf77-f5d939337cf2"],
+Cell[13157, 287, 420, 7, 70, "Input",ExpressionUUID->"ae886ef9-a07b-4a57-b87d-f45aa064ba92"],
+Cell[13580, 296, 817, 15, 70, "Input",ExpressionUUID->"4165490d-28db-4cfa-83bc-ed50b4146df0"],
+Cell[14400, 313, 344, 6, 70, "Input",ExpressionUUID->"adb0978c-a392-4f40-bd57-54e195a94433"],
+Cell[14747, 321, 244, 4, 70, "Text",ExpressionUUID->"02a0721f-5d05-4618-9f39-c016803573b2"],
+Cell[14994, 327, 125, 0, 70, "Section",ExpressionUUID->"374393b8-d00f-4a63-8ca7-118983e2fb5f"],
+Cell[15122, 329, 764, 13, 70, "Input",ExpressionUUID->"dcb70e88-edb8-4fe3-9635-e901da6ce074"],
+Cell[15889, 344, 221, 3, 70, "Text",ExpressionUUID->"801f3628-a39a-4a9c-af2e-3051e8c48e8c"],
+Cell[16113, 349, 80, 0, 70, "Section",ExpressionUUID->"9bc87981-aa87-48ed-a00d-f173e69a0b74"],
+Cell[16196, 351, 443, 6, 70, "Input",ExpressionUUID->"1d8d33fb-4555-4642-bc09-df9f41231ede"]
+}
+]
+*)
+
+(* End of internal cache information *)

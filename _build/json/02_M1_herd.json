@@ -1,0 +1,118 @@
+[
+[
+"Title",
+"02 · M1 — grass and grazers"
+],
+[
+"Text",
+"Skeleton notebook; every code cell has been run in Wolfram 15.0.1. Replace the prompts with your own explanation."
+],
+[
+"Text",
+"Questions this notebook answers: How does the model for grass and grazers follow from the three systems in Danby's Chapter 6? Does the pair ever cycle, and at what value of kappa does it start? What determines that value, and how can you tell what kind of bifurcation it is?"
+],
+[
+"Section",
+"Setup"
+],
+[
+"Input",
+"If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get[\"00_common.wl\"]; pars"
+],
+[
+"Input",
+"(* a phase portrait: stream field in grey, a few trajectories on top *)\nportrait[rhs_, {xmax_, ymax_}, starts_, T_, label_, extra_ : {}] := Module[{f = rhs /. pars, sols},\n  sols = NDSolveValue[{x'[t] == (f[[1]] /. {x -> x[t], y -> y[t]}), y'[t] == (f[[2]] /. {x -> x[t], y -> y[t]}),\n       x[0] == #[[1]], y[0] == #[[2]]}, {x, y}, {t, 0, T}, MaxSteps -> Infinity] & /@ starts;\n  Show[StreamPlot[f, {x, 0.001, xmax}, {y, 0.001, ymax}, StreamStyle -> GrayLevel[0.7], StreamColorFunction -> None, StreamPoints -> Coarse],\n   ParametricPlot[Evaluate[Through[#[t]] & /@ sols], {t, 0, T}, PlotStyle -> Thick, PlotRange -> All], extra,\n   FrameLabel -> {\"grass\", \"grazers\"}, PlotLabel -> label, PlotRange -> {{0, xmax}, {0, ymax}}, AspectRatio -> 1,\n   Evaluate[figStyle], ImageSize -> 300]]"
+],
+[
+"Section",
+"Lineage: three systems from Danby's chapter, with this report's rates (F3)"
+],
+[
+"Text",
+"Volterra's model (no limit on grass, feeding proportional to encounters); the same with logistic grass; and logistic grass with a saturating predation law. Check the exact forms against Danby's sections when you have the book: his saturating law has the form c x y/(1 + p x) and no limit on the prey, and his own limit-cycle example (May's model) keeps the logistic prey but uses a different predator equation."
+],
+[
+"Input",
+"volterra = {x - a1 x y, a1 x y - d1 y};\nlogisticPrey = {x (1 - x) - a1 x y, a1 x y - d1 y};\nsaturating = rm2[1];\nfigLineage = GraphicsRow[{\n   portrait[volterra, {0.6, 0.6}, {{0.2, 0.2}, {0.3, 0.2}, {0.12, 0.2}}, 60, \"Volterra: closed orbits\"],\n   portrait[logisticPrey, {1.1, 0.6}, {{0.9, 0.05}, {0.3, 0.4}}, 200, \"logistic grass: a steady state\"],\n   portrait[saturating, {1.1, 0.6}, {{0.9, 0.05}, {0.12, 0.18}}, 300, \"saturating predation: a cycle\"]}, ImageSize -> 900]"
+],
+[
+"Text",
+"Your notes: one sentence per panel. Which ingredient creates the cycle, and why does the logistic term alone not do it?"
+],
+[
+"Section",
+"Fixed points and the Hopf bifurcation"
+],
+[
+"Input",
+"rm2[k]"
+],
+[
+"Input",
+"(* the coexistence point: grazer nullcline x = xs, then y from the grass nullcline *)\n{xs, (1 - xs/k) (1 + b1 xs)/a1} // Simplify"
+],
+[
+"Input",
+"(* trace of the Jacobian at the coexistence point, and where it vanishes *)\n{trace2[k], Solve[trace2[k] == 0, k], kapH, kapH /. pars}"
+],
+[
+"Input",
+"(* the determinant at the coexistence point *)\nSimplify[Det[jac2[k]] /. y -> (1 - x/k) (1 + b1 x)/a1 /. x -> xs]"
+],
+[
+"Input",
+"(* rate at which the trace crosses zero *)\nSimplify[D[trace2[k], k]]"
+],
+[
+"Input",
+"(* the Hopf point is where the grazer nullcline passes the tip of the grass hump *)\nSimplify[xSN[kapH] == xs]"
+],
+[
+"Text",
+"Your notes: show this derivation in full in the report (it is the one the plan says to show). State kappa_H = 1/b1 + 2 x* and its value."
+],
+[
+"Text",
+"Your notes: which three conditions make this a Hopf bifurcation, and which cell shows each? Who first stated the hump-tip criterion? The amplitude fit below is numerical evidence about its type, not a proof."
+],
+[
+"Section",
+"Either side of the Hopf point, with nullclines (F4)"
+],
+[
+"Input",
+"nullclines[kap_] := {Plot[(1 - x/kap) (1 + b1 x)/a1 /. pars, {x, 0, kap}, PlotStyle -> {Red, Dashed}],\n   Graphics[{Blue, Dashed, Line[{{xs, 0}, {xs, 1}} /. pars]}]};\nfigHopf = GraphicsRow[{\n   portrait[rm2[0.45], {0.7, 0.35}, {{0.4, 0.05}, {0.12, 0.2}}, 400, \"kappa = 0.45: spiral in\", nullclines[0.45]],\n   portrait[rm2[0.65], {0.7, 0.35}, {{0.4, 0.05}, {0.107, 0.215}}, 400, \"kappa = 0.65: a limit cycle\", nullclines[0.65]]}, ImageSize -> 700]"
+],
+[
+"Section",
+"Is the Hopf bifurcation supercritical?"
+],
+[
+"Text",
+"Just above kappa_H the cycle should be small and its amplitude should grow like the square root of the distance from the Hopf point, so amplitude squared against kappa should be a straight line through kappa_H."
+],
+[
+"Input",
+"amp[kap_] := Module[{s = NDSolveValue[{x'[t] == (rm2[kap][[1]] /. pars /. {x -> x[t], y -> y[t]}), y'[t] == (rm2[kap][[2]] /. pars /. {x -> x[t], y -> y[t]}),\n      x[0] == 0.12, y[0] == 0.2}, x, {t, 0, 30000}, MaxSteps -> Infinity], v},\n   v = s /@ Range[29000., 30000., 0.5]; Max[v] - Min[v]];\nampData = Table[{k, amp[k]^2}, {k, {0.55, 0.56, 0.57, 0.58, 0.60, 0.62}}]"
+],
+[
+"Input",
+"{Fit[ampData[[;; 4]], {1, k}, k], k /. Solve[Fit[ampData[[;; 4]], {1, k}, k] == 0, k], kapH /. pars}"
+],
+[
+"Input",
+"figAmp = ListPlot[ampData, FrameLabel -> {\"kappa\", \"(cycle amplitude in grass)^2\"}, PlotRange -> {{0.53, 0.63}, {0, All}},\n  GridLines -> {{kapH /. pars}, None}, PlotStyle -> PointSize[0.02], Evaluate[figStyle]]"
+],
+[
+"Text",
+"Your notes: does the fitted line reach zero at kappa_H? What does that tell you about the kind of Hopf bifurcation?"
+],
+[
+"Section",
+"Export"
+],
+[
+"Input",
+"{saveFig[\"F3_lineage\", figLineage], saveFig[\"F4_M1_hopf\", figHopf], saveFig[\"M1_amplitude\", figAmp]}"
+]
+]

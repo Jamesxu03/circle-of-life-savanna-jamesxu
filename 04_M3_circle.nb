@@ -1,0 +1,265 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     12764,        256]
+NotebookOptionsPosition[     10055,        217]
+NotebookOutlinePosition[     10397,        232]
+CellTagsIndexPosition[     10354,        229]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["\<\
+04 \[CenterDot] M3 \[LongDash] closing the circle: nutrients from the dead \
+return to the grass\
+\>", "Title",ExpressionUUID->"484e4378-2be2-4d43-a151-bd6fd7b39712"],
+
+Cell["\<\
+Skeleton notebook; every code cell has been run in Wolfram 15.0.1 (about two \
+minutes; the Lyapunov cell is the slow one). Replace the prompts with your \
+own explanation.\
+\>", "Text",ExpressionUUID->"79746df5-c60e-4c9c-8348-cb3fb54c2ac5"],
+
+Cell["\<\
+Questions this notebook answers: What happens to the lions, and to the \
+irregular behaviour, when dead grazers and lions return nutrients to the \
+grass? Does the answer depend on how the return is written down? What are the \
+assumptions of the return term, and where is its weak point?\
+\>", "Text",ExpressionUUID->"96a92bc0-1cb4-4a46-98d0-5281a6dd9735"],
+
+Cell["Setup", "Section",ExpressionUUID->"cc4ce696-e933-4e92-97a0-30e57a26c95d"],
+
+Cell["\<\
+If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get[\"00_common.wl\
+\"]; pars\
+\>", "Input",ExpressionUUID->"0f7741aa-dc61-417d-8e89-36fb126a3a8a"],
+
+Cell["Three ways to build the feedback", "Section",ExpressionUUID->"db9a081b-9357-4edf-9acb-0f46e626565a"],
+
+Cell["\<\
+(1) Instantaneous: the carrying capacity is 1 + rho (d1 y + d2 z). (2) A \
+nutrient pool n with turnover m, capacity 1 + rho n. (3) Growth-rate form: \
+nutrients speed regrowth and leave capacity alone. rho = 0 recovers M2 in all \
+three.\
+\>", "Text",ExpressionUUID->"93ac3794-9518-46f8-970c-11b7281a9fab"],
+
+Cell["\<\
+{circleInstantEqs[rho, pars], circleEqs[rho, m, pars], circleRateEqs[rho, \
+pars]} // Column\
+\>", "Input",ExpressionUUID->"fad3dfbd-4a4d-45fd-9bfc-844a28ed8ad2"],
+
+Cell["\<\
+Your notes: write the dimensional form of the term, say which of the three \
+you take as the main model and why, and name the weak point (for example: \
+where does the nutrient go when it is not taken up?).\
+\>", "Text",ExpressionUUID->"7c817535-090c-4cb9-9c6b-873fcad70b9a"],
+
+Cell["Mean lions against rho", "Section",ExpressionUUID->"e1e41b71-68a1-442f-9f3a-055ebe185d81"],
+
+Cell["\<\
+u0 = {0.8, 0.15, 9.};
+rhos = {0., 0.25, 0.5, 0.75, 0.85, 1., 1.25, 1.5, 2., 2.6, 3.};
+zInstant = {#, meanZ3[circleInstantEqs[#, pars], u0, 30000, 10000]} & /@ \
+rhos;
+zPool = {#, meanZ4[circleEqs[#, 0.1, pars], u0, 30000, 10000, pars]} & /@ rhos;
+zRate = {#, meanZ3[circleRateEqs[#, pars], u0, 30000, 10000]} & /@ rhos;
+Grid[Prepend[Transpose[{rhos, Round[zInstant[[All, 2]], 0.01], \
+Round[zPool[[All, 2]], 0.01], Round[zRate[[All, 2]], 0.01]}],
+  {\"rho\", \"instantaneous\", \"pool m = 0.1\", \"growth rate\"}], Frame -> \
+All]\
+\>", "Input",ExpressionUUID->"eda8f0b2-17ad-45c5-96de-b4bd06195edc"],
+
+Cell["Largest Lyapunov exponent against rho", "Section",ExpressionUUID->"95f18cfe-b455-48ae-9dbe-cef0286e9185"],
+
+Cell["\<\
+rhosL = {0., 0.25, 0.5, 0.75, 1., 1.5, 2.};
+lamInstant = {#, lyapVar[chain[0, 1 + # (d1 y + d2 z), 0, 0], {x, y, z}, \
+pars, u0]} & /@ rhosL;
+lamPool = {#, lyapVar[Join[chain[0, 1 + # n, 0, 0], {0.1 (d1 y + d2 z - n)}], \
+{x, y, z, n}, pars, Append[u0, 0.15]]} & /@ rhosL;
+lamRate = {#, lyapVar[{(1 + # (d1 y + d2 z)) x (1 - x) - f1[x] y, f1[x] y - \
+f2[y] z - d1 y, f2[y] z - d2 z}, {x, y, z}, pars, u0]} & /@ rhosL;
+Grid[Prepend[Transpose[{rhosL, Round[lamInstant[[All, 2]], 0.0001], \
+Round[lamPool[[All, 2]], 0.0001], Round[lamRate[[All, 2]], 0.0001]}],
+  {\"rho\", \"instantaneous\", \"pool m = 0.1\", \"growth rate\"}], Frame -> \
+All]\
+\>", "Input",ExpressionUUID->"ac139152-3ebe-4c19-8ac5-46ff04e77f60"],
+
+Cell["F9: two stacked panels", "Section",ExpressionUUID->"0b0f0ba7-fb7c-445f-a95a-4f42d2b18079"],
+
+Cell["\<\
+leg = {\"instantaneous\", \"pool, m = 0.1\", \"growth rate\"};
+figM3 = GraphicsColumn[{
+   ListLinePlot[{zInstant, zPool, zRate}, PlotMarkers -> Automatic, \
+PlotLegends -> Placed[leg, {0.8, 0.75}], PlotRange -> {0, All},
+    FrameLabel -> {\"rho\", \"mean lions\"}, AspectRatio -> 0.4, \
+Evaluate[figStyle], ImageSize -> 600],
+   ListLinePlot[{lamInstant, lamPool, lamRate}, PlotMarkers -> Automatic, \
+PlotRange -> All, GridLines -> {None, {0}},
+    FrameLabel -> {\"rho\", \"largest Lyapunov exponent\"}, AspectRatio -> \
+0.4, Evaluate[figStyle], ImageSize -> 600]}, ImageSize -> 650]\
+\>", "Input",ExpressionUUID->"80e74a8b-7c98-4662-85e0-5c780d07a23d"],
+
+Cell["\<\
+Your notes: for each of the three forms, what happens to the lions and to the \
+largest Lyapunov exponent as rho grows? Compare with what enrichment did in \
+notebook 03.\
+\>", "Text",ExpressionUUID->"f838858c-b18d-49cd-a991-48fa28a0646c"],
+
+Cell["\<\
+Which modelling choices matter (the table stays in the notebook)\
+\>", "Section",ExpressionUUID->"dd612bd3-e27a-4622-a853-f38cd456ae5e"],
+
+Cell["\<\
+grazerOnly[rho_] := Thread[{x'[t], y'[t], z'[t]} == (chain[0, 1 + rho d1 y, \
+0, 0] /. pars /. toT)];
+lionOnly[rho_] := Thread[{x'[t], y'[t], z'[t]} == (chain[0, 1 + rho d2 z, 0, \
+0] /. pars /. toT)];
+variants = {
+   {\"instantaneous\", meanZ3[circleInstantEqs[#, pars], u0, 30000, 10000] \
+&},
+   {\"pool, m = 10\", meanZ4[circleEqs[#, 10., pars], u0, 30000, 10000, pars] \
+&},
+   {\"pool, m = 1\", meanZ4[circleEqs[#, 1., pars], u0, 30000, 10000, pars] &},
+   {\"pool, m = 0.1\", meanZ4[circleEqs[#, 0.1, pars], u0, 30000, 10000, \
+pars] &},
+   {\"pool, m = 0.003\", meanZ4[circleEqs[#, 0.003, pars], u0, 30000, 10000, \
+pars] &},
+   {\"growth-rate form\", meanZ3[circleRateEqs[#, pars], u0, 30000, 10000] \
+&},
+   {\"grazer carcasses only\", meanZ3[grazerOnly[#], u0, 30000, 10000] &},
+   {\"lion carcasses only\", meanZ3[lionOnly[#], u0, 30000, 10000] &}};
+Grid[Prepend[{#[[1]], Round[#[[2]][1.], 0.01], Round[#[[2]][2.], 0.01]} & /@ \
+variants, {\"variant\", \"mean lions, rho = 1\", \"mean lions, rho = 2\"}], \
+Frame -> All, Alignment -> Left]\
+\>", "Input",ExpressionUUID->"28657085-8bff-4c4d-9dc4-495ca3eeb852"],
+
+Cell["\<\
+Your notes: which choice changes the answer most (the turnover of the pool, \
+or whose carcasses count)? One sentence in the report, the table here.\
+\>", "Text",ExpressionUUID->"4733c149-aa87-4b06-9039-39804f3f8927"],
+
+Cell["\<\
+An additive return (the form Danby suggests, with this report's weights)\
+\>", "Section",ExpressionUUID->"c0bf5070-7c58-4866-83c0-0c8b08707579"],
+
+Cell["\<\
+Danby suggests fertilisation as a variation on his three-level chain: add a \
+term linear in the animal populations to the plant equation. Here that is rho \
+(d1 y + d2 z) added to the grass equation. Compare it with the three forms \
+above, and find where it stops being bounded.\
+\>", "Text",ExpressionUUID->"805c8068-207d-4522-8228-5ad923bd0d0b"],
+
+Cell["\<\
+addRhs[rho_] := chain[0, 1, 0, 0] + {rho (d1 y + d2 z), 0, 0};
+addEqs[rho_] := Thread[{x'[t], y'[t], z'[t]} == (addRhs[rho] /. pars /. \
+toT)];
+Grid[Prepend[{#, Round[meanZ3[addEqs[#], u0, 30000, 10000], 0.01], \
+Round[lyapVar[addRhs[#], {x, y, z}, pars, u0], 0.0001]} & /@ {0., 0.25, 0.5, \
+1.},
+  {\"rho\", \"mean lions\", \"largest Lyapunov exponent\"}], Frame -> All]\
+\>", "Input",ExpressionUUID->"2cadd623-3ce4-4396-9a9c-bb72212bcb54"],
+
+Cell["\<\
+(* the additive return in log variables (the herd swings over many decades). \
+withLions = False drops the lion equation.
+   Returns {rho, time reached, herd at half that time, herd at that time, \
+largest herd, mean lions over the second half}.
+   The run stops early if the herd passes 10^6. *)
+addLog[rv_, u_, T_, withLions_] := Module[{s, te, la, lb, lc, ml, ts},
+   s = Quiet[NDSolveValue[{
+       la'[t] == (1 - Exp[la[t]] - a1 Exp[lb[t]]/(1 + b1 Exp[la[t]]) + rv (d1 \
+Exp[lb[t]] + If[withLions, d2 Exp[lc[t]], 0]) Exp[-la[t]] /. pars),
+       lb'[t] == (a1 Exp[la[t]]/(1 + b1 Exp[la[t]]) - If[withLions, a2 \
+Exp[lc[t]]/(1 + b2 Exp[lb[t]]), 0] - d1 /. pars),
+       lc'[t] == If[withLions, (a2 Exp[lb[t]]/(1 + b2 Exp[lb[t]]) - d2 /. \
+pars), 0],
+       la[0] == Log[u[[1]]], lb[0] == Log[u[[2]]], lc[0] == Log[u[[3]]],
+       WhenEvent[lb[t] > Log[10.^6], \"StopIntegration\"]}, {la, lb, lc}, {t, \
+0, T}, MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9]];
+   te = s[[1]][\"Domain\"][[1, 2]]; ts = Subdivide[te/2, te, 4000];
+   {rv, Round[te], Exp[s[[2]][te/2]], Exp[s[[2]][te]], Exp[Max[s[[2]] /@ \
+Subdivide[0, te, 8000]]], If[withLions, Mean[Exp[s[[3]] /@ ts]], 0]}];
+Grid[Prepend[addLog[#, u0, 20000, True] & /@ {0.9, 1., 1.05, 1.1, 1.15, 1.2, \
+1.5},
+  {\"rho\", \"time reached\", \"herd at half time\", \"herd at the end\", \
+\"largest herd\", \"mean lions\"}], Frame -> All]\
+\>", "Input",ExpressionUUID->"57113435-d790-4a08-9111-31b15b73de09"],
+
+Cell["\<\
+(* the same without lions, from two starts *)
+Grid[Prepend[Join[addLog[#, {0.8, 0.15, 1.}, 4000, False] & /@ {0.9, 0.95, \
+1., 1.05}, addLog[#, {0.3, 0.5, 1.}, 4000, False] & /@ {0.9, 1.}],
+  {\"rho\", \"time reached\", \"herd at half time\", \"herd at the end\", \
+\"largest herd\", \"mean lions\"}], Frame -> All]\
+\>", "Input",ExpressionUUID->"33fecf9d-d8fe-427c-9624-abc2b3c292aa"],
+
+Cell["\<\
+Your notes: for which values of rho does the herd stay bounded, with and \
+without lions? Write d(x + y)/dt for the lion-free pair and say what rho = 1 \
+means. Why can lions hold the herd down a little beyond rho = 1? The weights \
+rho d1 and rho d2 are this notebook's choice, not Danby's; check his wording \
+in the printed book.\
+\>", "Text",ExpressionUUID->"69eb92ad-ea21-46f0-b2d9-d7d2f687b453"],
+
+Cell["Export", "Section",ExpressionUUID->"bbfa1efb-5a59-4c5c-81f2-8fddc2f29e89"],
+
+Cell["saveFig[\"F9_M3_nutrient_return\", figM3]", "Input",ExpressionUUID->"fc001aca-0f9b-46c6-ada7-23def14dded9"]
+},
+WindowSize->{1000, 800},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"1353627e-1080-4e5c-b53a-83b4ca37167a"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 176, 3, 70, "Title",ExpressionUUID->"484e4378-2be2-4d43-a151-bd6fd7b39712"],
+Cell[733, 25, 251, 4, 70, "Text",ExpressionUUID->"79746df5-c60e-4c9c-8348-cb3fb54c2ac5"],
+Cell[987, 31, 367, 5, 70, "Text",ExpressionUUID->"96a92bc0-1cb4-4a46-98d0-5281a6dd9735"],
+Cell[1357, 38, 79, 0, 70, "Section",ExpressionUUID->"cc4ce696-e933-4e92-97a0-30e57a26c95d"],
+Cell[1439, 40, 168, 3, 70, "Input",ExpressionUUID->"0f7741aa-dc61-417d-8e89-36fb126a3a8a"],
+Cell[1610, 45, 106, 0, 70, "Section",ExpressionUUID->"db9a081b-9357-4edf-9acb-0f46e626565a"],
+Cell[1719, 47, 317, 5, 70, "Text",ExpressionUUID->"93ac3794-9518-46f8-970c-11b7281a9fab"],
+Cell[2039, 54, 172, 3, 70, "Input",ExpressionUUID->"fad3dfbd-4a4d-45fd-9bfc-844a28ed8ad2"],
+Cell[2214, 59, 285, 4, 70, "Text",ExpressionUUID->"7c817535-090c-4cb9-9c6b-873fcad70b9a"],
+Cell[2502, 65, 96, 0, 70, "Section",ExpressionUUID->"e1e41b71-68a1-442f-9f3a-055ebe185d81"],
+Cell[2601, 67, 610, 11, 70, "Input",ExpressionUUID->"eda8f0b2-17ad-45c5-96de-b4bd06195edc"],
+Cell[3214, 80, 111, 0, 70, "Section",ExpressionUUID->"95f18cfe-b455-48ae-9dbe-cef0286e9185"],
+Cell[3328, 82, 721, 12, 70, "Input",ExpressionUUID->"ac139152-3ebe-4c19-8ac5-46ff04e77f60"],
+Cell[4052, 96, 96, 0, 70, "Section",ExpressionUUID->"0b0f0ba7-fb7c-445f-a95a-4f42d2b18079"],
+Cell[4151, 98, 667, 11, 70, "Input",ExpressionUUID->"80e74a8b-7c98-4662-85e0-5c780d07a23d"],
+Cell[4821, 111, 249, 4, 70, "Text",ExpressionUUID->"f838858c-b18d-49cd-a991-48fa28a0646c"],
+Cell[5073, 117, 146, 2, 70, "Section",ExpressionUUID->"dd612bd3-e27a-4622-a853-f38cd456ae5e"],
+Cell[5222, 121, 1131, 22, 70, "Input",ExpressionUUID->"28657085-8bff-4c4d-9dc4-495ca3eeb852"],
+Cell[6356, 145, 227, 3, 70, "Text",ExpressionUUID->"4733c149-aa87-4b06-9039-39804f3f8927"],
+Cell[6586, 150, 154, 2, 70, "Section",ExpressionUUID->"c0bf5070-7c58-4866-83c0-0c8b08707579"],
+Cell[6743, 154, 359, 5, 70, "Text",ExpressionUUID->"805c8068-207d-4522-8228-5ad923bd0d0b"],
+Cell[7105, 161, 451, 8, 70, "Input",ExpressionUUID->"2cadd623-3ce4-4396-9a9c-bb72212bcb54"],
+Cell[7559, 171, 1481, 24, 70, "Input",ExpressionUUID->"57113435-d790-4a08-9111-31b15b73de09"],
+Cell[9043, 197, 395, 6, 70, "Input",ExpressionUUID->"33fecf9d-d8fe-427c-9624-abc2b3c292aa"],
+Cell[9441, 205, 411, 6, 70, "Text",ExpressionUUID->"69eb92ad-ea21-46f0-b2d9-d7d2f687b453"],
+Cell[9855, 213, 80, 0, 70, "Section",ExpressionUUID->"bbfa1efb-5a59-4c5c-81f2-8fddc2f29e89"],
+Cell[9938, 215, 113, 0, 70, "Input",ExpressionUUID->"fc001aca-0f9b-46c6-ada7-23def14dded9"]
+}
+]
+*)
+
+(* End of internal cache information *)

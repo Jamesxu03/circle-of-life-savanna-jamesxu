@@ -1,0 +1,78 @@
+#% Title
+01 · M0 — the pasture under a fixed herd
+#% Text
+Skeleton notebook. Every code cell below has been run in Wolfram 15.0.1. The headings and the "Your notes" cells are prompts: replace them with your own explanation, rename things, cut what you do not use.
+#% Text
+Questions this notebook answers: With the herd held fixed, how many equilibria does the pasture have, and where do they appear or vanish? Which are stable? If the herd is cut back after a collapse, how far must it be cut before the grass returns, and why is the same herd able to give two different pastures?
+#% Section
+Setup
+#% Input
+If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get["00_common.wl"]; pars
+#% Section
+The model and its fixed points
+#% Text
+dx/dt = x (1 - x/kap) - a1 x Y/(1 + b1 x). Solve for the equilibria, then find where two of them merge (the fold) and where the lower one meets x = 0 (the transcritical point).
+#% Input
+m0[k]
+#% Input
+Solve[m0[k] == 0, x] // FullSimplify
+#% Text
+The fold: the non-zero branch satisfies g(x) = (1 - x/k)(1 + b1 x) = a1 Y. Its maximum over x is the largest herd the grass can carry.
+#% Input
+foldCheck = Module[{g = (1 - x/k) (1 + b1 x)/a1, xm}, xm = x /. First@Solve[D[g, x] == 0, x]; FullSimplify[{xm, g /. x -> xm}]]
+#% Input
+{foldCheck, {xSN[k], YSN[k]}, {YT, YSN[1], xSN[1]} /. pars}
+#% Text
+Your notes: state Y_T = 1/a1 and Y_SN in your own symbols, say which branch is stable and why (sign of d(dx/dt)/dx), and name the two bifurcations.
+#% Section
+Bifurcation diagram (left half of F2)
+#% Input
+xUp[Y_, k_] := (b1 k - 1 + Sqrt[(1 + b1 k)^2 - 4 a1 b1 k Y])/(2 b1) /. pars;
+xLo[Y_, k_] := (b1 k - 1 - Sqrt[(1 + b1 k)^2 - 4 a1 b1 k Y])/(2 b1) /. pars;
+figBif = With[{ySN = YSN[1] /. pars, yT = YT /. pars, xs = xSN[1] /. pars},
+  Show[
+   Plot[xUp[Y, 1], {Y, 0, ySN}, PlotStyle -> {Black, Thick}, PlotRange -> {{0, 0.34}, {-0.03, 1.05}}, Evaluate[figStyle]],
+   Plot[xLo[Y, 1], {Y, yT, ySN}, PlotStyle -> {Black, Dashed}],
+   Graphics[{{Black, Dashed, Line[{{0, 0}, {yT, 0}}]}, {Black, Thick, Line[{{yT, 0}, {0.34, 0}}]},
+     {Red, PointSize[0.02], Point[{ySN, xs}], Point[{yT, 0}]},
+     Text["fold", {ySN, xs}, {-1.4, 0}], Text["transcritical", {yT, 0}, {0, -1.6}]}],
+   FrameLabel -> {"herd Y", "grass at equilibrium"}, PlotLabel -> "solid: stable, dashed: unstable"]]
+#% Section
+Hysteresis run (right half of F2)
+#% Text
+One herd history, run from grass 0.8: herd 0.25 until t = 100, 0.30 until t = 200, back to 0.25 until t = 300, then cut to 0.19. The herd is drawn as the thin red curve, with its values on the right-hand axis. A seed of 10^-6 lets grass regrow from bare ground. This protocol is defined here, not in 00_common.wl.
+#% Input
+figHyst = Module[{hp, sol, hs, hv = {0.19, 0.25, 0.30}},
+  hp[tt_] := Piecewise[{{0.25, tt < 100}, {0.30, tt < 200}, {0.25, tt < 300}}, 0.19];
+  sol = NDSolveValue[{x'[t] == x[t] (1 - x[t]) - (f1[x[t]] /. pars) hp[t] + 10^-6, x[0] == 0.8}, x, {t, 0, 600}, MaxSteps -> Infinity];
+  hs[h_] := 3 (h - 0.15);   (* herd drawn on the grass axis, labelled on the right *)
+  Show[
+   Plot[sol[tt], {tt, 0, 600}, PlotRange -> {{0, 600}, {0, 1}}, PlotStyle -> {Black, Thick}, GridLines -> {{100, 200, 300}, None},
+    FrameTicks -> {{Automatic, {#, hv[[Position[hs /@ hv, #][[1, 1]]]]} & /@ (hs /@ hv)}, {Automatic, None}},
+    FrameTicksStyle -> {{Black, Red}, {Black, Black}}, FrameLabel -> {{"grass", Style["herd (red)", Red]}, {"time (grass growth times)", None}},
+    ImagePadding -> {{55, 55}, {45, 10}}, Evaluate[figStyle]],
+   ListStepPlot[{{0, hs[0.25]}, {100, hs[0.30]}, {200, hs[0.25]}, {300, hs[0.19]}, {600, hs[0.19]}}, PlotStyle -> {Red, AbsoluteThickness[1.5]}]]]
+#% Text
+Your notes: at which two times is the herd the same and the grass different? What makes the difference?
+#% Text
+The same idea as a direct comparison: herd 0.15 until t = 50, then 0.30 until t = 100, then cut back to a final value. A cut to 0.21 (above Y_T = 0.2) does not bring the grass back; a cut to 0.19 does.
+#% Input
+figCut = Module[{s19 = m0run[0.19], s21 = m0run[0.21]},
+  Plot[{s19[tt], s21[tt]}, {tt, 0, 400}, PlotRange -> {0, 1}, PlotLegends -> Placed[{"herd cut to 0.19", "herd cut to 0.21"}, {0.75, 0.55}], ImagePadding -> {{55, 10}, {45, 15}},
+   FrameLabel -> {"time (grass growth times)", "grass"}, GridLines -> {{50, 100}, None}, Evaluate[figStyle]]]
+#% Input
+{m0run[0.19] /@ {49, 99, 400}, m0run[0.21] /@ {49, 99, 400}}
+#% Text
+Your notes: how far below the collapse point must the herd be cut, as a percentage? Why does the pasture not recover at 0.21?
+#% Section
+Interactive: the rate curve as the herd and the capacity change
+#% Text
+SaveDefinitions -> True is needed: without it the panel is empty when the notebook is reopened.
+#% Input
+Manipulate[
+ Plot[(x (1 - x/kap) - f1[x] Yv) /. pars, {x, 0, 1.3}, PlotRange -> {-0.1, 0.3}, AxesLabel -> {"x", "dx/dt"}],
+ {{Yv, 0.15, "herd Y"}, 0, 0.35}, {{kap, 1, "capacity kappa"}, 0.5, 1.5}, SaveDefinitions -> True]
+#% Section
+Export
+#% Input
+{saveFig["F2_M0_bifurcation_and_hysteresis", GraphicsRow[{figBif, figHyst}, ImageSize -> 900]], saveFig["M0_cut_comparison", figCut]}

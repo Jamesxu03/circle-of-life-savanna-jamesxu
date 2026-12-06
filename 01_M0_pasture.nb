@@ -1,0 +1,222 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     10563,        213]
+NotebookOptionsPosition[      7772,        173]
+NotebookOutlinePosition[      8114,        188]
+CellTagsIndexPosition[      8071,        185]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["01 \[CenterDot] M0 \[LongDash] the pasture under a fixed herd", "Title",ExpressionUUID->"21ee7915-b756-4d43-859e-97f973006d9a"],
+
+Cell["\<\
+Skeleton notebook. Every code cell below has been run in Wolfram 15.0.1. The \
+headings and the \"Your notes\" cells are prompts: replace them with your own \
+explanation, rename things, cut what you do not use.\
+\>", "Text",ExpressionUUID->"a936b6d8-ddef-4dca-a714-5d6c265142ee"],
+
+Cell["\<\
+Questions this notebook answers: With the herd held fixed, how many \
+equilibria does the pasture have, and where do they appear or vanish? Which \
+are stable? If the herd is cut back after a collapse, how far must it be cut \
+before the grass returns, and why is the same herd able to give two different \
+pastures?\
+\>", "Text",ExpressionUUID->"7761ff76-7384-4cc7-bdef-910bdbdd0ebb"],
+
+Cell["Setup", "Section",ExpressionUUID->"c27b4b5e-f095-437e-9e55-e6cbcb94908d"],
+
+Cell["\<\
+If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get[\"00_common.wl\
+\"]; pars\
+\>", "Input",ExpressionUUID->"925f0cd1-9c4d-4355-84ed-2645b7207ae0"],
+
+Cell["The model and its fixed points", "Section",ExpressionUUID->"a44dc36d-98a8-414f-8bb4-7615c97490e2"],
+
+Cell["\<\
+dx/dt = x (1 - x/kap) - a1 x Y/(1 + b1 x). Solve for the equilibria, then \
+find where two of them merge (the fold) and where the lower one meets x = 0 \
+(the transcritical point).\
+\>", "Text",ExpressionUUID->"18a8499b-c60c-413e-afed-62bc770bc108"],
+
+Cell["m0[k]", "Input",ExpressionUUID->"d87a6f45-734b-4ce4-ace8-bc50b4b27b9a"],
+
+Cell["Solve[m0[k] == 0, x] // FullSimplify", "Input",ExpressionUUID->"36fd2f0e-0a40-4baf-97d1-95dcbeb8b492"],
+
+Cell["\<\
+The fold: the non-zero branch satisfies g(x) = (1 - x/k)(1 + b1 x) = a1 Y. \
+Its maximum over x is the largest herd the grass can carry.\
+\>", "Text",ExpressionUUID->"5b976550-5550-4d22-8e4c-ddd40d05b5ab"],
+
+Cell["\<\
+foldCheck = Module[{g = (1 - x/k) (1 + b1 x)/a1, xm}, xm = x /. \
+First@Solve[D[g, x] == 0, x]; FullSimplify[{xm, g /. x -> xm}]]\
+\>", "Input",ExpressionUUID->"24a91f68-4931-43af-87dd-a533b6b7a423"],
+
+Cell["{foldCheck, {xSN[k], YSN[k]}, {YT, YSN[1], xSN[1]} /. pars}", "Input",ExpressionUUID->"88d5e085-69dc-4b97-a97e-2a39bf9148c5"],
+
+Cell["\<\
+Your notes: state Y_T = 1/a1 and Y_SN in your own symbols, say which branch \
+is stable and why (sign of d(dx/dt)/dx), and name the two bifurcations.\
+\>", "Text",ExpressionUUID->"8435f6bd-c844-4180-bc2d-0db3b32fb307"],
+
+Cell["Bifurcation diagram (left half of F2)", "Section",ExpressionUUID->"9ed612ba-f8cf-45ee-9e00-2fe7fe4d04f9"],
+
+Cell["\<\
+xUp[Y_, k_] := (b1 k - 1 + Sqrt[(1 + b1 k)^2 - 4 a1 b1 k Y])/(2 b1) /. pars;
+xLo[Y_, k_] := (b1 k - 1 - Sqrt[(1 + b1 k)^2 - 4 a1 b1 k Y])/(2 b1) /. pars;
+figBif = With[{ySN = YSN[1] /. pars, yT = YT /. pars, xs = xSN[1] /. pars},
+  Show[
+   Plot[xUp[Y, 1], {Y, 0, ySN}, PlotStyle -> {Black, Thick}, PlotRange -> \
+{{0, 0.34}, {-0.03, 1.05}}, Evaluate[figStyle]],
+   Plot[xLo[Y, 1], {Y, yT, ySN}, PlotStyle -> {Black, Dashed}],
+   Graphics[{{Black, Dashed, Line[{{0, 0}, {yT, 0}}]}, {Black, Thick, \
+Line[{{yT, 0}, {0.34, 0}}]},
+     {Red, PointSize[0.02], Point[{ySN, xs}], Point[{yT, 0}]},
+     Text[\"fold\", {ySN, xs}, {-1.4, 0}], Text[\"transcritical\", {yT, 0}, \
+{0, -1.6}]}],
+   FrameLabel -> {\"herd Y\", \"grass at equilibrium\"}, PlotLabel -> \
+\"solid: stable, dashed: unstable\"]]\
+\>", "Input",ExpressionUUID->"fd555f03-cc42-49a6-97e7-525fbd3f7740"],
+
+Cell["Hysteresis run (right half of F2)", "Section",ExpressionUUID->"53386682-415c-4fc8-b479-1b6de03a7ad5"],
+
+Cell["\<\
+One herd history, run from grass 0.8: herd 0.25 until t = 100, 0.30 until t = \
+200, back to 0.25 until t = 300, then cut to 0.19. The herd is drawn as the \
+thin red curve, with its values on the right-hand axis. A seed of 10^-6 lets \
+grass regrow from bare ground. This protocol is defined here, not in \
+00_common.wl.\
+\>", "Text",ExpressionUUID->"0c1ca540-3e1f-46f9-97a0-82358bcf52cb"],
+
+Cell["\<\
+figHyst = Module[{hp, sol, hs, hv = {0.19, 0.25, 0.30}},
+  hp[tt_] := Piecewise[{{0.25, tt < 100}, {0.30, tt < 200}, {0.25, tt < \
+300}}, 0.19];
+  sol = NDSolveValue[{x'[t] == x[t] (1 - x[t]) - (f1[x[t]] /. pars) hp[t] + \
+10^-6, x[0] == 0.8}, x, {t, 0, 600}, MaxSteps -> Infinity];
+  hs[h_] := 3 (h - 0.15);   (* herd drawn on the grass axis, labelled on the \
+right *)
+  Show[
+   Plot[sol[tt], {tt, 0, 600}, PlotRange -> {{0, 600}, {0, 1}}, PlotStyle -> \
+{Black, Thick}, GridLines -> {{100, 200, 300}, None},
+    FrameTicks -> {{Automatic, {#, hv[[Position[hs /@ hv, #][[1, 1]]]]} & /@ \
+(hs /@ hv)}, {Automatic, None}},
+    FrameTicksStyle -> {{Black, Red}, {Black, Black}}, FrameLabel -> \
+{{\"grass\", Style[\"herd (red)\", Red]}, {\"time (grass growth times)\", \
+None}},
+    ImagePadding -> {{55, 55}, {45, 10}}, Evaluate[figStyle]],
+   ListStepPlot[{{0, hs[0.25]}, {100, hs[0.30]}, {200, hs[0.25]}, {300, \
+hs[0.19]}, {600, hs[0.19]}}, PlotStyle -> {Red, AbsoluteThickness[1.5]}]]]\
+\>", "Input",ExpressionUUID->"9d88bf75-4d90-4c6d-ab47-393e61529cdf"],
+
+Cell["\<\
+Your notes: at which two times is the herd the same and the grass different? \
+What makes the difference?\
+\>", "Text",ExpressionUUID->"c33a6991-e713-4923-8a3a-97996025751a"],
+
+Cell["\<\
+The same idea as a direct comparison: herd 0.15 until t = 50, then 0.30 until \
+t = 100, then cut back to a final value. A cut to 0.21 (above Y_T = 0.2) does \
+not bring the grass back; a cut to 0.19 does.\
+\>", "Text",ExpressionUUID->"0d6e8420-2a0b-4524-8e49-79b5533b0405"],
+
+Cell["\<\
+figCut = Module[{s19 = m0run[0.19], s21 = m0run[0.21]},
+  Plot[{s19[tt], s21[tt]}, {tt, 0, 400}, PlotRange -> {0, 1}, PlotLegends -> \
+Placed[{\"herd cut to 0.19\", \"herd cut to 0.21\"}, {0.75, 0.55}], \
+ImagePadding -> {{55, 10}, {45, 15}},
+   FrameLabel -> {\"time (grass growth times)\", \"grass\"}, GridLines -> \
+{{50, 100}, None}, Evaluate[figStyle]]]\
+\>", "Input",ExpressionUUID->"321e121c-b5f4-4ec1-b345-a4d2cc1ca0ee"],
+
+Cell["{m0run[0.19] /@ {49, 99, 400}, m0run[0.21] /@ {49, 99, 400}}", "Input",ExpressionUUID->"4a9a58e4-c8e0-43f0-a2bf-09a054af1711"],
+
+Cell["\<\
+Your notes: how far below the collapse point must the herd be cut, as a \
+percentage? Why does the pasture not recover at 0.21?\
+\>", "Text",ExpressionUUID->"ae0bdf61-208b-4c5b-8c0a-377e8d1ae0b6"],
+
+Cell["\<\
+Interactive: the rate curve as the herd and the capacity change\
+\>", "Section",ExpressionUUID->"92bfaf3f-ef82-4e86-a3f9-68570f75ddde"],
+
+Cell["\<\
+SaveDefinitions -> True is needed: without it the panel is empty when the \
+notebook is reopened.\
+\>", "Text",ExpressionUUID->"21617012-19ef-4e7c-997b-8af3708aae01"],
+
+Cell["\<\
+Manipulate[
+ Plot[(x (1 - x/kap) - f1[x] Yv) /. pars, {x, 0, 1.3}, PlotRange -> {-0.1, \
+0.3}, AxesLabel -> {\"x\", \"dx/dt\"}],
+ {{Yv, 0.15, \"herd Y\"}, 0, 0.35}, {{kap, 1, \"capacity kappa\"}, 0.5, 1.5}, \
+SaveDefinitions -> True]\
+\>", "Input",ExpressionUUID->"955a1a49-948e-40db-8ed1-5ca872bdff17"],
+
+Cell["Export", "Section",ExpressionUUID->"a9fea36e-e3aa-49fb-855a-cd7c5a7721ce"],
+
+Cell["\<\
+{saveFig[\"F2_M0_bifurcation_and_hysteresis\", GraphicsRow[{figBif, figHyst}, \
+ImageSize -> 900]], saveFig[\"M0_cut_comparison\", figCut]}\
+\>", "Input",ExpressionUUID->"7c8239a3-43e8-4e83-9711-2f4b3cd53de0"]
+},
+WindowSize->{1000, 800},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"1353627e-1080-4e5c-b53a-83b4ca37167a"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 133, 0, 70, "Title",ExpressionUUID->"21ee7915-b756-4d43-859e-97f973006d9a"],
+Cell[690, 22, 290, 4, 70, "Text",ExpressionUUID->"a936b6d8-ddef-4dca-a714-5d6c265142ee"],
+Cell[983, 28, 395, 6, 70, "Text",ExpressionUUID->"7761ff76-7384-4cc7-bdef-910bdbdd0ebb"],
+Cell[1381, 36, 79, 0, 70, "Section",ExpressionUUID->"c27b4b5e-f095-437e-9e55-e6cbcb94908d"],
+Cell[1463, 38, 168, 3, 70, "Input",ExpressionUUID->"925f0cd1-9c4d-4355-84ed-2645b7207ae0"],
+Cell[1634, 43, 104, 0, 70, "Section",ExpressionUUID->"a44dc36d-98a8-414f-8bb4-7615c97490e2"],
+Cell[1741, 45, 259, 4, 70, "Text",ExpressionUUID->"18a8499b-c60c-413e-afed-62bc770bc108"],
+Cell[2003, 51, 77, 0, 70, "Input",ExpressionUUID->"d87a6f45-734b-4ce4-ace8-bc50b4b27b9a"],
+Cell[2083, 53, 108, 0, 70, "Input",ExpressionUUID->"36fd2f0e-0a40-4baf-97d1-95dcbeb8b492"],
+Cell[2194, 55, 215, 3, 70, "Text",ExpressionUUID->"5b976550-5550-4d22-8e4c-ddd40d05b5ab"],
+Cell[2412, 60, 209, 3, 70, "Input",ExpressionUUID->"24a91f68-4931-43af-87dd-a533b6b7a423"],
+Cell[2624, 65, 131, 0, 70, "Input",ExpressionUUID->"88d5e085-69dc-4b97-a97e-2a39bf9148c5"],
+Cell[2758, 67, 228, 3, 70, "Text",ExpressionUUID->"8435f6bd-c844-4180-bc2d-0db3b32fb307"],
+Cell[2989, 72, 111, 0, 70, "Section",ExpressionUUID->"9ed612ba-f8cf-45ee-9e00-2fe7fe4d04f9"],
+Cell[3103, 74, 872, 15, 70, "Input",ExpressionUUID->"fd555f03-cc42-49a6-97e7-525fbd3f7740"],
+Cell[3978, 91, 107, 0, 70, "Section",ExpressionUUID->"53386682-415c-4fc8-b479-1b6de03a7ad5"],
+Cell[4088, 93, 400, 6, 70, "Text",ExpressionUUID->"0c1ca540-3e1f-46f9-97a0-82358bcf52cb"],
+Cell[4491, 101, 1070, 19, 70, "Input",ExpressionUUID->"9d88bf75-4d90-4c6d-ab47-393e61529cdf"],
+Cell[5564, 122, 184, 3, 70, "Text",ExpressionUUID->"c33a6991-e713-4923-8a3a-97996025751a"],
+Cell[5751, 127, 284, 4, 70, "Text",ExpressionUUID->"0d6e8420-2a0b-4524-8e49-79b5533b0405"],
+Cell[6038, 133, 438, 7, 70, "Input",ExpressionUUID->"321e121c-b5f4-4ec1-b345-a4d2cc1ca0ee"],
+Cell[6479, 142, 132, 0, 70, "Input",ExpressionUUID->"4a9a58e4-c8e0-43f0-a2bf-09a054af1711"],
+Cell[6614, 144, 206, 3, 70, "Text",ExpressionUUID->"ae0bdf61-208b-4c5b-8c0a-377e8d1ae0b6"],
+Cell[6823, 149, 145, 2, 70, "Section",ExpressionUUID->"92bfaf3f-ef82-4e86-a3f9-68570f75ddde"],
+Cell[6971, 153, 176, 3, 70, "Text",ExpressionUUID->"21617012-19ef-4e7c-997b-8af3708aae01"],
+Cell[7150, 158, 313, 6, 70, "Input",ExpressionUUID->"955a1a49-948e-40db-8ed1-5ca872bdff17"],
+Cell[7466, 166, 80, 0, 70, "Section",ExpressionUUID->"a9fea36e-e3aa-49fb-855a-cd7c5a7721ce"],
+Cell[7549, 168, 219, 3, 70, "Input",ExpressionUUID->"7c8239a3-43e8-4e83-9711-2f4b3cd53de0"]
+}
+]
+*)
+
+(* End of internal cache information *)
