@@ -27,8 +27,8 @@ kinkQs = Module[{g = Range[0.00005, 0.0072, 0.00005], fl, ii},
    Table[Module[{lo = g[[i]], hi = g[[i + 1]], mid},
      Do[mid = (lo + hi)/2; If[cplxQ[mid] === fl[[i]], lo = mid, hi = mid], {40}]; (lo + hi)/2], {i, ii}]];
 (* qLow (the lower Hopf root, where the coexistence point becomes stable) is not marked on this figure: only q_inv, q_H and q_SN are *)
-f7Opts = {Frame -> True, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> 14}, AspectRatio -> 0.45, ImageSize -> 520, ImagePadding -> {{100, 12}, {48, 14}}};
-figEig = Plot[maxRe[1., qv], {qv, 0, 0.0073}, PlotPoints -> 60, PlotRange -> {{0, 0.0075}, {-0.08, 0.06}}, FrameTicks -> {{Automatic, None}, {qTicks, None}},
+f7Opts = {Frame -> True, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> 14}, AspectRatio -> 0.45, ImageSize -> 520, ImagePadding -> {{100, 30}, {48, 14}}};
+figEig = Plot[maxRe[1., qv], {qv, 0, 0.0073}, PlotPoints -> 60, PlotRange -> {{0, 0.008}, {-0.08, 0.06}}, FrameTicks -> {{Automatic, None}, {Append[qTicks, {0.008, "0.008"}], None}},
   GridLines -> {{qI, qH, qS}, {0}}, FrameLabel -> {"q (extra lion mortality)", "largest real part\nof the eigenvalues"},
   Epilog -> {Text[Subscript["q", "inv"], {qI + 0.00006, 0.05}, {-1, 0}],
     Text[Subscript["q", "H"], {qH - 0.00006, 0.05}, {1, 0}], Text[Subscript["q", "SN"], {qS - 0.00006, -0.065}, {1, 0}],
@@ -96,7 +96,10 @@ figInd = Module[{avgY},
     Legended[Show[Plot[herdStar[qv], {qv, 0, 0.0073}, PlotStyle -> Black, GridLines -> {{qH}, None}],
      ListPlot[avgY, PlotStyle -> Directive[Red, PointSize[0.02]]],
      FrameLabel -> {"q (extra lion mortality)", "grazers y"}, FrameTicks -> {{Automatic, None}, {qTicks, None}}, Evaluate[figStyle]],
-     Placed[SwatchLegend[{Red, Black}, {"average herd on the attractor", "herd at the coexistence point"}], {0.4, 0.85}]],
+     Placed[Framed[Grid[{
+        {Graphics[{Red, AbsolutePointSize[9], Point[{0, 0}]}, PlotRange -> {{-1, 1}, {-1, 1}}, ImageSize -> {26, 14}], Style["average herd on the attractor", 12, FontFamily -> "Helvetica"]},
+        {Graphics[{Black, AbsoluteThickness[1.5], Line[{{-1, 0}, {1, 0}}]}, PlotRange -> {{-1, 1}, {-1, 1}}, ImageSize -> {26, 14}], Style["herd at the coexistence point", 12, FontFamily -> "Helvetica"]}},
+       Alignment -> Left, Spacings -> {0.6, 0.4}], Background -> White, FrameStyle -> GrayLevel[0.7], FrameMargins -> 4], {0.4, 0.85}]],
     Plot[zStar[qv], {qv, 0, 0.0073}, PlotPoints -> 60, PlotRange -> {0, 12}, FrameLabel -> {"q (extra lion mortality)", "lions z*"}, FrameTicks -> {{Automatic, None}, {qTicks, None}}, PlotStyle -> Black, GridLines -> {{qH}, None}, Evaluate[figStyle]]},
    ImageSize -> 800]]
 #% Text
@@ -226,6 +229,13 @@ phases = 2000. + RandomReal[{0, 19.8015}, 200];   (* 200 release phases *)
 zRel = {4, 6, 7, 8, 9, 10, 11, 12};
 shareRel = Table[N@Mean@Boole@Table[Last[hold[{free[[1]][ph], free[[2]][ph], z0}, 0.002, 1, 5000, 500, 0, 0, pars]] > 4.53, {ph, phases}], {z0, zRel}];
 Grid[Prepend[Transpose[{zRel, shareRel}], {"released lions z0", "share established"}], Frame -> All]
+#% Input
+figRel = ListPlot[Transpose[{zRel, 100 shareRel}], Joined -> True, PlotMarkers -> {Automatic, 9}, PlotStyle -> Black,
+  PlotRange -> {{3, 13}, {-1.5, 60}}, FrameTicks -> {{Automatic, None}, {Table[{z0, z0}, {z0, 4, 12}], None}}, GridLines -> {None, {0}},
+  FrameLabel -> {"lions released z0 (unmanaged mean 9.06)", "releases that establish (%)"}, AspectRatio -> 0.75, ImagePadding -> {{65, 12}, {50, 10}},
+  Epilog -> {GrayLevel[0.45], AbsoluteThickness[1.5], Dashed, Line[{{9.06, 0}, {9.06, 60}}]}, Evaluate[figStyle]]
+#% Text
+The figure plots the table as percentages. The dashed line marks the unmanaged mean of 9.06 lions. The share of releases that establish is zero for six lions or fewer, rises to a peak of 43% at nine lions, and falls to zero again at twelve.
 #% Text
 At q = 0.002, none of the releases with six lions or fewer established. The shares for z0 = 7, 8, 9, 10 and 11 are 33.5%, 42.5%, 43%, 37% and 24.5%, and a release of 12 fails. Too few cannot grow, and too many crash the herd they depend on. I read this against q_inv = 0.00135: at 0.002 we are above it, so only a release of the right size at the right phase works, whereas below q_inv any release establishes.
 #% Section
@@ -248,4 +258,4 @@ At q = 0.0067 the lions run out within the 3,000 units, as the runs above showed
 Export
 #% Input
 figF7 = GraphicsColumn[{figEig, figRuns}, ImageSize -> 520, Spacings -> 0];   (* two rows; the three-frame hysteresis strip is figStrip3 and the loop is F7c *)
-{saveFig["F7_poaching", figF7], saveFig["F7b_herd_indicator", figInd], saveFig["F7c_poaching_loop", figLoop], saveFig["F7d_culling", figCull], saveFig["F8_design_chart", figF8]}
+{saveFig["F7_poaching", figF7], saveFig["F7b_herd_indicator", figInd], saveFig["F7c_poaching_loop", figLoop], saveFig["F7d_culling", figCull], saveFig["F8_design_chart", figF8], saveFig["F7e_reintroduction", figRel]}

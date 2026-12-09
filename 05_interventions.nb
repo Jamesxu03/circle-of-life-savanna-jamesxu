@@ -10,22 +10,22 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       154,          7]
-NotebookDataLength[     32655,        615]
-NotebookOptionsPosition[     27397,        549]
-NotebookOutlinePosition[     27739,        564]
-CellTagsIndexPosition[     27696,        561]
+NotebookDataLength[     34303,        643]
+NotebookOptionsPosition[     28858,        575]
+NotebookOutlinePosition[     29200,        590]
+CellTagsIndexPosition[     29157,        587]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["05 \[CenterDot] Interventions \[LongDash] poaching, culling, and the \
-requirement", "Title",ExpressionUUID->"bb8c007e-4432-4452-b849-1fc506d88f9c"],
+requirement", "Title",ExpressionUUID->"3b757569-99ec-41d8-ad72-3897828f6959"],
 
 Cell["\<\
 Every code cell below has been run in Wolfram 15.0.1 (about five minutes in \
 all; the design chart is the slow cell, about three and a half minutes). The \
 text cells say what each result shows; report section 7 uses it.\
-\>", "Text",ExpressionUUID->"479eaeb6-00c8-4d0d-ab8d-bfa7b7214697"],
+\>", "Text",ExpressionUUID->"7992c84c-0e52-4a0e-be50-b92a8a8342a7"],
 
 Cell["\<\
 Questions this notebook answers: At what poaching rates do the lions \
@@ -33,23 +33,23 @@ disappear, and at what rates can they come back? What does culling the \
 grazers do to the lions? Which combinations of kappa, q and c meet the \
 requirement for a pride, for the nominal parameters and for parameters drawn \
 at random?\
-\>", "Text",ExpressionUUID->"c91d6ad4-1178-4b63-be18-3b047b06dae7"],
+\>", "Text",ExpressionUUID->"1c9c5edc-9dca-407a-b73a-00c537d521e5"],
 
-Cell["Setup", "Section",ExpressionUUID->"c59db3fc-e069-4577-a423-2976f712e821"],
+Cell["Setup", "Section",ExpressionUUID->"ffd7176c-964f-48e5-a6f6-c9273dbc50db"],
 
 Cell["\<\
 If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get[\"00_common.wl\
 \"]; pars\
-\>", "Input",ExpressionUUID->"006d2125-7ed4-48af-8765-f63df098d1ed"],
+\>", "Input",ExpressionUUID->"7756995e-33ac-416a-89b1-b1680a0c52e7"],
 
-Cell["Poaching thresholds at kappa = 1", "Section",ExpressionUUID->"a68f23df-03e9-4ef3-a59e-2126d87f3315"],
+Cell["Poaching thresholds at kappa = 1", "Section",ExpressionUUID->"ce9c5e3a-5b2e-4c8f-aa2c-b2fe74e1a9ab"],
 
 Cell["\<\
 Four numbers: where the coexistence point becomes stable (lower Hopf root), \
 where it loses stability (qH), where it disappears (qSN), and the lowest q at \
 which lions already in the reserve are lost, against the q at which lions \
 released into a lion-free reserve can establish (qInv).\
-\>", "Text",ExpressionUUID->"0116fc08-1f25-4ccd-8c13-86de4bda59b2"],
+\>", "Text",ExpressionUUID->"f2b756f0-7e5f-48f6-9261-b3ba64b8cfbb"],
 
 Cell["\<\
 qTicks = {{0, \"0\"}, {0.002, \"0.002\"}, {0.004, \"0.004\"}, {0.006, \"0.006\
@@ -59,7 +59,7 @@ qLow = vv /. FindRoot[maxRe[1., vv], {vv, 0.0030, 0.0035}];
 qS = qSN[1] /. pars;
 qI = qInv[pars];
 <|\"qH\" -> qH, \"lower Hopf\" -> qLow, \"qSN\" -> qS, \"qInv\" -> qI|>\
-\>", "Input",ExpressionUUID->"b91bb5cd-8ace-46f1-a935-4592a19d31dd"],
+\>", "Input",ExpressionUUID->"9a6196ea-9086-4db8-806d-a77505869d9e"],
 
 Cell["\<\
 (* the kinks of the curve: where the eigenvalue with the largest real part \
@@ -75,11 +75,11 @@ kinkQs = Module[{g = Range[0.00005, 0.0072, 0.00005], fl, ii},
 (* qLow (the lower Hopf root, where the coexistence point becomes stable) is \
 not marked on this figure: only q_inv, q_H and q_SN are *)
 f7Opts = {Frame -> True, BaseStyle -> {FontFamily -> \"Helvetica\", FontSize \
--> 14}, AspectRatio -> 0.45, ImageSize -> 520, ImagePadding -> {{100, 12}, \
+-> 14}, AspectRatio -> 0.45, ImageSize -> 520, ImagePadding -> {{100, 30}, \
 {48, 14}}};
 figEig = Plot[maxRe[1., qv], {qv, 0, 0.0073}, PlotPoints -> 60, PlotRange -> \
-{{0, 0.0075}, {-0.08, 0.06}}, FrameTicks -> {{Automatic, None}, {qTicks, \
-None}},
+{{0, 0.008}, {-0.08, 0.06}}, FrameTicks -> {{Automatic, None}, \
+{Append[qTicks, {0.008, \"0.008\"}], None}},
   GridLines -> {{qI, qH, qS}, {0}}, FrameLabel -> {\"q (extra lion mortality)\
 \", \"largest real part\\nof the eigenvalues\"},
   Epilog -> {Text[Subscript[\"q\", \"inv\"], {qI + 0.00006, 0.05}, {-1, 0}],
@@ -92,7 +92,7 @@ Text[Subscript[\"q\", \"SN\"], {qS - 0.00006, -0.065}, {1, 0}],
     Text[Style[\"red dots: leading eigenvalue\\nswitches between a \
 complex\\npair and a real one\", Red, 14], {0.00012, -0.055}, {-1, 0}]},
   PlotStyle -> Black, Evaluate[f7Opts]]\
-\>", "Input",ExpressionUUID->"0d665b25-7e7e-4d85-90dd-65cffcd7c57d"],
+\>", "Input",ExpressionUUID->"c2c1802a-a514-480f-a790-af1a60863c33"],
 
 Cell["\<\
 A negative largest real part means the coexistence point is stable, so small \
@@ -102,15 +102,15 @@ about q = 0.0033 to q_H = 0.0066, while the point exists all the way to q_SN \
 0.00135 says something else: above it, lions released into a lion-free \
 reserve cannot establish, which no statement about the stability of the \
 coexistence point can tell us.\
-\>", "Text",ExpressionUUID->"150d9ac1-643c-4875-8598-7919b9469e84"],
+\>", "Text",ExpressionUUID->"56f1be41-6f24-42b6-a2eb-7d7d8e60ecb5"],
 
-Cell["Runs either side of qH", "Section",ExpressionUUID->"cb7592ad-76a0-4646-888d-087b28f82fc0"],
+Cell["Runs either side of qH", "Section",ExpressionUUID->"b3a75e55-828e-4ef6-a320-0347877dac33"],
 
 Cell["\<\
 Start 1% off the coexistence point and run 40,000 time units; the figure \
 shows lions on a linear axis for the first 3,000 units only. The runs use log \
 variables because the lions get very small.\
-\>", "Text",ExpressionUUID->"a5a066d2-e5b6-4cee-96e0-07bbd3f80b5e"],
+\>", "Text",ExpressionUUID->"501247b9-2095-4686-96cb-021e6de50938"],
 
 Cell["\<\
 logRun[u0_, qv_, T_] := NDSolveValue[{
@@ -128,7 +128,7 @@ PlotPoints -> 600, MaxRecursion -> 1, PlotRange -> All,
 0.0065\", \"q = 0.0067\"}, {0.62, 0.62}],
   FrameLabel -> {\"time (grass growth times)\", \"lions\"}, Evaluate[f7Opts]]\
 \
-\>", "Input",ExpressionUUID->"57ce7722-2467-437e-8011-3bd8b600213e"],
+\>", "Input",ExpressionUUID->"cdc03c8b-6254-46d2-9a45-3d9717270d15"],
 
 Cell["\<\
 At q = 0.0065 the lions settle at about 9.1 and stay there. At q = 0.0067 \
@@ -139,16 +139,16 @@ log variables. A run is a better test of the threshold than the eigenvalue \
 plot because the eigenvalue says only whether the equilibrium is stable, \
 while a run from near the reserve's own state shows whether the pride is \
 actually lost, and when.\
-\>", "Text",ExpressionUUID->"5dae1f34-0551-4624-8c85-1f25c0a1d044"],
+\>", "Text",ExpressionUUID->"63c7a573-0cb8-41a8-ad2d-077601a2c709"],
 
-Cell["Stepwise sweep up and down", "Section",ExpressionUUID->"3e5136a5-abb6-44ae-ae33-f2345702de37"],
+Cell["Stepwise sweep up and down", "Section",ExpressionUUID->"6b95d948-9329-4d5c-8bcc-937d26d8b665"],
 
 Cell["\<\
 Up: q = 0 to 0.0072 in steps of 0.0003, carrying the state with a small \
 multiplicative nudge. Down: from the lion-free state, q = 0.0070 to 0.0002 in \
 steps of 0.0004, with lions floored at 10^-6 at each step so that they can \
 return if the dynamics allow it.\
-\>", "Text",ExpressionUUID->"64c25e81-b6e4-4172-9874-75aeeff8d7aa"],
+\>", "Text",ExpressionUUID->"e4ac9fa3-edbd-433f-97a7-80b5f1d38a8d"],
 
 Cell["\<\
 sweepUp = Module[{u = holdL[{0.8, 0.15, 9.}, 0, 1, 30000, 10000, pars][[1]], \
@@ -163,7 +163,7 @@ AppendTo[out, {qv, r[[2]], u}], {qv, Range[0.0070, 0.0002, -0.0004]}];
    out];
 {Round[sweepUp[[All, {1, 2}]], 0.0001], Round[sweepDown[[All, {1, 2}]], \
 0.0001]}\
-\>", "Input",ExpressionUUID->"bc546505-20cb-4404-ac98-f87d2adcd885"],
+\>", "Input",ExpressionUUID->"ddc84226-37e6-48ce-ad25-4b9c9a84f1b5"],
 
 Cell["\<\
 figLoop = ListLinePlot[{sweepUp[[All, {1, 2}]], sweepDown[[All, {1, 2}]]}, \
@@ -176,7 +176,7 @@ None}, {qTicks, None}},
   Epilog -> {Text[Subscript[\"q\", \"inv\"], {qI + 0.00005, 11}, {-1, 0}], \
 Text[Subscript[\"q\", \"H\"], {qH - 0.00005, 11}, {1, 0}]}, \
 Evaluate[figStyle]]\
-\>", "Input",ExpressionUUID->"2d062b89-1187-41da-8244-89c590c387f7"],
+\>", "Input",ExpressionUUID->"63748fff-8ba8-4b5d-a037-4aa22de88ad0"],
 
 Cell["\<\
 Going up, the lions hold until q = 0.0066 and are gone by 0.0069, so the loss \
@@ -186,9 +186,9 @@ numbers by 0.0006. The down sweep floors the lions at 10^-6 at every step and \
 uses coarse steps, so the return point is approximate. A manager should plan \
 around the return point, because the way back needs q far below the level at \
 which the pride was lost.\
-\>", "Text",ExpressionUUID->"3be4a086-b6d0-4e2a-959e-f5ee93393bda"],
+\>", "Text",ExpressionUUID->"594944fc-da8b-4afc-a56a-4b229d98af43"],
 
-Cell["The herd indicator", "Section",ExpressionUUID->"a3da3e71-d70f-4857-999e-d703696b9f23"],
+Cell["The herd indicator", "Section",ExpressionUUID->"0ed70c6b-5d4b-42fb-a463-643c562ca484"],
 
 Cell["\<\
 The herd at the coexistence point is fixed by the lions' own balance: y*(q) = \
@@ -197,7 +197,7 @@ mean herd on the attractor actually reached: from each up-sweep state (q from \
 0 to 0.0066 in steps of 0.0006), a 30,000-unit run, averaged over the last \
 10,000 units. This section sits after the sweep because it uses the sweep's \
 states.\
-\>", "Text",ExpressionUUID->"bf7c5681-d00b-4588-bfe5-d799472aa201"],
+\>", "Text",ExpressionUUID->"2077c315-e2d6-4453-ad88-5f76d1988903"],
 
 Cell["\<\
 herdStar[qv_] := (d2 + qv)/(a2 - b2 (d2 + qv)) /. pars;
@@ -223,14 +223,21 @@ GridLines -> {{qH}, None}],
      ListPlot[avgY, PlotStyle -> Directive[Red, PointSize[0.02]]],
      FrameLabel -> {\"q (extra lion mortality)\", \"grazers y\"}, FrameTicks \
 -> {{Automatic, None}, {qTicks, None}}, Evaluate[figStyle]],
-     Placed[SwatchLegend[{Red, Black}, {\"average herd on the attractor\", \
-\"herd at the coexistence point\"}], {0.4, 0.85}]],
+     Placed[Framed[Grid[{
+        {Graphics[{Red, AbsolutePointSize[9], Point[{0, 0}]}, PlotRange -> \
+{{-1, 1}, {-1, 1}}, ImageSize -> {26, 14}], Style[\"average herd on the \
+attractor\", 12, FontFamily -> \"Helvetica\"]},
+        {Graphics[{Black, AbsoluteThickness[1.5], Line[{{-1, 0}, {1, 0}}]}, \
+PlotRange -> {{-1, 1}, {-1, 1}}, ImageSize -> {26, 14}], Style[\"herd at the \
+coexistence point\", 12, FontFamily -> \"Helvetica\"]}},
+       Alignment -> Left, Spacings -> {0.6, 0.4}], Background -> White, \
+FrameStyle -> GrayLevel[0.7], FrameMargins -> 4], {0.4, 0.85}]],
     Plot[zStar[qv], {qv, 0, 0.0073}, PlotPoints -> 60, PlotRange -> {0, 12}, \
 FrameLabel -> {\"q (extra lion mortality)\", \"lions z*\"}, FrameTicks -> \
 {{Automatic, None}, {qTicks, None}}, PlotStyle -> Black, GridLines -> {{qH}, \
 None}, Evaluate[figStyle]]},
    ImageSize -> 800]]\
-\>", "Input",ExpressionUUID->"c3f327db-156e-4a6b-ac61-a78cdd08ac04"],
+\>", "Input",ExpressionUUID->"77a60d17-a572-4194-9d63-7d9cb4985e88"],
 
 Cell["\<\
 As q rises towards the threshold the herd changes and the lions barely move: \
@@ -238,16 +245,16 @@ the herd equilibrium doubles from 0.125 to 0.249 at q_H, while the lions z* \
 go only from 9.8 to 9.1. If a manager could count only one of them each year, \
 the herd gives the warning. It is a slow reading, because one lion cycle is \
 about nine years.\
-\>", "Text",ExpressionUUID->"3f1908cd-2291-4c21-9f8f-1b1d467fea7f"],
+\>", "Text",ExpressionUUID->"19a41f25-b08f-4bbe-bfd6-de5fd5d5326c"],
 
-Cell["Animation of the sweep", "Section",ExpressionUUID->"de466ad2-7c61-4be0-9a46-d415ba5ecc17"],
+Cell["Animation of the sweep", "Section",ExpressionUUID->"8aca072f-cb47-4750-a32e-14bb21c95e97"],
 
 Cell["\<\
 The state point (mean lions) moves along the up-and-down path over the \
 bifurcation diagram: the lions' coexistence branch is solid where the point \
 is stable (largest real part below zero) and dashed otherwise, and the \
 lion-free state is the line z = 0.\
-\>", "Text",ExpressionUUID->"cda8fba4-d05e-4060-9a43-6d81c7b5817e"],
+\>", "Text",ExpressionUUID->"30f59a1a-5e6e-469e-b747-7138bcd674e8"],
 
 Cell["\<\
 branchPts = Table[With[{f = fp3[1., qv]}, If[MissingQ[f], Nothing, {qv, \
@@ -278,23 +285,23 @@ iAfter = First@Flatten@Position[sweepUp[[All, 2]], _?(# < 0.5 &), {1}, Heads \
 figStrip3 = GraphicsRow[frames[[{1, iAfter - 1, iAfter}]], ImageSize -> \
 1000];
 {Length[frames], iAfter, sweepUp[[iAfter, 1]]}\
-\>", "Input",ExpressionUUID->"88707d68-41e3-4920-a134-51edc44ee2ff"],
+\>", "Input",ExpressionUUID->"0be467f3-09f7-49fc-adcf-018f0d1a9618"],
 
 Cell["\<\
 If[! DirectoryQ[\"figures\"], CreateDirectory[\"figures\"]];
 Export[\"figures/poaching_sweep.gif\", frames, \"DisplayDurations\" -> 0.25]\
-\>", "Input",ExpressionUUID->"e65e88b5-3a9f-45fb-9036-66fcfd57c34a"],
+\>", "Input",ExpressionUUID->"271fb2fb-2aaa-4f81-8291-652733f419e0"],
 
-Cell["figStrip3", "Input",ExpressionUUID->"8ccb5da3-e293-4403-b14f-210bb085a9fc"],
+Cell["figStrip3", "Input",ExpressionUUID->"a38fc935-1404-4bdd-be84-9cfd0c3cef3d"],
 
 Cell["\<\
 A manager watching only the lion count would have seen it stay between 9 and \
 10 all the way up to q = 0.0066, the last step before the cliff. At the next \
 step, q = 0.0069, the count is zero. Nothing in the lion count shows the \
 cliff coming.\
-\>", "Text",ExpressionUUID->"8b5995c1-67c4-4cd7-9ec0-d9b35790dfd9"],
+\>", "Text",ExpressionUUID->"fbfb8fa1-1ab9-4019-a28c-6228f61f7731"],
 
-Cell["Culling grazers", "Section",ExpressionUUID->"62b370b4-2267-42a1-b911-77163a7af082"],
+Cell["Culling grazers", "Section",ExpressionUUID->"8442394a-8fa6-45cb-93ba-dd50e7f9204f"],
 
 Cell["\<\
 zCull[cv_?NumericQ] := With[{f = fp3[1., 0., cv, pars]}, If[MissingQ[f], 0., \
@@ -306,7 +313,7 @@ figCull = Plot[zCull[cv], {cv, 0, 0.85}, PlotPoints -> 60, PlotRange -> {0, \
   FrameLabel -> {\"c (extra grazer mortality)\", \"lions at the coexistence \
 point\"}, Evaluate[figStyle]];
 {cStable, cZero, figCull}\
-\>", "Input",ExpressionUUID->"cdb342f1-9db2-414d-b242-c6f01bb6f293"],
+\>", "Input",ExpressionUUID->"b23a5037-6d97-4ed5-9e12-b3ddd0658fbe"],
 
 Cell["\<\
 The lions at the coexistence point fall linearly with c, to zero at c = \
@@ -315,9 +322,9 @@ read the run as settling to a steady state with ever fewer lions, and below \
 0.34 the point is unstable, as at c = 0, so the run does not settle. Culling \
 is not a safe way to protect lions on its own: the herd equilibrium does not \
 change, and every unit of c removes lions.\
-\>", "Text",ExpressionUUID->"d344da0c-7ecf-4d26-9584-361c32a1c077"],
+\>", "Text",ExpressionUUID->"dbdc4293-da21-4368-b6bb-922b8937fc8a"],
 
-Cell["Final mean lions for four (kappa, c) pairs", "Section",ExpressionUUID->"d308a0ef-dae1-48aa-973d-3a09a3766fa2"],
+Cell["Final mean lions for four (kappa, c) pairs", "Section",ExpressionUUID->"594b06ee-4978-4123-9449-5ce7af68659f"],
 
 Cell["\<\
 umNom = unmanaged[pars];
@@ -326,7 +333,7 @@ cullTable = Table[{r[[1]], r[[2]], Last@hold[umNom[\"state\"], 0, r[[1]], \
 3000, 500, 0, r[[2]], pars]}, {r, cullRows}];
 Grid[Prepend[{#[[1]], #[[2]], Round[#[[3]], 0.01]} & /@ cullTable, \
 {\"kappa\", \"c\", \"mean lions, final 500\"}], Frame -> All]\
-\>", "Input",ExpressionUUID->"0439a5ed-cf5d-4baf-9ce9-e33aa694ce1d"],
+\>", "Input",ExpressionUUID->"955d3845-0691-4157-8079-99d2e427a521"],
 
 Cell["\<\
 The unmanaged mean is about 9.1, so at kappa = 1 the culls only remove lions: \
@@ -336,16 +343,16 @@ bar of 4.53. The two enriched pairs keep about 7.4 lions (kappa = 1.15, c = \
 cull buys nothing there. A cull paired with enrichment keeps the pride above \
 the bar at the nominal parameters, but whether that is worth keeping depends \
 on how well the parameters are known, as the next cell shows.\
-\>", "Text",ExpressionUUID->"92ef252d-a381-4c1f-9d51-67ed2f6dc621"],
+\>", "Text",ExpressionUUID->"5c8a4170-46f1-40e3-b70e-ebdb62a25028"],
 
-Cell["The requirement and the scoreboard", "Section",ExpressionUUID->"1477412f-dec7-4041-932f-3b7a5e37affc"],
+Cell["The requirement and the scoreboard", "Section",ExpressionUUID->"f07adfb9-e634-46f9-accb-d55306d58cde"],
 
 Cell["\<\
 A pride is kept when the final-500 mean of lions is more than half of the \
 unmanaged mean, for the same parameter set. The nominal column starts from \
 several phases on the unmanaged attractor; the draws column uses parameters \
 drawn within 20% of nominal.\
-\>", "Text",ExpressionUUID->"b39cd7a5-7fee-43b6-a30b-f4b221712547"],
+\>", "Text",ExpressionUUID->"76f790fb-a7db-4cf6-94a7-a848037d0034"],
 
 Cell["\<\
 nDraws = 220;   (* 220 so that at least 200 draws have a pride, which F8 \
@@ -377,7 +384,7 @@ Grid[Prepend[{#[[1]], Round[#[[2]], 0.01], ToString[Round[100 #[[3]]]] <> \"%\
   {\"intervention\", \"final-500 mean lions (nominal)\", \"share of nominal \
 starts meeting it\", \"share of draws meeting it\"}], Frame -> All, Alignment \
 -> Left]\
-\>", "Input",ExpressionUUID->"9077f6bd-5f5e-4095-aff7-eed6b55293b3"],
+\>", "Input",ExpressionUUID->"da7a0a27-a1fc-4daf-97a4-69d9c8595ea1"],
 
 Cell["\<\
 Poaching at q = 0.003 and enrichment to kappa = 1.15 both pass at the nominal \
@@ -387,9 +394,9 @@ shares are 38.8% and 54.8%. So the nominal run flatters every risky option \
 and should not be trusted alone. This notebook makes 220 draws so that at \
 least 200 have a pride, and at 2,000 draws 1,909 had one; the other 91 are \
 excluded because with no unmanaged lions there is nothing to protect.\
-\>", "Text",ExpressionUUID->"b2120812-fb4b-4d82-ae22-10b5363398c2"],
+\>", "Text",ExpressionUUID->"264eb889-2f83-4b15-be9f-ba0d663334c4"],
 
-Cell["F8: the design chart", "Section",ExpressionUUID->"92b5d22a-164b-4ce5-b9ff-994f5dcdfc8d"],
+Cell["F8: the design chart", "Section",ExpressionUUID->"3b1722af-0cfc-467c-bcd5-ac74ce0e42af"],
 
 Cell["\<\
 Counts out of the first nCell draws that have a pride (nCell = 200 here), for \
@@ -397,7 +404,7 @@ kappa from 0.3 to 1.4 and q from 0 to 0.007 (about three and a half minutes). \
 The black outline marks cells where all 10 nominal starts meet the \
 requirement, and the white outline marks cells where 190 or more of the 200 \
 draws do (95%).\
-\>", "Text",ExpressionUUID->"7652dd54-e8c6-4e2f-b34d-438ea3dfed3d"],
+\>", "Text",ExpressionUUID->"35ff06e5-e6fa-4b19-b330-9783995283db"],
 
 Cell["\<\
 nCell = 200;   (* draws per cell *)
@@ -410,7 +417,7 @@ ns10 = nominalStarts[10];
 designNom = Table[Total@Boole@Table[meetsFrom[st, kv, qv, 0, pars], {st, \
 ns10}], {qv, qs}, {kv, ks}];
 {designGrid, designNom}\
-\>", "Input",ExpressionUUID->"680e8412-f527-4435-8215-b15c33a901d4"],
+\>", "Input",ExpressionUUID->"a9187cb8-c4bf-4905-bcb7-9647c046ac41"],
 
 Cell["\<\
 tickStr[v_] := StringReplace[ToString[Round[v, 0.001]], \".\" ~~ EndOfString \
@@ -462,7 +469,7 @@ legY[[2]] - 0.11}}]},
     Text[Style[\"white outline: \" <> ToString[Ceiling[thr95]] <> \" or more \
 of \" <> ToString[nUse] <> \" draws (95%)\", 13], {0.75, legY[[2]]}, {-1, \
 0}]}]\
-\>", "Input",ExpressionUUID->"42d81763-b7ed-4295-b99d-86c96effb13e"],
+\>", "Input",ExpressionUUID->"1a452dd2-a6c4-4d90-9f28-71486dfa4c64"],
 
 Cell["\<\
 The requirement is met in a block of kappa from about 0.6 to 1.0 at q = 0 and \
@@ -472,16 +479,16 @@ poaching: at q = 0.007 the best cells are at kappa 0.8 and 0.9, with only 69 \
 and 71 draws meeting it. The nominal set and the random draws disagree most \
 at higher q, where all 10 nominal starts pass at q = 0.005 for kappa 0.7 and \
 0.8 while only 112 and 117 of 200 draws do.\
-\>", "Text",ExpressionUUID->"9c8d57b1-c7f8-44a7-9087-315770f76fd0"],
+\>", "Text",ExpressionUUID->"7831ac60-09ce-4147-a1cd-e19dda17482a"],
 
-Cell["Reintroduction", "Section",ExpressionUUID->"a9446f9c-b937-42cf-b85a-26a01c80d3cf"],
+Cell["Reintroduction", "Section",ExpressionUUID->"feb61352-6044-431c-b309-ab4eb4d505ed"],
 
 Cell["\<\
 After lions are lost the reserve sits on the lion-free cycle. This cell \
 releases z0 lions, from 4 to 12, at each of 200 random phases of that cycle \
 at q = 0.002 and counts the releases that establish (final-500 mean above \
 4.53 after 5,000 units).\
-\>", "Text",ExpressionUUID->"abc97116-9c74-4567-a3b7-41898496a858"],
+\>", "Text",ExpressionUUID->"e95aba54-ee86-48c3-ae24-dbd404a92daa"],
 
 Cell["\<\
 free = NDSolveValue[{Thread[{x'[t], y'[t]} == (rm2[1] /. pars /. {x -> x[t], \
@@ -494,7 +501,25 @@ shareRel = Table[N@Mean@Boole@Table[Last[hold[{free[[1]][ph], free[[2]][ph], \
 z0}, 0.002, 1, 5000, 500, 0, 0, pars]] > 4.53, {ph, phases}], {z0, zRel}];
 Grid[Prepend[Transpose[{zRel, shareRel}], {\"released lions z0\", \"share \
 established\"}], Frame -> All]\
-\>", "Input",ExpressionUUID->"65523e16-e1dc-4544-9690-510691289830"],
+\>", "Input",ExpressionUUID->"e1374498-a394-4f2a-990b-6ab3c186a792"],
+
+Cell["\<\
+figRel = ListPlot[Transpose[{zRel, 100 shareRel}], Joined -> True, \
+PlotMarkers -> {Automatic, 9}, PlotStyle -> Black,
+  PlotRange -> {{3, 13}, {-1.5, 60}}, FrameTicks -> {{Automatic, None}, \
+{Table[{z0, z0}, {z0, 4, 12}], None}}, GridLines -> {None, {0}},
+  FrameLabel -> {\"lions released z0 (unmanaged mean 9.06)\", \"releases that \
+establish (%)\"}, AspectRatio -> 0.75, ImagePadding -> {{65, 12}, {50, 10}},
+  Epilog -> {GrayLevel[0.45], AbsoluteThickness[1.5], Dashed, Line[{{9.06, \
+0}, {9.06, 60}}]}, Evaluate[figStyle]]\
+\>", "Input",ExpressionUUID->"5b19447c-cf88-461e-b3ea-442e11e6a6b3"],
+
+Cell["\<\
+The figure plots the table as percentages. The dashed line marks the \
+unmanaged mean of 9.06 lions. The share of releases that establish is zero \
+for six lions or fewer, rises to a peak of 43% at nine lions, and falls to \
+zero again at twelve.\
+\>", "Text",ExpressionUUID->"0d4afb79-e737-4df4-a849-b65d46d1f027"],
 
 Cell["\<\
 At q = 0.002, none of the releases with six lions or fewer established. The \
@@ -503,14 +528,14 @@ a release of 12 fails. Too few cannot grow, and too many crash the herd they \
 depend on. I read this against q_inv = 0.00135: at 0.002 we are above it, so \
 only a release of the right size at the right phase works, whereas below \
 q_inv any release establishes.\
-\>", "Text",ExpressionUUID->"77310aa8-ee73-4814-af83-01682ba25378"],
+\>", "Text",ExpressionUUID->"e01b76f1-c809-4b91-ba93-6c64c235d4f9"],
 
-Cell["Interactive", "Section",ExpressionUUID->"644482f0-5868-4bc9-a758-794a0df1dfe7"],
+Cell["Interactive", "Section",ExpressionUUID->"28e44570-f5c9-405f-a5a6-5b7242820219"],
 
 Cell["\<\
 Drag kappa, q and c and watch the phase projection and the lion series for a \
 3,000-unit run from (0.8, 0.15, 9).\
-\>", "Text",ExpressionUUID->"d2739581-1e93-4614-bed8-63f9fc77bca0"],
+\>", "Text",ExpressionUUID->"ca277c4e-b07b-4ab6-8351-112d27031855"],
 
 Cell["\<\
 Manipulate[
@@ -526,7 +551,7 @@ All}, Frame -> True, Axes -> False,
  {{kapM, 1., \"\\[Kappa]\"}, 0.4, 1.4}, {{qM, 0., \"q\"}, 0, 0.007}, {{cM, \
 0., \"c\"}, 0, 0.5},
  ContinuousAction -> False, SaveDefinitions -> True]\
-\>", "Input",ExpressionUUID->"2a94f86e-5a4a-4dfa-b7ba-5b3271e9cf36"],
+\>", "Input",ExpressionUUID->"a4885ade-c642-4537-81b3-82cd4369de4e"],
 
 Cell["\<\
 At q = 0.0067 the lions run out within the 3,000 units, as the runs above \
@@ -534,9 +559,9 @@ showed. At kappa = 1.25 and c = 0.4 the lions keep cycling around 5.6, above \
 the bar of 4.53, which agrees with the nominal run but not with the \
 scoreboard row for that pair, where 75.9% of this notebook's draws meet the \
 requirement (the 2,000-draw scoreboard script does not score this pair).\
-\>", "Text",ExpressionUUID->"702762b2-2df8-4ed1-911a-856ab9d6f534"],
+\>", "Text",ExpressionUUID->"9555a731-5e38-4639-90fb-d805b7be463d"],
 
-Cell["Export", "Section",ExpressionUUID->"2f27dd76-4029-435f-a4c2-f0eb1f997ac1"],
+Cell["Export", "Section",ExpressionUUID->"a5cb035a-517e-46c5-bacf-f9db5a2c05f5"],
 
 Cell["\<\
 figF7 = GraphicsColumn[{figEig, figRuns}, ImageSize -> 520, Spacings -> 0];   \
@@ -544,13 +569,14 @@ figF7 = GraphicsColumn[{figEig, figRuns}, ImageSize -> 520, Spacings -> 0];   \
 F7c *)
 {saveFig[\"F7_poaching\", figF7], saveFig[\"F7b_herd_indicator\", figInd], \
 saveFig[\"F7c_poaching_loop\", figLoop], saveFig[\"F7d_culling\", figCull], \
-saveFig[\"F8_design_chart\", figF8]}\
-\>", "Input",ExpressionUUID->"4cf55edc-0f33-4f87-968b-b9e0f58b2650"]
+saveFig[\"F8_design_chart\", figF8], saveFig[\"F7e_reintroduction\", figRel]}\
+\
+\>", "Input",ExpressionUUID->"c0b5660f-66f7-4630-8081-3b1b68e3301e"]
 },
 WindowSize->{1000, 800},
 FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
 StyleDefinitions->"Default.nb",
-ExpressionUUID->"9430f84a-9679-4a3d-9945-e1e5b3e01e26"
+ExpressionUUID->"bf9faa9c-6683-49ba-878e-27d66c3c7d4c"
 ]
 (* End of Notebook Content *)
 
@@ -563,60 +589,62 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[554, 20, 154, 1, 70, "Title",ExpressionUUID->"bb8c007e-4432-4452-b849-1fc506d88f9c"],
-Cell[711, 23, 300, 4, 70, "Text",ExpressionUUID->"479eaeb6-00c8-4d0d-ab8d-bfa7b7214697"],
-Cell[1014, 29, 385, 6, 70, "Text",ExpressionUUID->"c91d6ad4-1178-4b63-be18-3b047b06dae7"],
-Cell[1402, 37, 79, 0, 70, "Section",ExpressionUUID->"c59db3fc-e069-4577-a423-2976f712e821"],
-Cell[1484, 39, 168, 3, 70, "Input",ExpressionUUID->"006d2125-7ed4-48af-8765-f63df098d1ed"],
-Cell[1655, 44, 106, 0, 70, "Section",ExpressionUUID->"a68f23df-03e9-4ef3-a59e-2126d87f3315"],
-Cell[1764, 46, 368, 5, 70, "Text",ExpressionUUID->"0116fc08-1f25-4ccd-8c13-86de4bda59b2"],
-Cell[2135, 53, 392, 8, 70, "Input",ExpressionUUID->"b91bb5cd-8ace-46f1-a935-4592a19d31dd"],
-Cell[2530, 63, 1832, 31, 70, "Input",ExpressionUUID->"0d665b25-7e7e-4d85-90dd-65cffcd7c57d"],
-Cell[4365, 96, 567, 8, 70, "Text",ExpressionUUID->"150d9ac1-643c-4875-8598-7919b9469e84"],
-Cell[4935, 106, 96, 0, 70, "Section",ExpressionUUID->"cb7592ad-76a0-4646-888d-087b28f82fc0"],
-Cell[5034, 108, 277, 4, 70, "Text",ExpressionUUID->"a5a066d2-e5b6-4cee-96e0-07bbd3f80b5e"],
-Cell[5314, 114, 958, 16, 70, "Input",ExpressionUUID->"57ce7722-2467-437e-8011-3bd8b600213e"],
-Cell[6275, 132, 641, 9, 70, "Text",ExpressionUUID->"5dae1f34-0551-4624-8c85-1f25c0a1d044"],
-Cell[6919, 143, 100, 0, 70, "Section",ExpressionUUID->"3e5136a5-abb6-44ae-ae33-f2345702de37"],
-Cell[7022, 145, 342, 5, 70, "Text",ExpressionUUID->"64c25e81-b6e4-4172-9874-75aeeff8d7aa"],
-Cell[7367, 152, 643, 13, 70, "Input",ExpressionUUID->"bc546505-20cb-4404-ac98-f87d2adcd885"],
-Cell[8013, 167, 659, 11, 70, "Input",ExpressionUUID->"2d062b89-1187-41da-8244-89c590c387f7"],
-Cell[8675, 180, 575, 8, 70, "Text",ExpressionUUID->"3be4a086-b6d0-4e2a-959e-f5ee93393bda"],
-Cell[9253, 190, 92, 0, 70, "Section",ExpressionUUID->"a3da3e71-d70f-4857-999e-d703696b9f23"],
-Cell[9348, 192, 481, 7, 70, "Text",ExpressionUUID->"bf7c5681-d00b-4588-bfe5-d799472aa201"],
-Cell[9832, 201, 1623, 31, 70, "Input",ExpressionUUID->"c3f327db-156e-4a6b-ac61-a78cdd08ac04"],
-Cell[11458, 234, 411, 6, 70, "Text",ExpressionUUID->"3f1908cd-2291-4c21-9f8f-1b1d467fea7f"],
-Cell[11872, 242, 96, 0, 70, "Section",ExpressionUUID->"de466ad2-7c61-4be0-9a46-d415ba5ecc17"],
-Cell[11971, 244, 337, 5, 70, "Text",ExpressionUUID->"cda8fba4-d05e-4060-9a43-6d81c7b5817e"],
-Cell[12311, 251, 1544, 29, 70, "Input",ExpressionUUID->"88707d68-41e3-4920-a134-51edc44ee2ff"],
-Cell[13858, 282, 217, 3, 70, "Input",ExpressionUUID->"e65e88b5-3a9f-45fb-9036-66fcfd57c34a"],
-Cell[14078, 287, 81, 0, 70, "Input",ExpressionUUID->"8ccb5da3-e293-4403-b14f-210bb085a9fc"],
-Cell[14162, 289, 325, 5, 70, "Text",ExpressionUUID->"8b5995c1-67c4-4cd7-9ec0-d9b35790dfd9"],
-Cell[14490, 296, 89, 0, 70, "Section",ExpressionUUID->"62b370b4-2267-42a1-b911-77163a7af082"],
-Cell[14582, 298, 571, 10, 70, "Input",ExpressionUUID->"cdb342f1-9db2-414d-b242-c6f01bb6f293"],
-Cell[15156, 310, 510, 7, 70, "Text",ExpressionUUID->"d344da0c-7ecf-4d26-9584-361c32a1c077"],
-Cell[15669, 319, 116, 0, 70, "Section",ExpressionUUID->"d308a0ef-dae1-48aa-973d-3a09a3766fa2"],
-Cell[15788, 321, 418, 7, 70, "Input",ExpressionUUID->"0439a5ed-cf5d-4baf-9ce9-e33aa694ce1d"],
-Cell[16209, 330, 614, 8, 70, "Text",ExpressionUUID->"92ef252d-a381-4c1f-9d51-67ed2f6dc621"],
-Cell[16826, 340, 108, 0, 70, "Section",ExpressionUUID->"1477412f-dec7-4041-932f-3b7a5e37affc"],
-Cell[16937, 342, 338, 5, 70, "Text",ExpressionUUID->"b39cd7a5-7fee-43b6-a30b-f4b221712547"],
-Cell[17278, 349, 1546, 30, 70, "Input",ExpressionUUID->"9077f6bd-5f5e-4095-aff7-eed6b55293b3"],
-Cell[18827, 381, 609, 8, 70, "Text",ExpressionUUID->"b2120812-fb4b-4d82-ae22-10b5363398c2"],
-Cell[19439, 391, 94, 0, 70, "Section",ExpressionUUID->"92b5d22a-164b-4ce5-b9ff-994f5dcdfc8d"],
-Cell[19536, 393, 401, 6, 70, "Text",ExpressionUUID->"7652dd54-e8c6-4e2f-b34d-438ea3dfed3d"],
-Cell[19940, 401, 498, 11, 70, "Input",ExpressionUUID->"680e8412-f527-4435-8215-b15c33a901d4"],
-Cell[20441, 414, 2749, 50, 70, "Input",ExpressionUUID->"42d81763-b7ed-4295-b99d-86c96effb13e"],
-Cell[23193, 466, 586, 8, 70, "Text",ExpressionUUID->"9c8d57b1-c7f8-44a7-9087-315770f76fd0"],
-Cell[23782, 476, 88, 0, 70, "Section",ExpressionUUID->"a9446f9c-b937-42cf-b85a-26a01c80d3cf"],
-Cell[23873, 478, 331, 5, 70, "Text",ExpressionUUID->"abc97116-9c74-4567-a3b7-41898496a858"],
-Cell[24207, 485, 676, 11, 70, "Input",ExpressionUUID->"65523e16-e1dc-4544-9690-510691289830"],
-Cell[24886, 498, 499, 7, 70, "Text",ExpressionUUID->"77310aa8-ee73-4814-af83-01682ba25378"],
-Cell[25388, 507, 85, 0, 70, "Section",ExpressionUUID->"644482f0-5868-4bc9-a758-794a0df1dfe7"],
-Cell[25476, 509, 193, 3, 70, "Text",ExpressionUUID->"d2739581-1e93-4614-bed8-63f9fc77bca0"],
-Cell[25672, 514, 743, 14, 70, "Input",ExpressionUUID->"2a94f86e-5a4a-4dfa-b7ba-5b3271e9cf36"],
-Cell[26418, 530, 454, 6, 70, "Text",ExpressionUUID->"702762b2-2df8-4ed1-911a-856ab9d6f534"],
-Cell[26875, 538, 80, 0, 70, "Section",ExpressionUUID->"2f27dd76-4029-435f-a4c2-f0eb1f997ac1"],
-Cell[26958, 540, 435, 7, 70, "Input",ExpressionUUID->"4cf55edc-0f33-4f87-968b-b9e0f58b2650"]
+Cell[554, 20, 154, 1, 70, "Title",ExpressionUUID->"3b757569-99ec-41d8-ad72-3897828f6959"],
+Cell[711, 23, 300, 4, 70, "Text",ExpressionUUID->"7992c84c-0e52-4a0e-be50-b92a8a8342a7"],
+Cell[1014, 29, 385, 6, 70, "Text",ExpressionUUID->"1c9c5edc-9dca-407a-b73a-00c537d521e5"],
+Cell[1402, 37, 79, 0, 70, "Section",ExpressionUUID->"ffd7176c-964f-48e5-a6f6-c9273dbc50db"],
+Cell[1484, 39, 168, 3, 70, "Input",ExpressionUUID->"7756995e-33ac-416a-89b1-b1680a0c52e7"],
+Cell[1655, 44, 106, 0, 70, "Section",ExpressionUUID->"ce9c5e3a-5b2e-4c8f-aa2c-b2fe74e1a9ab"],
+Cell[1764, 46, 368, 5, 70, "Text",ExpressionUUID->"f2b756f0-7e5f-48f6-9261-b3ba64b8cfbb"],
+Cell[2135, 53, 392, 8, 70, "Input",ExpressionUUID->"9a6196ea-9086-4db8-806d-a77505869d9e"],
+Cell[2530, 63, 1859, 31, 70, "Input",ExpressionUUID->"c2c1802a-a514-480f-a790-af1a60863c33"],
+Cell[4392, 96, 567, 8, 70, "Text",ExpressionUUID->"56f1be41-6f24-42b6-a2eb-7d7d8e60ecb5"],
+Cell[4962, 106, 96, 0, 70, "Section",ExpressionUUID->"b3a75e55-828e-4ef6-a320-0347877dac33"],
+Cell[5061, 108, 277, 4, 70, "Text",ExpressionUUID->"501247b9-2095-4686-96cb-021e6de50938"],
+Cell[5341, 114, 958, 16, 70, "Input",ExpressionUUID->"cdc03c8b-6254-46d2-9a45-3d9717270d15"],
+Cell[6302, 132, 641, 9, 70, "Text",ExpressionUUID->"63c7a573-0cb8-41a8-ad2d-077601a2c709"],
+Cell[6946, 143, 100, 0, 70, "Section",ExpressionUUID->"6b95d948-9329-4d5c-8bcc-937d26d8b665"],
+Cell[7049, 145, 342, 5, 70, "Text",ExpressionUUID->"e4ac9fa3-edbd-433f-97a7-80b5f1d38a8d"],
+Cell[7394, 152, 643, 13, 70, "Input",ExpressionUUID->"ddc84226-37e6-48ce-ad25-4b9c9a84f1b5"],
+Cell[8040, 167, 659, 11, 70, "Input",ExpressionUUID->"63748fff-8ba8-4b5d-a037-4aa22de88ad0"],
+Cell[8702, 180, 575, 8, 70, "Text",ExpressionUUID->"594944fc-da8b-4afc-a56a-4b229d98af43"],
+Cell[9280, 190, 92, 0, 70, "Section",ExpressionUUID->"0ed70c6b-5d4b-42fb-a463-643c562ca484"],
+Cell[9375, 192, 481, 7, 70, "Text",ExpressionUUID->"2077c315-e2d6-4453-ad88-5f76d1988903"],
+Cell[9859, 201, 2072, 38, 70, "Input",ExpressionUUID->"77a60d17-a572-4194-9d63-7d9cb4985e88"],
+Cell[11934, 241, 411, 6, 70, "Text",ExpressionUUID->"19a41f25-b08f-4bbe-bfd6-de5fd5d5326c"],
+Cell[12348, 249, 96, 0, 70, "Section",ExpressionUUID->"8aca072f-cb47-4750-a32e-14bb21c95e97"],
+Cell[12447, 251, 337, 5, 70, "Text",ExpressionUUID->"30f59a1a-5e6e-469e-b747-7138bcd674e8"],
+Cell[12787, 258, 1544, 29, 70, "Input",ExpressionUUID->"0be467f3-09f7-49fc-adcf-018f0d1a9618"],
+Cell[14334, 289, 217, 3, 70, "Input",ExpressionUUID->"271fb2fb-2aaa-4f81-8291-652733f419e0"],
+Cell[14554, 294, 81, 0, 70, "Input",ExpressionUUID->"a38fc935-1404-4bdd-be84-9cfd0c3cef3d"],
+Cell[14638, 296, 325, 5, 70, "Text",ExpressionUUID->"fbfb8fa1-1ab9-4019-a28c-6228f61f7731"],
+Cell[14966, 303, 89, 0, 70, "Section",ExpressionUUID->"8442394a-8fa6-45cb-93ba-dd50e7f9204f"],
+Cell[15058, 305, 571, 10, 70, "Input",ExpressionUUID->"b23a5037-6d97-4ed5-9e12-b3ddd0658fbe"],
+Cell[15632, 317, 510, 7, 70, "Text",ExpressionUUID->"dbdc4293-da21-4368-b6bb-922b8937fc8a"],
+Cell[16145, 326, 116, 0, 70, "Section",ExpressionUUID->"594b06ee-4978-4123-9449-5ce7af68659f"],
+Cell[16264, 328, 418, 7, 70, "Input",ExpressionUUID->"955d3845-0691-4157-8079-99d2e427a521"],
+Cell[16685, 337, 614, 8, 70, "Text",ExpressionUUID->"5c8a4170-46f1-40e3-b70e-ebdb62a25028"],
+Cell[17302, 347, 108, 0, 70, "Section",ExpressionUUID->"f07adfb9-e634-46f9-accb-d55306d58cde"],
+Cell[17413, 349, 338, 5, 70, "Text",ExpressionUUID->"76f790fb-a7db-4cf6-94a7-a848037d0034"],
+Cell[17754, 356, 1546, 30, 70, "Input",ExpressionUUID->"da7a0a27-a1fc-4daf-97a4-69d9c8595ea1"],
+Cell[19303, 388, 609, 8, 70, "Text",ExpressionUUID->"264eb889-2f83-4b15-be9f-ba0d663334c4"],
+Cell[19915, 398, 94, 0, 70, "Section",ExpressionUUID->"3b1722af-0cfc-467c-bcd5-ac74ce0e42af"],
+Cell[20012, 400, 401, 6, 70, "Text",ExpressionUUID->"35ff06e5-e6fa-4b19-b330-9783995283db"],
+Cell[20416, 408, 498, 11, 70, "Input",ExpressionUUID->"a9187cb8-c4bf-4905-bcb7-9647c046ac41"],
+Cell[20917, 421, 2749, 50, 70, "Input",ExpressionUUID->"1a452dd2-a6c4-4d90-9f28-71486dfa4c64"],
+Cell[23669, 473, 586, 8, 70, "Text",ExpressionUUID->"7831ac60-09ce-4147-a1cd-e19dda17482a"],
+Cell[24258, 483, 88, 0, 70, "Section",ExpressionUUID->"feb61352-6044-431c-b309-ab4eb4d505ed"],
+Cell[24349, 485, 331, 5, 70, "Text",ExpressionUUID->"e95aba54-ee86-48c3-ae24-dbd404a92daa"],
+Cell[24683, 492, 676, 11, 70, "Input",ExpressionUUID->"e1374498-a394-4f2a-990b-6ab3c186a792"],
+Cell[25362, 505, 611, 9, 70, "Input",ExpressionUUID->"5b19447c-cf88-461e-b3ea-442e11e6a6b3"],
+Cell[25976, 516, 325, 5, 70, "Text",ExpressionUUID->"0d4afb79-e737-4df4-a849-b65d46d1f027"],
+Cell[26304, 523, 499, 7, 70, "Text",ExpressionUUID->"e01b76f1-c809-4b91-ba93-6c64c235d4f9"],
+Cell[26806, 532, 85, 0, 70, "Section",ExpressionUUID->"28e44570-f5c9-405f-a5a6-5b7242820219"],
+Cell[26894, 534, 193, 3, 70, "Text",ExpressionUUID->"ca277c4e-b07b-4ab6-8351-112d27031855"],
+Cell[27090, 539, 743, 14, 70, "Input",ExpressionUUID->"a4885ade-c642-4537-81b3-82cd4369de4e"],
+Cell[27836, 555, 454, 6, 70, "Text",ExpressionUUID->"9555a731-5e38-4639-90fb-d805b7be463d"],
+Cell[28293, 563, 80, 0, 70, "Section",ExpressionUUID->"a5cb035a-517e-46c5-bacf-f9db5a2c05f5"],
+Cell[28376, 565, 478, 8, 70, "Input",ExpressionUUID->"c0b5660f-66f7-4630-8081-3b1b68e3301e"]
 }
 ]
 *)

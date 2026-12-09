@@ -21,41 +21,41 @@ Notebook[{
 Cell["\<\
 04 \[CenterDot] M3 \[LongDash] closing the circle: nutrients from the dead \
 return to the grass\
-\>", "Title",ExpressionUUID->"87ddf9ef-cd64-47ff-8b68-a5ac2d7d05ed"],
+\>", "Title",ExpressionUUID->"61cf22dd-a583-427e-82fd-20ddfd91bbd7"],
 
 Cell["\<\
 Every code cell below has been run in Wolfram 15.0.1 (about two minutes; the \
 Lyapunov cell is the slow one). The text cells say what each result shows; \
 report section 6 uses it.\
-\>", "Text",ExpressionUUID->"94a37c75-186c-4f6b-83bc-7d9a3e557477"],
+\>", "Text",ExpressionUUID->"f820bd10-c348-4058-a9f1-c6434b87cf8d"],
 
 Cell["\<\
 Questions this notebook answers: What happens to the lions, and to the \
 irregular behaviour, when dead grazers and lions return nutrients to the \
 grass? Does the answer depend on how the return is written down? What are the \
 assumptions of the return term, and where is its weak point?\
-\>", "Text",ExpressionUUID->"5f04f017-4f86-44b2-94b4-eff26378eb9b"],
+\>", "Text",ExpressionUUID->"fe46764f-4d64-4f34-b9b2-aba60cffb3eb"],
 
-Cell["Setup", "Section",ExpressionUUID->"d5b5ce67-c069-4115-98ee-5bf12eaa9a14"],
+Cell["Setup", "Section",ExpressionUUID->"2b0f25b3-9914-49fe-9686-7cdb81a1d3bc"],
 
 Cell["\<\
 If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get[\"00_common.wl\
 \"]; pars\
-\>", "Input",ExpressionUUID->"8bd0b182-78aa-4e99-a281-9261ba4f4008"],
+\>", "Input",ExpressionUUID->"1ee0fb19-aaf5-4fab-ab17-c11ff4f2c724"],
 
-Cell["Three ways to build the feedback", "Section",ExpressionUUID->"67a5a8b3-b9f3-4a1a-bd7c-919aee9a14f0"],
+Cell["Three ways to build the feedback", "Section",ExpressionUUID->"d95c0160-7a2d-4f54-9f19-7c29952825ba"],
 
 Cell["\<\
 (1) Instantaneous: the carrying capacity is 1 + rho (d1 y + d2 z). (2) A \
 nutrient pool n with turnover m, capacity 1 + rho n. (3) Growth-rate form: \
 nutrients speed regrowth and leave capacity alone. rho = 0 recovers M2 in all \
 three.\
-\>", "Text",ExpressionUUID->"fd5abd3d-de3c-4534-93c1-0f3cad63d423"],
+\>", "Text",ExpressionUUID->"f6750a5f-3553-486a-9b3d-c3987d9cc45a"],
 
 Cell["\<\
 {circleInstantEqs[rho, pars], circleEqs[rho, m, pars], circleRateEqs[rho, \
 pars]} // Column\
-\>", "Input",ExpressionUUID->"a9e5d9ef-a778-450b-8520-36487c0bfb26"],
+\>", "Input",ExpressionUUID->"1ceb0e37-7d81-4a7f-a610-5c4e3ba5c66b"],
 
 Cell["\<\
 I take the nutrient pool as the main model. In scaled form the pool obeys \
@@ -65,9 +65,9 @@ The pool is the physical picture, with deaths feeding it and a turnover time \
 1/m, and the instantaneous form is its limit as m grows large. The weak point \
 is the reading of K as capacity without animal inputs, with carcasses as a \
 local subsidy.\
-\>", "Text",ExpressionUUID->"5111e846-5945-44aa-9917-5da471024aec"],
+\>", "Text",ExpressionUUID->"867ded92-924b-4bcc-a386-c00465bc5efa"],
 
-Cell["Mean lions against rho", "Section",ExpressionUUID->"9980ffdc-e536-47e4-aa7c-ff539d33e2f1"],
+Cell["Mean lions against rho", "Section",ExpressionUUID->"672ed9a1-7a1e-4ccc-970c-7f2769f43ae8"],
 
 Cell["\<\
 u0 = {0.8, 0.15, 9.};
@@ -80,7 +80,7 @@ Grid[Prepend[Transpose[{rhos, Round[zInstant[[All, 2]], 0.01], \
 Round[zPool[[All, 2]], 0.01], Round[zRate[[All, 2]], 0.01]}],
   {\"rho\", \"instantaneous\", \"pool m = 0.1\", \"growth rate\"}], Frame -> \
 All]\
-\>", "Input",ExpressionUUID->"4fb6e7b5-cea9-46fe-bbdb-db279271b8b4"],
+\>", "Input",ExpressionUUID->"f8a22489-59fe-4888-af37-7a333aaa63b8"],
 
 Cell["\<\
 (* the time-averaged input of the pool on the unmanaged attractor at kappa = \
@@ -88,16 +88,16 @@ Cell["\<\
 poolInput = Module[{s = run[unmanaged[pars][\"state\"], 0, 1, 30000.]},
    Mean[(d1 s[[2]][#] + d2 s[[3]][#] /. pars) & /@ Subdivide[10000., 30000., \
 20000]]]\
-\>", "Input",ExpressionUUID->"15636be7-15ea-46bb-966f-2a86324360c5"],
+\>", "Input",ExpressionUUID->"7ec03531-04be-4b5f-880c-269eb273f67e"],
 
 Cell["\<\
 The slow pool (m = 0.1) sees the time average of its input, so the capacity \
 is about 1 + rho times the number printed above; the lion-rich state ends at \
 a capacity of about 1.21 (notebook 03), which predicts the slow-pool cliff \
 near rho = 0.21/0.146 = 1.4.\
-\>", "Text",ExpressionUUID->"4968ccff-5eab-4e98-baf4-bc5339c806f0"],
+\>", "Text",ExpressionUUID->"04c08f8b-79fd-4d10-b27e-69b57bcd9c33"],
 
-Cell["Largest Lyapunov exponent against rho", "Section",ExpressionUUID->"cc38a20f-364a-4932-9682-83dc146374c4"],
+Cell["Largest Lyapunov exponent against rho", "Section",ExpressionUUID->"e46c9a21-d469-4823-addc-e640f20f79fb"],
 
 Cell["\<\
 rhosL = rhos;   (* the same grid as the mean-lions table, so both F9 panels \
@@ -112,9 +112,9 @@ Grid[Prepend[Transpose[{rhosL, Round[lamInstant[[All, 2]], 0.0001], \
 Round[lamPool[[All, 2]], 0.0001], Round[lamRate[[All, 2]], 0.0001]}],
   {\"rho\", \"instantaneous\", \"pool m = 0.1\", \"growth rate\"}], Frame -> \
 All]\
-\>", "Input",ExpressionUUID->"7f10dc81-7573-4f40-ac00-b39ca3839534"],
+\>", "Input",ExpressionUUID->"b8eb77e1-0064-43f4-9a92-ae87b5d22730"],
 
-Cell["F9: two stacked panels", "Section",ExpressionUUID->"6b0ff43a-b3e1-40a8-a391-0095f8551f62"],
+Cell["F9: two stacked panels", "Section",ExpressionUUID->"c20c8dc9-7f03-4fad-88e5-89a8ec046add"],
 
 Cell["\<\
 leg = {\"to capacity, instantaneous\", \"to capacity, slow pool (m = 0.1)\", \
@@ -143,7 +143,7 @@ PlotStyle -> cols3, PlotRange -> {{0, 3.05}, All}, GridLines -> {None, {0}}, \
 PlotLegends -> None,
      FrameLabel -> {rhoLab, \"largest Lyapunov exponent\"}, \
 Evaluate[m3Opts]]}, ImageSize -> 650, Spacings -> 0]}, Alignment -> Center]\
-\>", "Input",ExpressionUUID->"f164b752-0677-418d-a4c2-eda65a9359b8"],
+\>", "Input",ExpressionUUID->"31aa8d46-2931-421b-8a2c-a401d7de0ba0"],
 
 Cell["\<\
 With instantaneous return the lions fall from 9.37 at rho = 0.85 to 3.52 at \
@@ -155,9 +155,9 @@ lions stay near 8.6 to 8.8 for every rho up to 2. This matches notebook 03: a \
 return that raises capacity ends the chaos and then costs the lions, the \
 delayed pool later than the instantaneous form, while the growth-rate form \
 costs none.\
-\>", "Text",ExpressionUUID->"83c44ed0-598f-46da-be55-a119dbdaf81e"],
+\>", "Text",ExpressionUUID->"71462bf5-8cc9-483b-9b1e-9c3da9ddafeb"],
 
-Cell["Which modelling choices matter", "Section",ExpressionUUID->"fcf16bac-f727-46ce-9518-775662f337fc"],
+Cell["Which modelling choices matter", "Section",ExpressionUUID->"8ba1321c-8de7-446a-b9c7-a19a4a93e7ae"],
 
 Cell["\<\
 grazerOnly[rho_] := Thread[{x'[t], y'[t], z'[t]} == (chain[0, 1 + rho d1 y, \
@@ -181,7 +181,7 @@ pars] &},
 Grid[Prepend[{#[[1]], Round[#[[2]][1.], 0.01], Round[#[[2]][2.], 0.01]} & /@ \
 variants, {\"variant\", \"mean lions, rho = 1\", \"mean lions, rho = 2\"}], \
 Frame -> All, Alignment -> Left]\
-\>", "Input",ExpressionUUID->"963da1f9-c74b-4a24-805b-da04ecd8d934"],
+\>", "Input",ExpressionUUID->"e221fdbf-f24d-4804-8aa3-b07ea3c48ded"],
 
 Cell["\<\
 Whose carcasses count changes the answer most. Grazer carcasses alone \
@@ -189,18 +189,18 @@ reproduce the loss (8.90 lions at rho = 1 and 1.02 at rho = 2), while lion \
 carcasses alone cost nothing (9.07 and 9.98). The turnover of the pool \
 matters less and not in one direction: at rho = 2 the lions are 0.97 at m = \
 10, 2.22 at m = 1, 3.54 at m = 0.1 and 2.20 at m = 0.003.\
-\>", "Text",ExpressionUUID->"3d064a16-a63d-4436-b412-e38b7ae28a1f"],
+\>", "Text",ExpressionUUID->"d1fb271a-0ede-48d3-85cf-f59d48ada14e"],
 
 Cell["\<\
 An additive return (after Danby's suggestion, with this report's weights)\
-\>", "Section",ExpressionUUID->"7ecc6852-5e92-49b6-83ef-1d668c629c67"],
+\>", "Section",ExpressionUUID->"c7aa1639-2588-4cb3-a89d-d3aed57d33bf"],
 
 Cell["\<\
 Danby suggests letting the animals fertilise the plants as a variation on his \
 three-level chain. I write that as an additive term, rho (d1 y + d2 z), in \
 the grass equation, with weights that are my own choice. Compare it with the \
 three forms above, and find where it stops being bounded.\
-\>", "Text",ExpressionUUID->"35dbded4-ebd8-4b67-bde8-773a15756d75"],
+\>", "Text",ExpressionUUID->"a0dd835d-3037-4f4e-8f65-6308dd72a824"],
 
 Cell["\<\
 addRhs[rho_] := chain[0, 1, 0, 0] + {rho (d1 y + d2 z), 0, 0};
@@ -210,7 +210,7 @@ Grid[Prepend[{#, Round[meanZ3[addEqs[#], u0, 30000, 10000], 0.01], \
 Round[lyapVar[addRhs[#], {x, y, z}, pars, u0], 0.0001]} & /@ {0., 0.25, 0.5, \
 1.},
   {\"rho\", \"mean lions\", \"largest Lyapunov exponent\"}], Frame -> All]\
-\>", "Input",ExpressionUUID->"b414d276-a6b8-449e-a162-c8ec377d5b48"],
+\>", "Input",ExpressionUUID->"fc9dbd38-dbf0-4c22-ab40-fe2e7d751026"],
 
 Cell["\<\
 (* the additive return in log variables (the herd swings over many decades). \
@@ -236,7 +236,7 @@ Grid[Prepend[addLog[#, u0, 20000, True] & /@ {0.9, 1., 1.05, 1.1, 1.15, 1.2, \
 1.5},
   {\"rho\", \"time reached\", \"herd at half time\", \"herd at the end\", \
 \"largest herd\", \"mean lions\"}], Frame -> All]\
-\>", "Input",ExpressionUUID->"5b59246f-73d7-492c-995e-6b1f88af18c1"],
+\>", "Input",ExpressionUUID->"348a9c77-9ca2-4920-b873-4227ffb2369b"],
 
 Cell["\<\
 (* the same without lions, from two starts *)
@@ -244,7 +244,7 @@ Grid[Prepend[Join[addLog[#, {0.8, 0.15, 1.}, 4000, False] & /@ {0.9, 0.95, \
 1., 1.05}, addLog[#, {0.3, 0.5, 1.}, 4000, False] & /@ {0.9, 1.}],
   {\"rho\", \"time reached\", \"herd at half time\", \"herd at the end\", \
 \"largest herd\", \"mean lions\"}], Frame -> All]\
-\>", "Input",ExpressionUUID->"d5fb4846-5304-4568-ac9e-c618a09a34a6"],
+\>", "Input",ExpressionUUID->"e7c4b8a9-da13-4393-9382-3195fdc9cb03"],
 
 Cell["\<\
 Without lions the pair obeys d(x + y)/dt = x (1 - x) + (rho - 1) d1 y, so it \
@@ -255,16 +255,16 @@ and the mean lions are 8.97, 8.88 and 8.98 at rho = 0.25, 0.5 and 1. So \
 returning everything that died is already too much for the pair alone, and \
 the top predator buys only about ten percent of over-return. The weights rho \
 d1 and rho d2 are my own choice.\
-\>", "Text",ExpressionUUID->"c4416975-3015-4c4b-82cf-c2b8478c42be"],
+\>", "Text",ExpressionUUID->"197fd1cb-fb52-408b-bff9-7a766fffc626"],
 
-Cell["Export", "Section",ExpressionUUID->"36f04638-9ea6-4673-b4bb-0868de130eef"],
+Cell["Export", "Section",ExpressionUUID->"2750608d-1077-4e91-89f7-233d07a35975"],
 
-Cell["saveFig[\"F9_M3_nutrient_return\", figM3]", "Input",ExpressionUUID->"2164bf5f-77ca-4799-87fb-5c1744db2d33"]
+Cell["saveFig[\"F9_M3_nutrient_return\", figM3]", "Input",ExpressionUUID->"69813271-8752-4588-bb90-76cb8b3ad674"]
 },
 WindowSize->{1000, 800},
 FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
 StyleDefinitions->"Default.nb",
-ExpressionUUID->"9430f84a-9679-4a3d-9945-e1e5b3e01e26"
+ExpressionUUID->"bf9faa9c-6683-49ba-878e-27d66c3c7d4c"
 ]
 (* End of Notebook Content *)
 
@@ -277,35 +277,35 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[554, 20, 176, 3, 70, "Title",ExpressionUUID->"87ddf9ef-cd64-47ff-8b68-a5ac2d7d05ed"],
-Cell[733, 25, 260, 4, 70, "Text",ExpressionUUID->"94a37c75-186c-4f6b-83bc-7d9a3e557477"],
-Cell[996, 31, 367, 5, 70, "Text",ExpressionUUID->"5f04f017-4f86-44b2-94b4-eff26378eb9b"],
-Cell[1366, 38, 79, 0, 70, "Section",ExpressionUUID->"d5b5ce67-c069-4115-98ee-5bf12eaa9a14"],
-Cell[1448, 40, 168, 3, 70, "Input",ExpressionUUID->"8bd0b182-78aa-4e99-a281-9261ba4f4008"],
-Cell[1619, 45, 106, 0, 70, "Section",ExpressionUUID->"67a5a8b3-b9f3-4a1a-bd7c-919aee9a14f0"],
-Cell[1728, 47, 317, 5, 70, "Text",ExpressionUUID->"fd5abd3d-de3c-4534-93c1-0f3cad63d423"],
-Cell[2048, 54, 172, 3, 70, "Input",ExpressionUUID->"a9e5d9ef-a778-450b-8520-36487c0bfb26"],
-Cell[2223, 59, 563, 8, 70, "Text",ExpressionUUID->"5111e846-5945-44aa-9917-5da471024aec"],
-Cell[2789, 69, 96, 0, 70, "Section",ExpressionUUID->"9980ffdc-e536-47e4-aa7c-ff539d33e2f1"],
-Cell[2888, 71, 616, 11, 70, "Input",ExpressionUUID->"4fb6e7b5-cea9-46fe-bbdb-db279271b8b4"],
-Cell[3507, 84, 385, 6, 70, "Input",ExpressionUUID->"15636be7-15ea-46bb-966f-2a86324360c5"],
-Cell[3895, 92, 341, 5, 70, "Text",ExpressionUUID->"4968ccff-5eab-4e98-baf4-bc5339c806f0"],
-Cell[4239, 99, 111, 0, 70, "Section",ExpressionUUID->"cc38a20f-364a-4932-9682-83dc146374c4"],
-Cell[4353, 101, 795, 13, 70, "Input",ExpressionUUID->"7f10dc81-7573-4f40-ac00-b39ca3839534"],
-Cell[5151, 116, 96, 0, 70, "Section",ExpressionUUID->"6b0ff43a-b3e1-40a8-a391-0095f8551f62"],
-Cell[5250, 118, 1372, 27, 70, "Input",ExpressionUUID->"f164b752-0677-418d-a4c2-eda65a9359b8"],
-Cell[6625, 147, 716, 10, 70, "Text",ExpressionUUID->"83c44ed0-598f-46da-be55-a119dbdaf81e"],
-Cell[7344, 159, 104, 0, 70, "Section",ExpressionUUID->"fcf16bac-f727-46ce-9518-775662f337fc"],
-Cell[7451, 161, 1131, 22, 70, "Input",ExpressionUUID->"963da1f9-c74b-4a24-805b-da04ecd8d934"],
-Cell[8585, 185, 436, 6, 70, "Text",ExpressionUUID->"3d064a16-a63d-4436-b412-e38b7ae28a1f"],
-Cell[9024, 193, 155, 2, 70, "Section",ExpressionUUID->"7ecc6852-5e92-49b6-83ef-1d668c629c67"],
-Cell[9182, 197, 372, 5, 70, "Text",ExpressionUUID->"35dbded4-ebd8-4b67-bde8-773a15756d75"],
-Cell[9557, 204, 451, 8, 70, "Input",ExpressionUUID->"b414d276-a6b8-449e-a162-c8ec377d5b48"],
-Cell[10011, 214, 1481, 24, 70, "Input",ExpressionUUID->"5b59246f-73d7-492c-995e-6b1f88af18c1"],
-Cell[11495, 240, 395, 6, 70, "Input",ExpressionUUID->"d5fb4846-5304-4568-ac9e-c618a09a34a6"],
-Cell[11893, 248, 655, 9, 70, "Text",ExpressionUUID->"c4416975-3015-4c4b-82cf-c2b8478c42be"],
-Cell[12551, 259, 80, 0, 70, "Section",ExpressionUUID->"36f04638-9ea6-4673-b4bb-0868de130eef"],
-Cell[12634, 261, 113, 0, 70, "Input",ExpressionUUID->"2164bf5f-77ca-4799-87fb-5c1744db2d33"]
+Cell[554, 20, 176, 3, 70, "Title",ExpressionUUID->"61cf22dd-a583-427e-82fd-20ddfd91bbd7"],
+Cell[733, 25, 260, 4, 70, "Text",ExpressionUUID->"f820bd10-c348-4058-a9f1-c6434b87cf8d"],
+Cell[996, 31, 367, 5, 70, "Text",ExpressionUUID->"fe46764f-4d64-4f34-b9b2-aba60cffb3eb"],
+Cell[1366, 38, 79, 0, 70, "Section",ExpressionUUID->"2b0f25b3-9914-49fe-9686-7cdb81a1d3bc"],
+Cell[1448, 40, 168, 3, 70, "Input",ExpressionUUID->"1ee0fb19-aaf5-4fab-ab17-c11ff4f2c724"],
+Cell[1619, 45, 106, 0, 70, "Section",ExpressionUUID->"d95c0160-7a2d-4f54-9f19-7c29952825ba"],
+Cell[1728, 47, 317, 5, 70, "Text",ExpressionUUID->"f6750a5f-3553-486a-9b3d-c3987d9cc45a"],
+Cell[2048, 54, 172, 3, 70, "Input",ExpressionUUID->"1ceb0e37-7d81-4a7f-a610-5c4e3ba5c66b"],
+Cell[2223, 59, 563, 8, 70, "Text",ExpressionUUID->"867ded92-924b-4bcc-a386-c00465bc5efa"],
+Cell[2789, 69, 96, 0, 70, "Section",ExpressionUUID->"672ed9a1-7a1e-4ccc-970c-7f2769f43ae8"],
+Cell[2888, 71, 616, 11, 70, "Input",ExpressionUUID->"f8a22489-59fe-4888-af37-7a333aaa63b8"],
+Cell[3507, 84, 385, 6, 70, "Input",ExpressionUUID->"7ec03531-04be-4b5f-880c-269eb273f67e"],
+Cell[3895, 92, 341, 5, 70, "Text",ExpressionUUID->"04c08f8b-79fd-4d10-b27e-69b57bcd9c33"],
+Cell[4239, 99, 111, 0, 70, "Section",ExpressionUUID->"e46c9a21-d469-4823-addc-e640f20f79fb"],
+Cell[4353, 101, 795, 13, 70, "Input",ExpressionUUID->"b8eb77e1-0064-43f4-9a92-ae87b5d22730"],
+Cell[5151, 116, 96, 0, 70, "Section",ExpressionUUID->"c20c8dc9-7f03-4fad-88e5-89a8ec046add"],
+Cell[5250, 118, 1372, 27, 70, "Input",ExpressionUUID->"31aa8d46-2931-421b-8a2c-a401d7de0ba0"],
+Cell[6625, 147, 716, 10, 70, "Text",ExpressionUUID->"71462bf5-8cc9-483b-9b1e-9c3da9ddafeb"],
+Cell[7344, 159, 104, 0, 70, "Section",ExpressionUUID->"8ba1321c-8de7-446a-b9c7-a19a4a93e7ae"],
+Cell[7451, 161, 1131, 22, 70, "Input",ExpressionUUID->"e221fdbf-f24d-4804-8aa3-b07ea3c48ded"],
+Cell[8585, 185, 436, 6, 70, "Text",ExpressionUUID->"d1fb271a-0ede-48d3-85cf-f59d48ada14e"],
+Cell[9024, 193, 155, 2, 70, "Section",ExpressionUUID->"c7aa1639-2588-4cb3-a89d-d3aed57d33bf"],
+Cell[9182, 197, 372, 5, 70, "Text",ExpressionUUID->"a0dd835d-3037-4f4e-8f65-6308dd72a824"],
+Cell[9557, 204, 451, 8, 70, "Input",ExpressionUUID->"fc9dbd38-dbf0-4c22-ab40-fe2e7d751026"],
+Cell[10011, 214, 1481, 24, 70, "Input",ExpressionUUID->"348a9c77-9ca2-4920-b873-4227ffb2369b"],
+Cell[11495, 240, 395, 6, 70, "Input",ExpressionUUID->"e7c4b8a9-da13-4393-9382-3195fdc9cb03"],
+Cell[11893, 248, 655, 9, 70, "Text",ExpressionUUID->"197fd1cb-fb52-408b-bff9-7a766fffc626"],
+Cell[12551, 259, 80, 0, 70, "Section",ExpressionUUID->"2750608d-1077-4e91-89f7-233d07a35975"],
+Cell[12634, 261, 113, 0, 70, "Input",ExpressionUUID->"69813271-8752-4588-bb90-76cb8b3ad674"]
 }
 ]
 *)

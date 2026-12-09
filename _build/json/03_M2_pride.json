@@ -65,7 +65,7 @@
 ],
 [
 "Input",
-"sol1 = run[{0.8, 0.15, 9.}, 0, 1, 9000];\nfigSeries = Plot[sol1[[3]][t], {t, 5000, 9000}, FrameLabel -> {\"time (grass growth times)\", \"lions\"}, PlotRange -> All, PlotPoints -> 400, AspectRatio -> 0.35, Evaluate[figStyle], ImageSize -> 600]"
+"sol1 = run[{0.8, 0.15, 9.}, 0, 1, 9000];\nfigSeries = Module[{fs = 13, ops, labs = {\"grass\", \"grazers\", \"lions\"}, rows},\n  ops = {PlotRange -> {{5000, 5600}, All}, PlotPoints -> 400, Frame -> True, BaseStyle -> {FontFamily -> \"Helvetica\", FontSize -> fs}, PlotStyle -> Black};\n  rows = Table[Plot[sol1[[k]][t], {t, 5000, 5600}, Evaluate[ops], ImageSize -> {600, If[k == 3, 190, 150]}, AspectRatio -> Full,\n     FrameLabel -> {If[k == 3, \"time (grass growth times)\", None], labs[[k]]}, FrameTicks -> {{Automatic, None}, {If[k == 3, Automatic, Table[{v, \"\"}, {v, 5000, 5600, 100}]], None}},\n     ImagePadding -> {{75, 22}, {If[k == 3, 48, 4], 6}}], {k, 3}];\n  GraphicsColumn[rows, ImageSize -> 600, Spacings -> 0]]"
 ],
 [
 "Input",
@@ -149,11 +149,11 @@
 ],
 [
 "Text",
-"Largest Lyapunov exponent from the variational equation, at 25 values of kappa (about 100 seconds), then on the lion-rich branch carried up to its end."
+"Largest Lyapunov exponent from the variational equation, at 37 values of kappa (every 0.01 from 0.95 to 1.21, with a coarser step below; about 150 seconds), then on the lion-rich branch carried up to its end."
 ],
 [
 "Input",
-"lamK = Table[{kv, lyapVar[chain[0, kv, 0, 0], {x, y, z}, pars, {0.8, 0.15, 9.}]}, {kv, Subdivide[0.75, 1.20, 24]}];\nRound[lamK, 0.0001]"
+"(* the old grid (25 points, step 0.01875) below 0.95, then every 0.01 from 0.95 to 1.21 across the chaotic range *)\nkLam = Join[Select[Subdivide[0.75, 1.20, 24], # < 0.95 &], Round[Range[0.95, 1.21, 0.01], 0.001]];\nlamK = Table[{kv, lyapVar[chain[0, kv, 0, 0], {x, y, z}, pars, {0.8, 0.15, 9.}]}, {kv, kLam}];\nRound[lamK, 0.0001]"
 ],
 [
 "Input",
