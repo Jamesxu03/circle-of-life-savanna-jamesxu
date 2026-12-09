@@ -1,7 +1,7 @@
 #% Title
 06 · Robustness — how far do the headline results survive?
 #% Text
-Skeleton notebook; every code cell has been run in Wolfram 15.0.1 (about nine minutes; the fine poaching sweep for grazers 2× slower is the long one, about four and a half minutes). Replace the prompts with your own explanation.
+Every code cell below has been run in Wolfram 15.0.1 (about nine minutes; the fine poaching sweep for grazers 2× slower is the long one, about four and a half minutes). The text cells say what each result shows; report sections 8 and 9 use it.
 #% Text
 Questions this notebook answers: How much does the re-invasion threshold change when every parameter is uncertain, and which parameter matters most? Do the enrichment peak, the poaching cliff and the hysteresis loop survive when the grazers are slower? What happens with the slowest, sourced clocks?
 #% Section
@@ -13,7 +13,7 @@ If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get["00_common.wl"]; 
 #% Text
 Each parameter is multiplied by a random factor in [0.8, 1.2] (draw[]). For each draw: q_inv (lions can re-invade a lion-free herd and grass cycle when q is below it), q_H (the Hopf threshold: the largest q at which the coexistence point still changes stability) and q_SN (the fold above which no herd equilibrium exists). The draws are made once and reused.
 #% Input
-nEns = 300;   (* 600 for the report; about 90 s for 300 *)
+nEns = 300;   (* about 90 s *)
 qHopf[par_] := Module[{qgrid, mr, ii, top = (qSN[1] /. par)},
    If[top <= 0, Return[Missing["NoFoldAbove0"]]];
    qgrid = Subdivide[0., 0.9999 top, 300]; mr = maxRe[1., #, 0., par] & /@ qgrid;
@@ -25,7 +25,7 @@ SeedRandom[2026]; draws = Table[draw[], nEns];
 ens = Table[<|"qinv" -> Quiet@Check[qInv[par], Missing["fail"]], "qH" -> qHopf[par], "qSN" -> (qSN[1] /. par)|>, {par, draws}];
 {Length[ens], Count[ens[[All, "qinv"]], _Missing], Count[ens[[All, "qH"]], _Missing]}
 #% Text
-Your notes: the three counts above are the number of draws, the number where q_inv failed, and the number where no Hopf threshold was found. Say how you treat the failures.
+The cell prints the number of draws, 300, then the number where q_inv could not be computed and the number where no Hopf threshold was found. Draws that fail are left out of the quantiles for that threshold and counted separately. In the 600-draw run behind the report a Hopf point below the fold was found in 599 of 600 draws.
 #% Input
 okI = Select[Range[Length[ens]], NumericQ[ens[[#, "qinv"]]] &];
 qiL = ens[[okI, "qinv"]]; qhL = Select[ens[[All, "qH"]], NumericQ]; qsL = ens[[All, "qSN"]];
@@ -37,7 +37,7 @@ Column[{
   Grid[{{"nominal q_inv, q_H, q_SN", {qInv[pars], qHopf[pars], qSN[1] /. pars}}, {"share of draws with q_inv < 0", N@Mean[Boole[# < 0] & /@ qiL]}}, Frame -> All],
   Grid[Prepend[{#[[1]], Round[#[[2]], 0.01]} & /@ rhoS, {"parameter", "Spearman rank correlation with q_inv"}], Frame -> All]}, Spacings -> 1.5]
 #% Text
-Your notes: report the medians and the share of draws in which q_inv is negative. Which parameters move q_inv most, and in which direction? What does a negative q_inv mean for a reserve that has lost its lions?
+The median q_inv is 0.0015, the median q_H 0.0067, close to nominal, and the median q_SN 0.0075, and q_inv is negative in about a quarter of draws. The rank correlations say q_inv falls with the grazers' attack rate a1 (about -0.6) and rises with the lions' a2 (about +0.55). A negative q_inv means that a reserve which has lost its lions could not get them back even with no poaching, so "anti-poaching lets them recover" becomes "never let them fall".
 #% Input
 pctq[l_] := 10^4 l;   (* poaching as % of the nominal natural lion mortality 0.01 *)
 histQ[l_, lab_, nom_] := Histogram[pctq[l], 20, FrameLabel -> {lab, "draws"}, ImageSize -> 300,
@@ -69,14 +69,18 @@ goneDown[d_] := With[{m = LengthWhile[d, #[[2]] < 1.*^-3 &]}, If[m == 0, None, M
 Grid[Prepend[Flatten[Function[{n1, ee}, {{ToString[n1] <> "x slower", "up", Round[zAt[ee["up"], 1.2], 0.01], Round[zAt[ee["up"], 3.], 0.01], goneUp[ee["up"]]},
       {ToString[n1] <> "x slower", "down", Round[zAt[ee["down"], 1.2], 0.01], Round[zAt[ee["down"], 3.], 0.01], goneDown[ee["down"]]}}] @@@ {{2, enr2}, {4, enr4}}, 1], {"grazers", "sweep", "mean lions at kappa = 1.2", "at kappa = 3", "gone (< 0.001) at kappa"}], Frame -> All]
 #% Text
-Your notes: compare the three curves. Where does each peak, where are the lions gone, and does the sweep coming down retrace the sweep going up? Two cautions: the baseline curve here is an up sweep in coarse steps (its two-attractor window is in notebook 03), and near the upper threshold the down sweep restarts lions from the floor of 10^-6, so a low value there with a positive slope of ln z is slow recovery, not a second attractor. Lengthen the hold before you conclude anything.
+The baseline curve peaks near kappa = 1.2 and drops steeply, with the lions gone by about 1.34. With grazers two times slower the peak is 4.69 near 1.2, the fall is gentle (0.98 at kappa = 3) and the lions are gone by 3.8. With grazers four times slower the lions sit near 2.2 to 2.3 up to kappa = 1.5, are 1.73 at 3, and are gone by 7.75. In both slow cases the down sweep retraces the up sweep, so there is no second attractor, and the baseline curve is a coarse up sweep whose two-attractor window is in notebook 03.
 #% Input
 cols = {RGBColor[0.1, 0.1, 0.1], RGBColor[0.85, 0.33, 0.1], RGBColor[0, 0.45, 0.74]};
 figR2 = ListLinePlot[{baseEnr, enr2["up"], enr2["down"], enr4["up"], enr4["down"]},
    PlotStyle -> {Directive[cols[[1]], Thick], Directive[cols[[2]], Thick], Directive[cols[[2]], Dashed], Directive[cols[[3]], Thick], Directive[cols[[3]], Dashed]},
-   PlotRange -> {{0, 8}, {0, All}}, FrameLabel -> {"kappa (relative carrying capacity)", "mean lions"},
-   PlotLabel -> "solid: kappa up, dashed: kappa down", AspectRatio -> 0.7,
+   PlotRange -> {{0, 8}, {0, All}}, FrameLabel -> {"\[Kappa] (relative carrying capacity)", "mean lions"},
+   PlotLabel -> Style["solid: \[Kappa] swept up;  dashed: \[Kappa] swept down\n(the down sweep retraces the up sweep to within " <>
+     ToString[Round[Max[Max@Abs[enr2["up"][[All, 2]] - Reverse[enr2["down"]][[All, 2]]], Max@Abs[enr4["up"][[All, 2]] - Reverse[enr4["down"]][[All, 2]]]], 0.01]] <> " lions, so the dashes are hidden)", 11], AspectRatio -> 0.7,
    PlotLegends -> Placed[LineLegend[cols, {"baseline", "grazers 2x slower", "grazers 4x slower"}], {0.75, 0.75}], Evaluate[figStyle]]
+#% Input
+(* check behind the R2 title: largest difference in mean lions between each up sweep and its down sweep, kappa by kappa *)
+{Max@Abs[enr2["up"][[All, 2]] - Reverse[enr2["down"]][[All, 2]]], Max@Abs[enr4["up"][[All, 2]] - Reverse[enr4["down"]][[All, 2]]]}
 #% Section
 (b) Slower grazers: poaching
 #% Text
@@ -130,7 +134,7 @@ goneQdn[d_] := With[{m = LengthWhile[d, #[[2]] < 1.*^-3 &]}, If[m == 0, None, Ro
 Grid[Prepend[Flatten[Function[{lab, dd}, {{lab, "up", bigJump[dd["up"]], goneQ[dd["up"]]}, {lab, "down", bigJump[dd["down"]], goneQdn[dd["down"]]}}] @@@ {{"1x", pq1}, {"2x slower", pq2}, {"4x slower", pq4}}, 1],
   {"grazers", "sweep", "largest jump: {% before, lions, % after, lions}", "lions gone (< 0.001) at %"}], Frame -> All, Alignment -> Left]
 #% Text
-Your notes: for each grazer speed, read off where the lions are lost going up and where they return coming down. How wide is the loop at 1x, 2x and 4x? Say which step size you used near the transition, and test whether a coarser step would have found the same loop.
+At the literature set the lions are lost going up at q_H, about +66% of natural mortality, and return coming down only below about +10.4%, a loop 56% of natural mortality wide. With grazers two times slower the loss comes between +88.1% and +88.2% and the lions return between +85.6% and +85.5%, a loop 2.6% wide. With grazers four times slower the lions fade out near +183% and return at the same value, so there is no loop. Near the transition for the two-times case I used steps of 0.1% of natural mortality with holds of 300,000 units, and coarse steps of 6% to 12% miss that loop entirely.
 #% Input
 zAtP[d_, pc_] := Nearest[(10^4 d[[All, 1]]) -> d, pc][[1, 2]];
 Grid[Prepend[{{"4x slower, up", Round[zAtP[pq4["up"], 150.], 0.01], Round[zAtP[pq4["up"], 180.], 0.01]},
@@ -146,6 +150,72 @@ figR3 = ListLinePlot[pctD /@ {pq1["up"], pq1["down"], pq2["up"], pq2["down"], pq
    PlotLabel -> "solid: poaching up, dashed: poaching down", AspectRatio -> 0.7,
    PlotLegends -> Placed[LineLegend[cols, {"literature set (1x)", "grazers 2x slower", "grazers 4x slower"}], {0.75, 0.75}], Evaluate[figStyle]]
 #% Section
+Combined figure R23: fast grazer against the grazer 4x slower
+#% Text
+Two panels, two colours each. Left: mean lions against kappa, swept up. Right: mean lions against the absolute extra lion mortality q (the unit of figure F7), swept up (solid) and down (dashed). The left panel uses a logarithmic kappa axis and shows the up sweep only. The 2x curve is left out; it is in R2 and R3.
+#% Input
+cols2 = {Black, RGBColor[0, 0.45, 0.74]};
+leg23 = {"fast grazer", "grazer 4\[Times] slower"};
+ticks23 = {{0.3, "0.3"}, {0.5, "0.5"}, {1, "1"}, {2, "2"}, {4, "4"}, {8, "8"}};
+opts23 = {Frame -> True, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> 13}, AspectRatio -> 0.8, ImageSize -> 345, ImagePadding -> {{58, 22}, {48, 30}}};
+key23 = LineLegend[{Directive[Black, Thick], Directive[RGBColor[0, 0.45, 0.74], Thick], Directive[GrayLevel[0.5], Thick], Directive[GrayLevel[0.5], Thick, Dashed]},
+   {"fast grazer", "grazer 4\[Times] slower", "swept up", "swept down"}];
+figR23 = GraphicsRow[{
+   ListLinePlot[{baseEnr, enr4["up"]}, PlotStyle -> (Directive[#, Thick] & /@ cols2), ScalingFunctions -> {"Log", None}, PlotRange -> {{0.3, 8}, {0, All}},
+    FrameLabel -> {"\[Kappa] (relative carrying capacity)", "mean lions"}, PlotLabel -> "enrichment: \[Kappa] swept up", FrameTicks -> {{Automatic, None}, {ticks23, None}},
+    Epilog -> Inset[Framed[LineLegend[cols2, leg23], FrameStyle -> None, Background -> White], Scaled[{0.47, 0.97}], {Left, Top}], Evaluate[opts23]],
+   ListLinePlot[{pq1["up"], pq4["up"], pq1["down"], pq4["down"]},
+    PlotStyle -> {Directive[Black, Thick], Directive[cols2[[2]], Thick], Directive[Black, Thick, Dashed], Directive[cols2[[2]], Thick, Dashed]}, PlotRange -> {{0, 0.02}, {0, All}},
+    FrameLabel -> {"q (extra lion mortality)", "mean lions"}, PlotLabel -> "poaching", FrameTicks -> {{Automatic, None}, {{{0, "0"}, {0.005, "0.005"}, {0.01, "0.01"}, {0.015, "0.015"}, {0.02, "0.02"}}, None}},
+    PlotLegends -> Placed[key23, {0.68, 0.7}], Evaluate[opts23]]}, ImageSize -> 700, Spacings -> 10]
+#% Section
+Scoreboard with a slower grazer (the requirement, 2,000 draws in the report)
+#% Text
+The requirement of notebook 05, run for two base parameter sets: the literature set and the grazer 4x slower (slow[4]: a1 and d1 divided by 4). For each draw (every parameter times a factor in [0.8, 1.2]) the run starts on that draw's own unmanaged attractor, the intervention is applied, held for 3,000 time units, and passes when the mean lions over the final 500 units exceed half that draw's unmanaged mean. Draws with no lions in the unmanaged reserve are excluded. Culling is c = 0.5 d1 of the base set (0.2 for the literature set, 0.05 for the slow grazer), the same absolute c for every draw. The report used 2,000 draws, run once as the script _build/scoreboard_run.wl (raw table in _build/scoreboard_2000.txt); nScore below is 200 so that the notebook runs in minutes.
+#% Input
+nScore = 200;   (* the report used 2000 (script _build/scoreboard_run.wl, table in _build/scoreboard_2000.txt) *)
+(* SCOREBOARD-DEFINITIONS: this cell is also read by the script; keep it self-contained *)
+(* hold in log variables; returns {end state, mean lions over the last `tail`} *)
+holdMean[u0_, qv_, kap_, T_, tail_, pp_List] := Module[{sl, a, b, c, m},
+   sl = NDSolveValue[{
+      a'[t] == (1 - Exp[a[t]]/kap - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. pp),
+      b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - a2 Exp[c[t]]/(1 + b2 Exp[b[t]]) - d1 /. pp),
+      c'[t] == (a2 Exp[b[t]]/(1 + b2 Exp[b[t]]) - d2 - qv /. pp),
+      m'[t] == Exp[c[t]],
+      a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]], m[0] == 0},
+     {a, b, c, m}, {t, 0, T}, MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];
+   {Exp[{sl[[1]][T], sl[[2]][T], sl[[3]][T]}], (sl[[4]][T] - sl[[4]][T - tail])/tail}];
+(* the unmanaged attractor of one parameter set: start 1% off its coexistence point, 9000 units of transient, then two windows of 3000 *)
+unmanagedL[pp_List] := Module[{fp = fp3[1., 0., 0., pp], u0, u1, u2, z1, z2},
+   u0 = If[MissingQ[fp], {0.8, 0.15, 9.}, fp {1.01, 1.01, 0.99}];
+   {u1, z1} = holdMean[u0, 0, 1, 9000., 3000., pp];
+   {u2, z2} = holdMean[u1, 0, 1, 3000., 3000., pp];
+   <|"state" -> u2, "mean" -> z2, "pride" -> (z2 > 0.05 && z2 > 0.5 z1)|>];
+(* culling c is added to the grazers' death rate d1 *)
+meetsL[um_Association, kap_, qv_, cv_, pp_List] :=
+  Last[holdMean[um["state"], qv, kap, 3000., 500., with[pp, {d1 -> (d1 /. pp) + cv}]]] > um["mean"]/2;
+scoreSpec = {{"baseline", 1, 0, 0}, {"poaching q = 0.003", 1, 0.003, 0}, {"poaching q = 0.006", 1, 0.006, 0},
+   {"enrichment \[Kappa] = 1.15", 1.15, 0, 0}, {"enrichment \[Kappa] = 1.25", 1.25, 0, 0}, {"culling c = 0.5 d1", 1, 0, 1/2}};   (* last entry: c as a multiple of the base d1 *)
+(* one column: draws around the base set `centre`, seed 2026 *)
+scoreColumn[centre_List, n_Integer] := Module[{t0 = AbsoluteTime[], dr, um, kp, umN, shares},
+   SeedRandom[2026];
+   dr = Table[Thread[Keys[centre] -> (Values[centre] RandomReal[{0.8, 1.2}, Length[centre]])], n];
+   um = unmanagedL /@ dr;
+   kp = Flatten@Position[um, _?(#["pride"] &), {1}, Heads -> False];
+   umN = unmanagedL[centre];
+   shares = Table[N@Mean@Boole@Table[meetsL[um[[i]], rw[[2]], rw[[3]], rw[[4]] (d1 /. centre), dr[[i]]], {i, kp}], {rw, scoreSpec}];
+   <|"draws" -> n, "used" -> Length[kp], "excluded" -> n - Length[kp], "nominalMean" -> umN["mean"], "shares" -> shares,
+     "seconds" -> Round[AbsoluteTime[] - t0]|>];
+#% Input
+scoreFast = scoreColumn[pars, nScore]; scoreSlow = scoreColumn[slow[4], nScore];
+Column[{Grid[Prepend[Table[{scoreSpec[[j, 1]], ToString[Round[100 scoreFast["shares"][[j]], 0.1]] <> "%", ToString[Round[100 scoreSlow["shares"][[j]], 0.1]] <> "%"}, {j, Length[scoreSpec]}],
+    {"intervention", "fast grazer (literature set)", "grazer 4x slower"}], Frame -> All, Alignment -> Left],
+  Grid[{{"draws made", scoreFast["draws"], scoreSlow["draws"]}, {"excluded (no lions unmanaged)", scoreFast["excluded"], scoreSlow["excluded"]},
+    {"nominal unmanaged mean lions", Round[scoreFast["nominalMean"], 0.001], Round[scoreSlow["nominalMean"], 0.001]},
+    {"seconds", scoreFast["seconds"], scoreSlow["seconds"]}}, Frame -> All, Alignment -> Left]}, Spacings -> 1.5]
+#% Text
+Poaching at 0.003 and 0.006 and enrichment to kappa = 1.15 and 1.25 fail for the fast grazer (79.7%, 38.8%, 75.5% and 54.8% meet the requirement) but pass for the slow one (100%, 100%, 100% and 99.7%). Only the cull moves the other way, and only slightly, from 98.1% to 96.9%. The row that moves most is poaching at q = 0.006, from 38.8% to 100%, which agrees with the report's finding that the cliffs belong to chains with a short-lived herbivore. These shares are from the 2,000-draw run, and this notebook runs 200.
+#% Section
 The sourced clocks
 #% Text
 Grazers 57× slower than the literature set and lions 1.5× faster (a1 = 5/57, d1 = 0.4/57, a2 = 0.15, d2 = 0.015). The coexistence point is weakly unstable (a slow spiral out), and the run spends long stretches with lions at 10^-70 or lower. The window means below are the lions' mean over each 500,000 time units.
@@ -158,15 +228,104 @@ uS = 1.01 fpS;
 winS = Table[Module[{rr = holdL[uS, 0, 1, 500000, 500000, pp, Method -> "StiffnessSwitching", MaxStepSize -> 0.5]}, uS = rr[[1]]; {wk, rr[[2]], Log10[rr[[3]]], rr[[4]]}], {wk, 2}];
 {fpS, eigS, Grid[Prepend[winS, {"window", "mean lions", "log10 min lions", "max lions"}], Frame -> All]}
 #% Text
-Your notes: what do the minimum and maximum over each window tell you? What is the smallest number of animals a continuous model like this can sensibly describe, and what follows for a real population?
+Over each window the lions go from a minimum of about 10^-73 to a maximum of about 17. A density of 10^-73 is not an animal, so the model is unphysical at these clocks: a real pride that fell that low would be extinct, whereas the continuous model recovers. I cannot give the smallest number of animals a continuous model can sensibly describe, since lions here are a scaled biomass and only ratios carry meaning.
 #% Section
-Optional: Lyapunov exponent with slower grazers
+Predator interference at the sourced clocks
+#% Text
+Tests whether predator interference rescues the sourced-clock chain. The lions' kill rate becomes a2 y/(1 + b2 y + w z), so that w = 0 is the model of this report and w > 0 makes the lions get in each other's way. At the sourced clocks (grazers 57x slower, lions 1.5x faster) the w = 0 run spends long stretches with lions at 10^-70 or lower. The table gives, for 300,000 time units in log variables (stiffness-switching solver), the smallest and largest lions over the last 100,000 units; the second cell finds the range of w for which the coexistence point is linearly stable.
+#% Input
+ppI = {a1 -> 5./57, d1 -> 0.4/57, a2 -> 0.15, d2 -> 0.015, b1 -> 3, b2 -> 2};
+interfRun[wv_, u0_List : {0.8, 0.15, 9.}] := Module[{sl, T = 300000., tail = 100000., ts, lc},
+   sl = NDSolveValue[{
+      a'[t] == (1 - Exp[a[t]] - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. ppI),
+      b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - a2 Exp[c[t]]/(1 + b2 Exp[b[t]] + wv Exp[c[t]]) - d1 /. ppI),
+      c'[t] == (a2 Exp[b[t]]/(1 + b2 Exp[b[t]] + wv Exp[c[t]]) - d2 /. ppI),
+      a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]]},
+     {a, b, c}, {t, 0, T}, Method -> "StiffnessSwitching", MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];
+   ts = Subdivide[T - tail, T, 200000]; lc = sl[[3]] /@ ts;
+   {wv, Min[lc]/Log[10], Exp[Max[lc]], If[Exp[Max[lc] - Min[lc]] < 1.001, "steady", "not steady"]}];
+AbsoluteTiming[Grid[Prepend[Quiet[interfRun /@ {0, 0.5, 1, 5}, {General::munfl, General::unfl}],
+   {"w", "log10 of the minimum lions, last 100,000 units", "maximum lions", "steady?"}], Frame -> All]]
+#% Input
+(* linear stability of the coexistence point against w (exact rational parameters; scan, then bisect on the sign of the largest real part) *)
+ppE = {a1 -> 5/57, d1 -> 2/285, a2 -> 3/20, d2 -> 3/200, b1 -> 3, b2 -> 2};
+jacI = D[{x (1 - x) - a1 x y/(1 + b1 x), a1 x y/(1 + b1 x) - a2 y z/(1 + b2 y + ww z) - d1 y, a2 y z/(1 + b2 y + ww z) - d2 z}, {{x, y, z}}];
+yOfI[xv_] := ((1 - xv) (1 + b1 xv)/a1) /. ppE;
+zOfI[xv_, w_] := (((a2 - d2 b2) yOfI[xv] - d2)/(d2 w)) /. ppE;
+resI[xv_?NumericQ, w_] := (a1 xv/(1 + b1 xv) - d1 - d2 zOfI[xv, w]/yOfI[xv]) /. ppE;
+coexI[w_] := Module[{xs = Range[0.0005, 0.9995, 0.0005], v, r},
+   v = resI[#, w] & /@ xs;
+   r = Table[If[Sign[v[[i]]] != Sign[v[[i + 1]]], xr /. FindRoot[resI[xr, w], {xr, xs[[i]], xs[[i + 1]]}, WorkingPrecision -> 30, AccuracyGoal -> 20, PrecisionGoal -> 20], Nothing], {i, Length[xs] - 1}];
+   Select[{#, yOfI[#], zOfI[#, w]} & /@ r, #[[3]] > 0 &]];
+maxReI[w_?NumericQ] := With[{pt = Last@SortBy[coexI[w], First]}, Max[Re@Eigenvalues[N[jacI /. ppE /. {ww -> w, x -> pt[[1]], y -> pt[[2]], z -> pt[[3]]}, 20]]]];
+Module[{ws = Range[1/4, 50, 1/4], sg, ch},
+  sg = Table[{w, Sign[maxReI[w]]}, {w, ws}];
+  ch = Select[Partition[sg, 2, 1], #[[1, 2]] != #[[2, 2]] &];
+  Table[Module[{lo = c[[1, 1]], hi = c[[2, 1]], mid}, Do[mid = (lo + hi)/2; If[Sign[maxReI[mid]] == c[[1, 2]], lo = mid, hi = mid], {45}]; {N[lo, 8], N[hi, 8], "sign before", c[[1, 2]], "after", c[[2, 2]]}], {c, ch}]]
+#% Section
+The requirement on the chain with interference
+#% Text
+The same requirement, scored on the chain with interference at the sourced clocks, for w = 2.5, 5 and 10 and 200 parameter draws within 20% (w itself is not drawn). One lion lifetime here is 1/d2 = 67 time units, so the hold is 2,000 units and the last 333 are averaged; a second column holds for 150,000 units to show where each reserve ends up. Poaching is set relative to natural lion mortality (+30% and +60%, as q = 0.003 and 0.006 are for the literature set) and the cull is half the nominal grazer death rate. Each draw starts from its own unmanaged state, reached from one starting point after 300,000 units. Report section 8 quotes the 30-lifetime shares.
+#% Input
+parsI6 = {a1 -> 5./57, b1 -> 3., a2 -> 0.15, b2 -> 2., d1 -> 0.4/57, d2 -> 0.015};
+(* hold in log variables with kill rate a2 y/(1 + b2 y + w z): {end state, mean lions over the tail, minimum lions over the tail} *)
+holdW[u0_, w_, qv_, kap_, cv_, T_, tail_, pp_List] := Module[{s, a, b, c, zs},
+   s = NDSolveValue[{
+      a'[t] == (1 - Exp[a[t]]/kap - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. pp),
+      b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - a2 Exp[c[t]]/(1 + b2 Exp[b[t]] + w Exp[c[t]]) - d1 - cv /. pp),
+      c'[t] == (a2 Exp[b[t]]/(1 + b2 Exp[b[t]] + w Exp[c[t]]) - d2 - qv /. pp),
+      a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]]},
+     {a, b, c}, {t, 0, T}, Method -> "StiffnessSwitching", MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];
+   zs = Exp[s[[3]] /@ Subdivide[T - tail, T, 2000]];
+   {Exp[Through[s[T]]], Mean[zs], Min[zs]}];
+lifeI = 1/0.015;
+rowsI = {{"baseline", 1., 0., 0.}, {"poaching +30%", 1., 0.3 (d2 /. parsI6), 0.}, {"poaching +60%", 1., 0.6 (d2 /. parsI6), 0.},
+   {"enrichment kappa = 1.15", 1.15, 0., 0.}, {"enrichment kappa = 1.25", 1.25, 0., 0.}, {"culling c = 0.5 d1", 1., 0., 0.5 (d1 /. parsI6)}};
+nI = 200;   (* about 100 s for the three values of w *)
+SeedRandom[2026]; drawsI = Table[Thread[Keys[parsI6] -> (Values[parsI6] RandomReal[{0.8, 1.2}, Length[parsI6]])], nI];
+scoreW[w_] := Module[{um, recs},
+   um = Table[holdW[{0.9, 0.3, 0.3}, w, 0., 1., 0., 300000., 60000., pp], {pp, drawsI}];
+   recs = Table[Module[{pp = drawsI[[i]], u = um[[i]]},
+      Table[{Boole[holdW[u[[1]], w, r[[3]], r[[2]], r[[4]], 30 lifeI, 5 lifeI, pp][[2]] > 0.5 u[[2]]],
+         Boole[holdW[u[[1]], w, r[[3]], r[[2]], r[[4]], 150000., 30000., pp][[2]] > 0.5 u[[2]]]}, {r, rowsI}]], {i, nI}];
+   {N@Mean[recs[[All, All, 1]]], N@Mean[recs[[All, All, 2]]], Count[um, _?(#[[3]] > 0.99 #[[2]] &)]}];
+AbsoluteTiming[resI3 = scoreW /@ {2.5, 5., 10.};]
+#% Input
+Grid[Join[{{"share of draws meeting the requirement", "w = 2.5", "w = 5", "w = 10"}},
+   Table[Prepend[Table[ToString[Round[100 resI3[[k, 1, j]], 0.1]] <> "% (" <> ToString[Round[100 resI3[[k, 2, j]], 0.1]] <> "%)", {k, 3}], rowsI[[j, 1]]], {j, 6}],
+   {Prepend[Table[resI3[[k, 3]], {k, 3}], "draws whose unmanaged state is steady"]}], Frame -> All, Alignment -> Left]
+#% Text
+Each entry is the share after 30 lion lifetimes, with the share after 150,000 units in brackets. Poaching at +30% and both enrichments pass in every draw at all three strengths. Poaching at +60% fails in some draws at w = 10. The cull is the intervention at risk here, and more so as w rises. This is a first look: one starting state for each draw, no map of the fixed points of this model, and w is not sourced for lions.
+#% Section
+Lyapunov exponent with slower grazers
 #% Input
 (* start on the slow-grazer attractor, not at u0L: a start far from it makes the integrator fail *)
 AbsoluteTiming[lamS = Table[{ns, lyapVar[chain[0, 1, 0, 0], {x, y, z}, slow[ns], holdL[{0.8, 0.15 Sqrt[ns], 5.}, 0, 1, 40000, 20000, slow[ns]][[1]]]}, {ns, {2, 4}}]; lamS]
 #% Text
-Your notes: compare with the exponent at the literature set (notebook 03). One run each; repeat with another start before quoting a digit.
+The cell gives the largest exponent for grazers two and four times slower, one run each from a start on that attractor. I read it as a rough check on whether chaos survives the slower grazer, to be compared with 0.0068 at the literature set. One run is not enough to quote a digit, so I would repeat it from another start before using it.
+#% Section
+Solver tolerance check
+#% Text
+The same quantities at PrecisionGoal = AccuracyGoal = 6, 8 and 10: the lions' invasion rate on the lion-free cycle at kappa = 1.32 and 1.33 and the kappa where it changes sign (linear interpolation), the largest Lyapunov exponent at kappa = 1, and the final mean lions of the two runs started 1% off the coexistence point at q = 0.0065 and q = 0.0067.
+#% Input
+tolRun[u0_List, qv_, T_, tail_, g_] := Module[{sl, ts},
+   sl = NDSolveValue[{
+      a'[t] == (1 - Exp[a[t]] - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. pars),
+      b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - a2 Exp[c[t]]/(1 + b2 Exp[b[t]]) - d1 /. pars),
+      c'[t] == (a2 Exp[b[t]]/(1 + b2 Exp[b[t]]) - d2 - qv /. pars),
+      a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]]},
+     {a, b, c}, {t, 0, T}, MaxSteps -> Infinity, PrecisionGoal -> g, AccuracyGoal -> g];
+   ts = Subdivide[T - tail, T, 4000]; Mean[Exp[sl[[3]] /@ ts]]];
+tolRows = Table[Module[{r1, r2, kz, lam, m1, m2},
+    r1 = f2bar[1.32, 0, pars, g] - (d2 /. pars); r2 = f2bar[1.33, 0, pars, g] - (d2 /. pars);
+    kz = 1.32 + 0.01 r1/(r1 - r2);
+    lam = lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}, 5., 4000, 5000., {g, g}];
+    m1 = tolRun[1.01 fp3[1., 0.0065], 0.0065, 40000., 10000., g]; m2 = tolRun[1.01 fp3[1., 0.0067], 0.0067, 40000., 10000., g];
+    {g, r1, r2, kz, lam, m1, m2}], {g, {6, 8, 10}}];
+Grid[Prepend[tolRows, {"PrecisionGoal = AccuracyGoal", "invasion rate at kappa = 1.32", "at kappa = 1.33", "sign change at kappa", "largest Lyapunov exponent, kappa = 1", "final mean lions, q = 0.0065", "q = 0.0067"}], Frame -> All]
+#% Input
+Round[tolRows, 10^-8]
 #% Section
 Export
 #% Input
-saveFig["R1_threshold_ensemble", figR1]; saveFig["R2_slow_grazer_enrichment", figR2]; saveFig["R3_slow_grazer_poaching", figR3]
+saveFig["R1_threshold_ensemble", figR1]; saveFig["R2_slow_grazer_enrichment", figR2]; saveFig["R3_slow_grazer_poaching", figR3]; saveFig["R23_slow_grazer", figR23]

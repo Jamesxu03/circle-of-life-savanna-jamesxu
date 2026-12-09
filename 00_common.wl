@@ -5,8 +5,7 @@
    Plain ASCII on purpose: kap = kappa (relative carrying capacity), rho = nutrient-return strength,
    q = extra lion mortality (poaching), c = culling of grazers, imm = lion immigration.
    Started from notes/starter_definitions_kappa.wl (tested in Wolfram 15.0.1); the block at the end
-   ("additions for the notebooks") was added and tested on 6 Dec 2026.
-   This is a starting point: rename, cut and rewrite as the work becomes yours. *)
+   ("additions for the notebooks") was added and tested on 6 Dec 2026. *)
 
 ClearAll["Global`*"];
 pars = {a1 -> 5., b1 -> 3., a2 -> 0.1, b2 -> 2., d1 -> 0.4, d2 -> 0.01};
@@ -160,15 +159,15 @@ qInv[pp_List] := Module[{sol, ev, times, t1, t2},
 (* largest Lyapunov exponent from the variational equation.
    Tested: lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}] = 0.0065 (13 s);
            with kap = 0.9 (a cycle) it gives 0.00007, i.e. zero *)
-lyapVar[rhs_, vars_, pp_, u0_, tau_: 5., n_: 4000, tTrans_: 5000.] :=
+lyapVar[rhs_, vars_, pp_, u0_, tau_: 5., n_: 4000, tTrans_: 5000., goals_: {10, 12}] :=
   Module[{F = rhs /. pp, J = D[rhs, {vars}] /. pp, m = Length[vars], vt, wt, w, sub, eq, a, v, sol, sum = 0.},
    vt = Through[vars[t]]; wt = Array[w[#][t] &, m]; sub = Thread[vars -> vt];
    eq = Join[Thread[D[vt, t] == (F /. sub)], Thread[D[wt, t] == ((J /. sub) . wt)]];
    a = NDSolveValue[{Thread[D[vt, t] == (F /. sub)], Thread[(vt /. t -> 0) == u0]},
-     vt /. t -> tTrans, {t, 0, tTrans}, MaxSteps -> Infinity];
+     vt /. t -> tTrans, {t, 0, tTrans}, MaxSteps -> Infinity, Sequence @@ If[goals === {10, 12}, {}, {PrecisionGoal -> goals[[1]], AccuracyGoal -> goals[[2]]}]];
    v = Normalize[RandomReal[{-1, 1}, m]];
    Do[sol = NDSolveValue[{eq, Thread[(vt /. t -> 0) == a], Thread[(wt /. t -> 0) == v]},
-      Join[vt, wt] /. t -> tau, {t, 0, tau}, PrecisionGoal -> 10, AccuracyGoal -> 12];
+      Join[vt, wt] /. t -> tau, {t, 0, tau}, PrecisionGoal -> goals[[1]], AccuracyGoal -> goals[[2]]];
     a = sol[[;; m]]; v = sol[[m + 1 ;;]]; sum += Log[Norm[v]]; v = Normalize[v], {n}];
    sum/(n tau)];
 
@@ -207,10 +206,10 @@ floor6[u_] := {u[[1]], u[[2]], Max[u[[3]], 1.*^-6]};
 (* mean of f2[y] over whole cycles of the lion-free system at carrying capacity kap and culling cv.
    The lions' invasion rate is f2bar[kap, cv, pp] - (d2 + q).  Tested: 0.011352 at kap = 1 (so q_inv = 0.001352);
    the rate changes sign at kap = 1.3231 (c = 0) and 2.2889 (c = 0.4). *)
-f2bar[kap_?NumericQ, cv_?NumericQ, pp_List : pars] := Module[{sol, ev, times, t1, t2, a, b},
+f2bar[kap_?NumericQ, cv_?NumericQ, pp_List : pars, g_ : 10] := Module[{sol, ev, times, t1, t2, a, b},
    {sol, ev} = Reap[NDSolveValue[{a'[t] == (1 - Exp[a[t]]/kap - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. pp),
        b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - d1 - cv /. pp), a[0] == Log[0.5], b[0] == Log[0.2],
-       WhenEvent[a[t] > Log[0.5], Sow[t]]}, {a, b}, {t, 0, 6000}, MaxSteps -> Infinity, PrecisionGoal -> 10, AccuracyGoal -> 10]];
+       WhenEvent[a[t] > Log[0.5], Sow[t]]}, {a, b}, {t, 0, 6000}, MaxSteps -> Infinity, PrecisionGoal -> g, AccuracyGoal -> g]];
    If[ev === {} || Length[ev[[1]]] < 12, Return[f2[Exp[sol[[2]][6000]]] /. pp]];     (* no cycle: steady state *)
    times = ev[[1]]; t1 = times[[-11]]; t2 = times[[-1]];
    NIntegrate[f2[Exp[sol[[2]][t]]] /. pp, {t, t1, t2}, MaxRecursion -> 20, AccuracyGoal -> 9]/(t2 - t1)];

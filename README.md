@@ -1,6 +1,10 @@
-# Circle of life — notebook skeleton
+# Cliffs in the Circle of Life
 
-A runnable starting point for the coursework notebooks, laid out as in §11 of `../ASSIGNMENT_PLAN.md`. It is scaffolding, not a submission: every notebook has section headings, prompts where your explanation goes ("Your notes: …"), and code for each figure.
+Coursework for DESE71019 Modelling and Simulation (Imperial College London, 2026/27), theme "Circle of Life in the Animal Kingdom".
+
+A fenced reserve is modelled as a three-level food chain: grass, grazers and lions (the Hastings–Powell model). The manager has three dials: pasture richness, poaching and culling. Each intervention is scored against one requirement, that the lion pride survives in at least 95% of parameter sets drawn within ±20% of the nominal values.
+
+The report is `report/report.tex` (compile with pdfLaTeX and BibTeX; figures are read from `figures/`).
 
 ## How to run
 
@@ -12,39 +16,31 @@ Each notebook is independent: it reloads `00_common.wl`, which clears all global
 
 ## What makes what
 
-| Notebook | Report section | Figures exported | Run time |
-|---|---|---|---|
-| `01_M0_pasture.nb` | 3 | `F2_M0_bifurcation_and_hysteresis`, `M0_cut_comparison` | 5 s |
-| `02_M1_herd.nb` | 4 | `F3_lineage`, `F4_M1_hopf`, `M1_amplitude` | 5 s |
-| `03_M2_pride.nb` | 5 | `F5_M2_enrichment`, `F5_inset_nullcline`, `F6_chaos_measured`, `M2_attractor`, `M2_series`, `M2_eigenvalue`, `M2_poincare` | 3.5 min |
-| `04_M3_circle.nb` | 6 | `F9_M3_nutrient_return` | 2 min |
-| `05_interventions.nb` | 7 | `F7_poaching`, `F7b_herd_indicator`, `F7c_poaching_loop`, `F7d_culling`, `F8_design_chart`, `poaching_sweep.gif`; scoreboard table; `Manipulate` | 3 min |
-| `06_robustness.nb` | 8 | `R1_threshold_ensemble`, `R2_slow_grazer_enrichment`, `R3_slow_grazer_poaching` | 8 min (the fine poaching sweep is 4.5 of them) |
+| Notebook | Report section | Report figures and tables | Other output | Run time |
+|---|---|---|---|---|
+| `01_M0_pasture.nb` | 3 | `F2_M0_bifurcation_and_hysteresis` | `M0_cut_comparison` | 5 s |
+| `02_M1_herd.nb` | 4 | `F3_lineage`, `F4_M1_hopf` | `M1_amplitude` | 5 s |
+| `03_M2_pride.nb` | 5 | `M2_poincare`, `F5_M2_enrichment`, `F6_chaos_measured` | `M2_attractor`, `F5_inset_nullcline`, `M2_series`, `M2_eigenvalue` | 2 min |
+| `04_M3_circle.nb` | 6 | `F9_M3_nutrient_return` | | 1.5 min |
+| `05_interventions.nb` | 7 | `F7_poaching`, `F7b_herd_indicator`, `F8_design_chart`, scoreboard (fast grazer), reintroduction shares | `F7c_poaching_loop`, `F7d_culling`, `poaching_sweep.gif`, interactive model | 5 min |
+| `06_robustness.nb` | 8 and 9 | `R23_slow_grazer`, scoreboard (slow grazer), interference test and its scoring (Table 4), solver-tolerance table | `R1_threshold_ensemble`, `R2_slow_grazer_enrichment`, `R3_slow_grazer_poaching` | 7 min |
 
-F1 (the systems diagram) is drawn by hand or in a vector tool; it is not in any notebook.
+Figure 1 of the report (the system diagram) is drawn in the LaTeX source.
 
-## What has been checked, and what has not
+The notebooks score 200 parameter draws so that they run in minutes. The scoreboard in the report uses 2,000 draws: `_build/scoreboard_run.wl` reads the scoreboard cell from notebook 06, runs it with 2,000 draws for both columns (about five minutes) and writes `_build/scoreboard_2000.txt`.
 
-- Every code cell was evaluated in the Wolfram 15.0.1 kernel from a script (`_build/test.wl`), one cell at a time, with no messages. The numbers agree with the plan.
-- All six notebooks were then opened in a Wolfram front end by a script and evaluated from top to bottom: no messages, and all 22 figure files written (rerun after the last corrections).
-- The `Manipulate` in notebook 05 was rendered at three slider settings and reopened in a fresh kernel, where it drew the same picture (`_build/test_out/small_manip_*.png`). The animation is a 43-frame GIF; one frame was looked at (`_build/test_out/gif_frame.png`).
-- **Not done:** nobody has moved a slider by hand or watched the notebooks evaluate on screen. Open `05_interventions.nb`, evaluate it, and drag the three sliders once.
-- Defaults are chosen for speed (200 parameter draws, 300 ensemble draws). Quote shares in the report from 2,000 draws; the cell comments say where to change the number.
+The section "Interactive" of notebook 05 is a `Manipulate` with sliders for pasture richness, poaching and culling.
 
-## Read this before you use it
+## What was checked
 
-A simulated marker who saw these notebooks pointed out that the plan and this skeleton together do most of the assessed work: the model, the analysis, the code and the working figures. Read `../ASSIGNMENT_PLAN.md` §16.4 and settle with the department's rule and the lecturer how much of this you may use and how to declare it, before building on it.
-
-The text cells are questions, not answers. Two things the plan asks for are deliberately not here, for you to build: a scoreboard column for a slow grazer, and a run with predator interference at the sourced clocks (plan §13).
-
-## Before submitting
-
-- Replace every prompt with your own explanation, or delete it.
-- Restyle the figures to the plan's §9 conventions and your own taste; these are working renderings.
-- Delete `_build/` (the tooling that generated and tested the notebooks) or keep it out of the submitted repository.
-- Quit Kernel, Evaluate Notebook, and confirm every figure regenerates.
-- State in the AI-use statement that the notebook skeleton and its code were generated with an AI assistant and say what you changed. Check the department's rule first.
+- Every code cell was evaluated in the Wolfram 15.0.1 kernel from a script (`_build/test.wl`), one cell at a time, with no messages.
+- The figures in `figures/` are the ones those runs exported.
+- The `Manipulate` was rendered at three slider settings by a script. It has not been tested by hand on screen.
 
 ## `_build/`
 
-`src/*.txt` are the notebook sources (`#% Style` marks a cell). `make_json.py` converts them to JSON, `build.wl` writes the `.nb` files, `test.wl <name>` evaluates one notebook's code cells in the kernel and saves any graphics to `test_out/`.
+The notebooks are generated from text sources, which are easier to diff than `.nb` files. `src/*.txt` are the sources (`#% Style` marks a cell), `make_json.py` converts them to JSON, `build.wl` writes the `.nb` files, and `test.wl <name>` evaluates one notebook's code cells in the kernel.
+
+## Use of generative AI
+
+The code, the notebooks, the figures and the first draft of the report were produced with a generative AI assistant (Claude, by Anthropic). The report's last section states what the assistant did and what the author did, and the commit messages record which files it generated.

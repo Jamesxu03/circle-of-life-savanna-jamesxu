@@ -5,7 +5,7 @@
 ],
 [
 "Text",
-"Skeleton notebook. Every code cell below has been run in Wolfram 15.0.1. The headings and the \"Your notes\" cells are prompts: replace them with your own explanation, rename things, cut what you do not use."
+"Every code cell below has been run in Wolfram 15.0.1. The text cells say what each result shows; report section 3 uses it."
 ],
 [
 "Text",
@@ -49,7 +49,7 @@
 ],
 [
 "Text",
-"Your notes: state Y_T = 1/a1 and Y_SN in your own symbols, say which branch is stable and why (sign of d(dx/dt)/dx), and name the two bifurcations."
+"Y_T = 1/a1 = 0.200 is the herd at which bare ground becomes stable, a transcritical bifurcation. Y_SN = (1 + b1 k)^2/(4 a1 b1 k) = 0.267 is where the grassy state meets the unstable one and both vanish, a fold. I read the upper branch as the stable one because the rate curve crosses zero there with a negative slope, so a small excess of grass shrinks back, while on the dashed branch the slope is positive and a small excess grows away."
 ],
 [
 "Section",
@@ -57,7 +57,7 @@
 ],
 [
 "Input",
-"xUp[Y_, k_] := (b1 k - 1 + Sqrt[(1 + b1 k)^2 - 4 a1 b1 k Y])/(2 b1) /. pars;\nxLo[Y_, k_] := (b1 k - 1 - Sqrt[(1 + b1 k)^2 - 4 a1 b1 k Y])/(2 b1) /. pars;\nfigBif = With[{ySN = YSN[1] /. pars, yT = YT /. pars, xs = xSN[1] /. pars},\n  Show[\n   Plot[xUp[Y, 1], {Y, 0, ySN}, PlotStyle -> {Black, Thick}, PlotRange -> {{0, 0.34}, {-0.03, 1.05}}, Evaluate[figStyle]],\n   Plot[xLo[Y, 1], {Y, yT, ySN}, PlotStyle -> {Black, Dashed}],\n   Graphics[{{Black, Dashed, Line[{{0, 0}, {yT, 0}}]}, {Black, Thick, Line[{{yT, 0}, {0.34, 0}}]},\n     {Red, PointSize[0.02], Point[{ySN, xs}], Point[{yT, 0}]},\n     Text[\"fold\", {ySN, xs}, {-1.4, 0}], Text[\"transcritical\", {yT, 0}, {0, -1.6}]}],\n   FrameLabel -> {\"herd Y\", \"grass at equilibrium\"}, PlotLabel -> \"solid: stable, dashed: unstable\"]]"
+"xUp[Y_, k_] := (b1 k - 1 + Sqrt[(1 + b1 k)^2 - 4 a1 b1 k Y])/(2 b1) /. pars;\nxLo[Y_, k_] := (b1 k - 1 - Sqrt[(1 + b1 k)^2 - 4 a1 b1 k Y])/(2 b1) /. pars;\nfigBif = With[{ySN = YSN[1] /. pars, yT = YT /. pars, xs = xSN[1] /. pars, fs = 13},\n  Show[\n   Plot[xUp[Y, 1], {Y, 0, ySN}, PlotStyle -> {Black, Thick}, PlotRange -> {{0, 0.34}, {-0.03, 1.05}}, Evaluate[figStyle]],\n   Plot[xLo[Y, 1], {Y, yT, ySN}, PlotStyle -> {Black, Dashed}],\n   Graphics[{{GrayLevel[0.45], Dotted, Line[{{yT, -0.03}, {yT, 1.05}}]}, {GrayLevel[0.45], Dotted, Line[{{ySN, -0.03}, {ySN, 1.05}}]},\n     {Black, Dashed, Line[{{0, 0}, {yT, 0}}]}, {Black, Thick, Line[{{yT, 0}, {0.34, 0}}]},\n     {Red, PointSize[0.02], Point[{ySN, xs}], Point[{yT, 0}]},\n     Text[Style[\"fold\", fs], {ySN, xs}, {-1.4, 0}], Text[Style[\"transcritical\", fs], {yT - 0.006, 0.05}, {1, -0.2}],\n     Text[Style[Row[{Subscript[\"Y\", \"T\"], \" = 0.200 (transcritical)\"}], fs], {yT - 0.009, 0.42}, {1, 0}],\n     Text[Style[Row[{Subscript[\"Y\", \"SN\"], \" = 0.267 (fold)\"}], fs], {ySN - 0.004, 0.93}, {1, 0}]}],\n   FrameLabel -> {\"herd Y\", \"grass at equilibrium\"}, BaseStyle -> {FontFamily -> \"Helvetica\", FontSize -> fs}, ImageSize -> 340, ImagePadding -> {{62, 10}, {48, 12}}]]"
 ],
 [
 "Section",
@@ -69,11 +69,11 @@
 ],
 [
 "Input",
-"figHyst = Module[{hp, sol, hs, hv = {0.19, 0.25, 0.30}},\n  hp[tt_] := Piecewise[{{0.25, tt < 100}, {0.30, tt < 200}, {0.25, tt < 300}}, 0.19];\n  sol = NDSolveValue[{x'[t] == x[t] (1 - x[t]) - (f1[x[t]] /. pars) hp[t] + 10^-6, x[0] == 0.8}, x, {t, 0, 600}, MaxSteps -> Infinity];\n  hs[h_] := 3 (h - 0.15);   (* herd drawn on the grass axis, labelled on the right *)\n  Show[\n   Plot[sol[tt], {tt, 0, 600}, PlotRange -> {{0, 600}, {0, 1}}, PlotStyle -> {Black, Thick}, GridLines -> {{100, 200, 300}, None},\n    FrameTicks -> {{Automatic, {#, hv[[Position[hs /@ hv, #][[1, 1]]]]} & /@ (hs /@ hv)}, {Automatic, None}},\n    FrameTicksStyle -> {{Black, Red}, {Black, Black}}, FrameLabel -> {{\"grass\", Style[\"herd (red)\", Red]}, {\"time (grass growth times)\", None}},\n    ImagePadding -> {{55, 55}, {45, 10}}, Evaluate[figStyle]],\n   ListStepPlot[{{0, hs[0.25]}, {100, hs[0.30]}, {200, hs[0.25]}, {300, hs[0.19]}, {600, hs[0.19]}}, PlotStyle -> {Red, AbsoluteThickness[1.5]}]]]"
+"figHyst = Module[{hp, sol, hs, hv = {0.19, 0.25, 0.30}},\n  hp[tt_] := Piecewise[{{0.25, tt < 100}, {0.30, tt < 200}, {0.25, tt < 300}}, 0.19];\n  sol = NDSolveValue[{x'[t] == x[t] (1 - x[t]) - (f1[x[t]] /. pars) hp[t] + 10^-6, x[0] == 0.8}, x, {t, 0, 600}, MaxSteps -> Infinity];\n  hs[h_] := 3 (h - 0.15);   (* herd drawn on the grass axis, labelled on the right *)\n  Show[\n   Plot[sol[tt], {tt, 0, 600}, PlotRange -> {{0, 600}, {0, 1}}, PlotStyle -> {Black, Thick}, GridLines -> {{100, 200, 300}, None},\n    FrameTicks -> {{Automatic, {#, hv[[Position[hs /@ hv, #][[1, 1]]]]} & /@ (hs /@ hv)}, {Automatic, None}},\n    FrameTicksStyle -> {{Black, Red}, {Black, Black}}, FrameLabel -> {{\"grass\", Style[\"herd (red)\", Red]}, {\"time (grass growth times)\", None}},\n    ImagePadding -> {{58, 72}, {48, 12}}, Evaluate[figStyle]],\n   ListStepPlot[{{0, hs[0.25]}, {100, hs[0.30]}, {200, hs[0.25]}, {300, hs[0.19]}, {600, hs[0.19]}}, PlotStyle -> {Red, AbsoluteThickness[1.5]}], BaseStyle -> {FontFamily -> \"Helvetica\", FontSize -> 13}, ImageSize -> 340]]"
 ],
 [
 "Text",
-"Your notes: at which two times is the herd the same and the grass different? What makes the difference?"
+"Just before t = 100 and just before t = 300 the herd is the same, 0.25, yet the grass is healthy at the first and bare at the second. Between Y_T = 0.200 and Y_SN = 0.267 the pasture is bistable, so one herd can carry either state, and which one it carries depends on the history. At 0.30 the grassy state vanishes at the fold, and bare ground stays stable when the herd comes back to 0.25 because 0.25 is above Y_T."
 ],
 [
 "Text",
@@ -89,7 +89,7 @@
 ],
 [
 "Text",
-"Your notes: how far below the collapse point must the herd be cut, as a percentage? Why does the pasture not recover at 0.21?"
+"A cut to 0.19 is about 29% below the fold at 0.267 and 5% below Y_T = 0.200, and it brings the grass back (about 0.69 by t = 400). At 0.21 the pasture does not recover because the herd is still above Y_T: a seed of grass grows at the rate 1 - a1 Y = -0.05, which is negative, so the grass stays near zero."
 ],
 [
 "Section",
@@ -109,6 +109,6 @@
 ],
 [
 "Input",
-"{saveFig[\"F2_M0_bifurcation_and_hysteresis\", GraphicsRow[{figBif, figHyst}, ImageSize -> 900]], saveFig[\"M0_cut_comparison\", figCut]}"
+"{saveFig[\"F2_M0_bifurcation_and_hysteresis\", GraphicsRow[{figBif, figHyst}, ImageSize -> 700, Alignment -> Bottom]], saveFig[\"M0_cut_comparison\", figCut]}"
 ]
 ]

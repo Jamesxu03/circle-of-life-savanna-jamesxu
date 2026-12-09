@@ -1,7 +1,7 @@
 #% Title
 04 · M3 — closing the circle: nutrients from the dead return to the grass
 #% Text
-Skeleton notebook; every code cell has been run in Wolfram 15.0.1 (about two minutes; the Lyapunov cell is the slow one). Replace the prompts with your own explanation.
+Every code cell below has been run in Wolfram 15.0.1 (about two minutes; the Lyapunov cell is the slow one). The text cells say what each result shows; report section 6 uses it.
 #% Text
 Questions this notebook answers: What happens to the lions, and to the irregular behaviour, when dead grazers and lions return nutrients to the grass? Does the answer depend on how the return is written down? What are the assumptions of the return term, and where is its weak point?
 #% Section
@@ -15,21 +15,27 @@ Three ways to build the feedback
 #% Input
 {circleInstantEqs[rho, pars], circleEqs[rho, m, pars], circleRateEqs[rho, pars]} // Column
 #% Text
-Your notes: write the dimensional form of the term, say which of the three you take as the main model and why, and name the weak point (for example: where does the nutrient go when it is not taken up?).
+I take the nutrient pool as the main model. In scaled form the pool obeys dn/dt = m (d1 y + d2 z - n) and the capacity becomes kappa (1 + rho n), so at rho = 1 each unit of grass embodied in a carcass adds one unit of capacity. The pool is the physical picture, with deaths feeding it and a turnover time 1/m, and the instantaneous form is its limit as m grows large. The weak point is the reading of K as capacity without animal inputs, with carcasses as a local subsidy.
 #% Section
 Mean lions against rho
 #% Input
 u0 = {0.8, 0.15, 9.};
-rhos = {0., 0.25, 0.5, 0.75, 0.85, 1., 1.25, 1.5, 2., 2.6, 3.};
+rhos = {0., 0.25, 0.5, 0.75, 0.85, 1., 1.25, 1.5, 1.75, 2., 2.6, 3.};
 zInstant = {#, meanZ3[circleInstantEqs[#, pars], u0, 30000, 10000]} & /@ rhos;
 zPool = {#, meanZ4[circleEqs[#, 0.1, pars], u0, 30000, 10000, pars]} & /@ rhos;
 zRate = {#, meanZ3[circleRateEqs[#, pars], u0, 30000, 10000]} & /@ rhos;
 Grid[Prepend[Transpose[{rhos, Round[zInstant[[All, 2]], 0.01], Round[zPool[[All, 2]], 0.01], Round[zRate[[All, 2]], 0.01]}],
   {"rho", "instantaneous", "pool m = 0.1", "growth rate"}], Frame -> All]
+#% Input
+(* the time-averaged input of the pool on the unmanaged attractor at kappa = 1: d1 <y> + d2 <z> (over 20,000 units after a 10,000 transient) *)
+poolInput = Module[{s = run[unmanaged[pars]["state"], 0, 1, 30000.]},
+   Mean[(d1 s[[2]][#] + d2 s[[3]][#] /. pars) & /@ Subdivide[10000., 30000., 20000]]]
+#% Text
+The slow pool (m = 0.1) sees the time average of its input, so the capacity is about 1 + rho times the number printed above; the lion-rich state ends at a capacity of about 1.21 (notebook 03), which predicts the slow-pool cliff near rho = 0.21/0.146 = 1.4.
 #% Section
 Largest Lyapunov exponent against rho
 #% Input
-rhosL = {0., 0.25, 0.5, 0.75, 1., 1.5, 2.};
+rhosL = rhos;   (* the same grid as the mean-lions table, so both F9 panels share one x axis and the same points *)
 lamInstant = {#, lyapVar[chain[0, 1 + # (d1 y + d2 z), 0, 0], {x, y, z}, pars, u0]} & /@ rhosL;
 lamPool = {#, lyapVar[Join[chain[0, 1 + # n, 0, 0], {0.1 (d1 y + d2 z - n)}], {x, y, z, n}, pars, Append[u0, 0.15]]} & /@ rhosL;
 lamRate = {#, lyapVar[{(1 + # (d1 y + d2 z)) x (1 - x) - f1[x] y, f1[x] y - f2[y] z - d1 y, f2[y] z - d2 z}, {x, y, z}, pars, u0]} & /@ rhosL;
@@ -38,16 +44,25 @@ Grid[Prepend[Transpose[{rhosL, Round[lamInstant[[All, 2]], 0.0001], Round[lamPoo
 #% Section
 F9: two stacked panels
 #% Input
-leg = {"instantaneous", "pool, m = 0.1", "growth rate"};
-figM3 = GraphicsColumn[{
-   ListLinePlot[{zInstant, zPool, zRate}, PlotMarkers -> Automatic, PlotLegends -> Placed[leg, {0.8, 0.75}], PlotRange -> {0, All},
-    FrameLabel -> {"rho", "mean lions"}, AspectRatio -> 0.4, Evaluate[figStyle], ImageSize -> 600],
-   ListLinePlot[{lamInstant, lamPool, lamRate}, PlotMarkers -> Automatic, PlotRange -> All, GridLines -> {None, {0}},
-    FrameLabel -> {"rho", "largest Lyapunov exponent"}, AspectRatio -> 0.4, Evaluate[figStyle], ImageSize -> 600]}, ImageSize -> 650]
+leg = {"to capacity, instantaneous", "to capacity, slow pool (m = 0.1)", "to growth rate"};
+cols3 = ColorData[97] /@ {1, 2, 3};
+mk3 = {{"\[FilledCircle]", 9}, {"\[FilledSquare]", 9}, {"\[FilledDiamond]", 11}};
+rhoLab = "\[Rho] (strength of the nutrient return)";
+fsM = 14;
+m3Opts = {Frame -> True, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> fsM}, AspectRatio -> 0.4, ImageSize -> 650, ImagePadding -> {{90, 15}, {50, 8}}};
+figM3 = Column[{
+   LineLegend[cols3, Style[#, fsM] & /@ leg, LegendMarkers -> mk3, LegendLayout -> {"Row", 1}],
+   GraphicsColumn[{
+    ListLinePlot[{zInstant, zPool, zRate}, PlotMarkers -> mk3, PlotStyle -> cols3, PlotRange -> {{0, 3.05}, {0, 11.8}}, PlotLegends -> None,
+     FrameLabel -> {rhoLab, "mean lions"}, Evaluate[m3Opts],
+     Epilog -> {GrayLevel[0.3], AbsoluteThickness[1], Dashed, Line[{{1.4, 0}, {1.4, 11.2}}],
+       Text[Style["predicted for the slow pool", fsM], {1.43, 11.2}, {-1, 0}]}],
+    ListLinePlot[{lamInstant, lamPool, lamRate}, PlotMarkers -> mk3, PlotStyle -> cols3, PlotRange -> {{0, 3.05}, All}, GridLines -> {None, {0}}, PlotLegends -> None,
+     FrameLabel -> {rhoLab, "largest Lyapunov exponent"}, Evaluate[m3Opts]]}, ImageSize -> 650, Spacings -> 0]}, Alignment -> Center]
 #% Text
-Your notes: for each of the three forms, what happens to the lions and to the largest Lyapunov exponent as rho grows? Compare with what enrichment did in notebook 03.
+With instantaneous return the lions fall from 9.37 at rho = 0.85 to 3.52 at rho = 1 and 0.77 at rho = 2, and the exponent drops to about zero from rho = 0.75, which is a cycle. With the slow pool the lions stay between 8.8 and 9.6 up to rho = 1.5 and then fall to 4.21 at 1.75 and 3.54 at 2, and the exponent is positive to rho = 1 and near zero from 1.5. In the growth-rate form the lions stay near 8.6 to 8.8 for every rho up to 2. This matches notebook 03: a return that raises capacity ends the chaos and then costs the lions, the delayed pool later than the instantaneous form, while the growth-rate form costs none.
 #% Section
-Which modelling choices matter (the table stays in the notebook)
+Which modelling choices matter
 #% Input
 grazerOnly[rho_] := Thread[{x'[t], y'[t], z'[t]} == (chain[0, 1 + rho d1 y, 0, 0] /. pars /. toT)];
 lionOnly[rho_] := Thread[{x'[t], y'[t], z'[t]} == (chain[0, 1 + rho d2 z, 0, 0] /. pars /. toT)];
@@ -62,11 +77,11 @@ variants = {
    {"lion carcasses only", meanZ3[lionOnly[#], u0, 30000, 10000] &}};
 Grid[Prepend[{#[[1]], Round[#[[2]][1.], 0.01], Round[#[[2]][2.], 0.01]} & /@ variants, {"variant", "mean lions, rho = 1", "mean lions, rho = 2"}], Frame -> All, Alignment -> Left]
 #% Text
-Your notes: which choice changes the answer most (the turnover of the pool, or whose carcasses count)? One sentence in the report, the table here.
+Whose carcasses count changes the answer most. Grazer carcasses alone reproduce the loss (8.90 lions at rho = 1 and 1.02 at rho = 2), while lion carcasses alone cost nothing (9.07 and 9.98). The turnover of the pool matters less and not in one direction: at rho = 2 the lions are 0.97 at m = 10, 2.22 at m = 1, 3.54 at m = 0.1 and 2.20 at m = 0.003.
 #% Section
-An additive return (the form Danby suggests, with this report's weights)
+An additive return (after Danby's suggestion, with this report's weights)
 #% Text
-Danby suggests fertilisation as a variation on his three-level chain: add a term linear in the animal populations to the plant equation. Here that is rho (d1 y + d2 z) added to the grass equation. Compare it with the three forms above, and find where it stops being bounded.
+Danby suggests letting the animals fertilise the plants as a variation on his three-level chain. I write that as an additive term, rho (d1 y + d2 z), in the grass equation, with weights that are my own choice. Compare it with the three forms above, and find where it stops being bounded.
 #% Input
 addRhs[rho_] := chain[0, 1, 0, 0] + {rho (d1 y + d2 z), 0, 0};
 addEqs[rho_] := Thread[{x'[t], y'[t], z'[t]} == (addRhs[rho] /. pars /. toT)];
@@ -92,7 +107,7 @@ Grid[Prepend[addLog[#, u0, 20000, True] & /@ {0.9, 1., 1.05, 1.1, 1.15, 1.2, 1.5
 Grid[Prepend[Join[addLog[#, {0.8, 0.15, 1.}, 4000, False] & /@ {0.9, 0.95, 1., 1.05}, addLog[#, {0.3, 0.5, 1.}, 4000, False] & /@ {0.9, 1.}],
   {"rho", "time reached", "herd at half time", "herd at the end", "largest herd", "mean lions"}], Frame -> All]
 #% Text
-Your notes: for which values of rho does the herd stay bounded, with and without lions? Write d(x + y)/dt for the lion-free pair and say what rho = 1 means. Why can lions hold the herd down a little beyond rho = 1? The weights rho d1 and rho d2 are this notebook's choice, not Danby's; check his wording in the printed book.
+Without lions the pair obeys d(x + y)/dt = x (1 - x) + (rho - 1) d1 y, so it is bounded only for rho < 1, and at rho = 1 the herd already grows without limit, slowly. With lions the herd stays bounded a little beyond rho = 1, up to about 1 + (a2/b2 - d2)/d1 = 1.1, because the lions keep up with the herd, and the mean lions are 8.97, 8.88 and 8.98 at rho = 0.25, 0.5 and 1. So returning everything that died is already too much for the pair alone, and the top predator buys only about ten percent of over-return. The weights rho d1 and rho d2 are my own choice.
 #% Section
 Export
 #% Input

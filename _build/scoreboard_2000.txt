@@ -1,0 +1,13 @@
+scoreboard, seed 2026, requirement: final-500 mean of a 3000-unit hold > half the draw's own unmanaged mean
+fast column: literature parameters, draws made 2000, used 1909, excluded (no lions unmanaged) 91, nominal unmanaged mean lions 9.05592, seconds 162
+slow column: slow[4], draws made 2000, used 2000, excluded (no lions unmanaged) 0, nominal unmanaged mean lions 2.07417, seconds 112
+culling: c = 0.5 d1 of the base set (0.2 fast, 0.05 slow), same absolute c for every draw
+row | fast | 4x slower
+baseline | 99.9% | 99.9%
+poaching q = 0.003 | 79.7% | 100.0%
+poaching q = 0.006 | 38.8% | 100.0%
+enrichment κ = 1.15 | 75.5% | 100.0%
+enrichment κ = 1.25 | 54.8% | 99.7%
+culling c = 0.5 d1 | 98.1% | 96.9%
+raw shares fast: {0.9994761655316919, 0.7967522262964903, 0.3881613410162389, 0.7548454688318491, 0.5479308538501834, 0.9806181246726035}
+raw shares slow: {0.999, 1., 1., 0.9995, 0.9965, 0.969}

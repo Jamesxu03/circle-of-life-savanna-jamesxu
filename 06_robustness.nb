@@ -10,41 +10,41 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       154,          7]
-NotebookDataLength[     21934,        422]
-NotebookOptionsPosition[     18086,        371]
-NotebookOutlinePosition[     18428,        386]
-CellTagsIndexPosition[     18385,        383]
+NotebookDataLength[     42873,        786]
+NotebookOptionsPosition[     36938,        713]
+NotebookOutlinePosition[     37280,        728]
+CellTagsIndexPosition[     37237,        725]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell["06 \[CenterDot] Robustness \[LongDash] how far do the headline results \
-survive?", "Title",ExpressionUUID->"742d544e-e3fc-4968-8aeb-a71d7eda9520"],
+survive?", "Title",ExpressionUUID->"b46a6d68-df1b-46bb-b992-d9ff72f9b76e"],
 
 Cell["\<\
-Skeleton notebook; every code cell has been run in Wolfram 15.0.1 (about nine \
-minutes; the fine poaching sweep for grazers 2\[Times] slower is the long \
-one, about four and a half minutes). Replace the prompts with your own \
-explanation.\
-\>", "Text",ExpressionUUID->"fdd7d58b-6b80-4e4a-b8b4-e7fbe9be5627"],
+Every code cell below has been run in Wolfram 15.0.1 (about nine minutes; the \
+fine poaching sweep for grazers 2\[Times] slower is the long one, about four \
+and a half minutes). The text cells say what each result shows; report \
+sections 8 and 9 use it.\
+\>", "Text",ExpressionUUID->"760554a7-9f8a-44c2-9a63-27dea7bd590d"],
 
 Cell["\<\
 Questions this notebook answers: How much does the re-invasion threshold \
 change when every parameter is uncertain, and which parameter matters most? \
 Do the enrichment peak, the poaching cliff and the hysteresis loop survive \
 when the grazers are slower? What happens with the slowest, sourced clocks?\
-\>", "Text",ExpressionUUID->"755b6a3d-63ab-4210-8fd1-ad9ef7db17a3"],
+\>", "Text",ExpressionUUID->"60cc05c3-e0f9-4c84-bd28-f87e1b440ffe"],
 
-Cell["Setup", "Section",ExpressionUUID->"13642ae4-57fc-4e55-950c-5838c3f288e6"],
+Cell["Setup", "Section",ExpressionUUID->"6467d025-8f2e-4d6c-9c76-cfd7f935b095"],
 
 Cell["\<\
 If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get[\"00_common.wl\
 \"]; pars\
-\>", "Input",ExpressionUUID->"0ac0edf6-16f1-4def-9fc2-db47d8974d5b"],
+\>", "Input",ExpressionUUID->"fc8a6612-f6bd-4af8-a620-664c96a34293"],
 
 Cell["\<\
 (a) Threshold ensemble: three thresholds for 300 parameter sets\
-\>", "Section",ExpressionUUID->"d7763c41-28c9-4f3b-b008-b0d811f5ddb7"],
+\>", "Section",ExpressionUUID->"d8e318b6-075f-426c-b8b2-80aa892df032"],
 
 Cell["\<\
 Each parameter is multiplied by a random factor in [0.8, 1.2] (draw[]). For \
@@ -52,10 +52,10 @@ each draw: q_inv (lions can re-invade a lion-free herd and grass cycle when q \
 is below it), q_H (the Hopf threshold: the largest q at which the coexistence \
 point still changes stability) and q_SN (the fold above which no herd \
 equilibrium exists). The draws are made once and reused.\
-\>", "Text",ExpressionUUID->"ab7ede24-8785-4897-a4b0-30f70c03a388"],
+\>", "Text",ExpressionUUID->"10b36b7c-7a3a-46af-908b-8a54b8371436"],
 
 Cell["\<\
-nEns = 300;   (* 600 for the report; about 90 s for 300 *)
+nEns = 300;   (* about 90 s *)
 qHopf[par_] := Module[{qgrid, mr, ii, top = (qSN[1] /. par)},
    If[top <= 0, Return[Missing[\"NoFoldAbove0\"]]];
    qgrid = Subdivide[0., 0.9999 top, 300]; mr = maxRe[1., #, 0., par] & /@ \
@@ -70,13 +70,15 @@ ens = Table[<|\"qinv\" -> Quiet@Check[qInv[par], Missing[\"fail\"]], \"qH\" \
 -> qHopf[par], \"qSN\" -> (qSN[1] /. par)|>, {par, draws}];
 {Length[ens], Count[ens[[All, \"qinv\"]], _Missing], Count[ens[[All, \
 \"qH\"]], _Missing]}\
-\>", "Input",ExpressionUUID->"cae2a3fa-db67-4466-85e7-8128b5d836d9"],
+\>", "Input",ExpressionUUID->"be60f126-9d24-4fbe-b075-49e98379c2a3"],
 
 Cell["\<\
-Your notes: the three counts above are the number of draws, the number where \
-q_inv failed, and the number where no Hopf threshold was found. Say how you \
-treat the failures.\
-\>", "Text",ExpressionUUID->"76264611-426b-4d83-be85-30b819104689"],
+The cell prints the number of draws, 300, then the number where q_inv could \
+not be computed and the number where no Hopf threshold was found. Draws that \
+fail are left out of the quantiles for that threshold and counted separately. \
+In the 600-draw run behind the report a Hopf point below the fold was found \
+in 599 of 600 draws.\
+\>", "Text",ExpressionUUID->"e4897580-3a3f-4d7a-b307-344b85aad0f7"],
 
 Cell["\<\
 okI = Select[Range[Length[ens]], NumericQ[ens[[#, \"qinv\"]]] &];
@@ -93,13 +95,17 @@ pars}}, {\"share of draws with q_inv < 0\", N@Mean[Boole[# < 0] & /@ qiL]}}, \
 Frame -> All],
   Grid[Prepend[{#[[1]], Round[#[[2]], 0.01]} & /@ rhoS, {\"parameter\", \
 \"Spearman rank correlation with q_inv\"}], Frame -> All]}, Spacings -> 1.5]\
-\>", "Input",ExpressionUUID->"ec9842db-0938-4900-acb1-8ece9215ac5f"],
+\>", "Input",ExpressionUUID->"003c520f-f740-4374-8a14-fe16ba698738"],
 
 Cell["\<\
-Your notes: report the medians and the share of draws in which q_inv is \
-negative. Which parameters move q_inv most, and in which direction? What does \
-a negative q_inv mean for a reserve that has lost its lions?\
-\>", "Text",ExpressionUUID->"3750ee4a-a800-4e90-a5cd-683742b3c64d"],
+The median q_inv is 0.0015, the median q_H 0.0067, close to nominal, and the \
+median q_SN 0.0075, and q_inv is negative in about a quarter of draws. The \
+rank correlations say q_inv falls with the grazers' attack rate a1 (about \
+-0.6) and rises with the lions' a2 (about +0.55). A negative q_inv means that \
+a reserve which has lost its lions could not get them back even with no \
+poaching, so \"anti-poaching lets them recover\" becomes \"never let them \
+fall\".\
+\>", "Text",ExpressionUUID->"7bb25720-ea22-47d1-ad2d-9687aef6a9e6"],
 
 Cell["\<\
 pctq[l_] := 10^4 l;   (* poaching as % of the nominal natural lion mortality \
@@ -112,9 +118,9 @@ figR1 = GraphicsRow[{histQ[qiL, \"q_inv (% of natural mortality)\", \
 qInv[pars]], histQ[qhL, \"q_H (% of natural mortality)\", qHopf[pars]],
     histQ[qsL, \"q_SN (% of natural mortality)\", qSN[1] /. pars]}, ImageSize \
 -> 900]\
-\>", "Input",ExpressionUUID->"e174c2f2-0d7d-4891-aa8c-e21b9e478ceb"],
+\>", "Input",ExpressionUUID->"c1d2d263-61e2-454e-8304-20cc2f54e22c"],
 
-Cell["(b) Slower grazers: enrichment", "Section",ExpressionUUID->"96c56cd5-3f22-43ad-93ab-694030c9ac45"],
+Cell["(b) Slower grazers: enrichment", "Section",ExpressionUUID->"666d806e-8343-451e-bffc-e79f68cf7cca"],
 
 Cell["\<\
 Grazers 2\[Times] and 4\[Times] slower: a1 and d1 divided by 2 or 4 (slow[2], \
@@ -122,7 +128,7 @@ slow[4]). The kappa sweep goes up (with a small multiplicative kick between \
 steps so the run leaves unstable states) and then down (lions floored at \
 10^-6 so they can return). Logarithmic variables throughout, because on these \
 attractors the herd drops below 10^-4.\
-\>", "Text",ExpressionUUID->"11d43478-5285-4270-8ff4-47022b2d75f6"],
+\>", "Text",ExpressionUUID->"7141cadb-d14b-4f89-b01d-abfca873ba7b"],
 
 Cell["\<\
 sweepKapSlow[nn_] := Module[{par = slow[nn], ks, uu, rr, up = {}, dn = {}},
@@ -135,7 +141,7 @@ AppendTo[dn, {kv, rr[[2]]}], {kv, Reverse[ks]}];
    <|\"up\" -> up, \"down\" -> dn|>];
 AbsoluteTiming[enr2 = sweepKapSlow[2]; enr4 = sweepKapSlow[4]; \
 {Length[enr2[\"up\"]], Length[enr4[\"up\"]]}]\
-\>", "Input",ExpressionUUID->"9823d6f1-cba6-41b9-9b7f-ad28b3421dfe"],
+\>", "Input",ExpressionUUID->"0f45d0ed-9db9-4f52-9f1d-7584117eb6f2"],
 
 Cell["\<\
 (* baseline for comparison: the literature set, kappa up from 0.3 to 1.5 *)
@@ -145,7 +151,7 @@ pars][[1]], rr, out = {}},
    Do[rr = holdL[kick[uu], 0, kv, 30000, 10000, pars]; uu = rr[[1]]; \
 AppendTo[out, {kv, rr[[2]]}], {kv, ksB}]; out];
 Short[baseEnr, 3]\
-\>", "Input",ExpressionUUID->"6981dbb9-5965-4e39-afce-1c9aedbc3f55"],
+\>", "Input",ExpressionUUID->"ca4e2659-e442-47a8-8314-fce15f505237"],
 
 Cell["\<\
 zAt[d_, k0_] := Nearest[d[[All, 1]] -> d, k0][[1, 2]];
@@ -159,17 +165,17 @@ goneUp[ee[\"up\"]]},
 0.01], Round[zAt[ee[\"down\"], 3.], 0.01], goneDown[ee[\"down\"]]}}] @@@ {{2, \
 enr2}, {4, enr4}}, 1], {\"grazers\", \"sweep\", \"mean lions at kappa = \
 1.2\", \"at kappa = 3\", \"gone (< 0.001) at kappa\"}], Frame -> All]\
-\>", "Input",ExpressionUUID->"f78c1c85-7642-4d98-9bcb-cb92354023d0"],
+\>", "Input",ExpressionUUID->"9fb38d2f-0645-4365-8b7e-844d3cfb655f"],
 
 Cell["\<\
-Your notes: compare the three curves. Where does each peak, where are the \
-lions gone, and does the sweep coming down retrace the sweep going up? Two \
-cautions: the baseline curve here is an up sweep in coarse steps (its \
-two-attractor window is in notebook 03), and near the upper threshold the \
-down sweep restarts lions from the floor of 10^-6, so a low value there with \
-a positive slope of ln z is slow recovery, not a second attractor. Lengthen \
-the hold before you conclude anything.\
-\>", "Text",ExpressionUUID->"ea8100fa-9564-475c-a4fc-99b7040acd5b"],
+The baseline curve peaks near kappa = 1.2 and drops steeply, with the lions \
+gone by about 1.34. With grazers two times slower the peak is 4.69 near 1.2, \
+the fall is gentle (0.98 at kappa = 3) and the lions are gone by 3.8. With \
+grazers four times slower the lions sit near 2.2 to 2.3 up to kappa = 1.5, \
+are 1.73 at 3, and are gone by 7.75. In both slow cases the down sweep \
+retraces the up sweep, so there is no second attractor, and the baseline \
+curve is a coarse up sweep whose two-attractor window is in notebook 03.\
+\>", "Text",ExpressionUUID->"d8e1568a-51f8-428f-ae1d-1af5b184cf22"],
 
 Cell["\<\
 cols = {RGBColor[0.1, 0.1, 0.1], RGBColor[0.85, 0.33, 0.1], RGBColor[0, 0.45, \
@@ -179,14 +185,26 @@ enr4[\"down\"]},
    PlotStyle -> {Directive[cols[[1]], Thick], Directive[cols[[2]], Thick], \
 Directive[cols[[2]], Dashed], Directive[cols[[3]], Thick], \
 Directive[cols[[3]], Dashed]},
-   PlotRange -> {{0, 8}, {0, All}}, FrameLabel -> {\"kappa (relative carrying \
-capacity)\", \"mean lions\"},
-   PlotLabel -> \"solid: kappa up, dashed: kappa down\", AspectRatio -> 0.7,
+   PlotRange -> {{0, 8}, {0, All}}, FrameLabel -> {\"\\[Kappa] (relative \
+carrying capacity)\", \"mean lions\"},
+   PlotLabel -> Style[\"solid: \\[Kappa] swept up;  dashed: \\[Kappa] swept \
+down\\n(the down sweep retraces the up sweep to within \" <>
+     ToString[Round[Max[Max@Abs[enr2[\"up\"][[All, 2]] - \
+Reverse[enr2[\"down\"]][[All, 2]]], Max@Abs[enr4[\"up\"][[All, 2]] - \
+Reverse[enr4[\"down\"]][[All, 2]]]], 0.01]] <> \" lions, so the dashes are \
+hidden)\", 11], AspectRatio -> 0.7,
    PlotLegends -> Placed[LineLegend[cols, {\"baseline\", \"grazers 2x \
 slower\", \"grazers 4x slower\"}], {0.75, 0.75}], Evaluate[figStyle]]\
-\>", "Input",ExpressionUUID->"17136df4-7e35-44f8-b8c7-af2ef5aee557"],
+\>", "Input",ExpressionUUID->"f67df006-6e0e-4e2a-a9e1-30d8acaad124"],
 
-Cell["(b) Slower grazers: poaching", "Section",ExpressionUUID->"7ab0e086-b663-4aa4-a999-a3e38f24aa5a"],
+Cell["\<\
+(* check behind the R2 title: largest difference in mean lions between each \
+up sweep and its down sweep, kappa by kappa *)
+{Max@Abs[enr2[\"up\"][[All, 2]] - Reverse[enr2[\"down\"]][[All, 2]]], \
+Max@Abs[enr4[\"up\"][[All, 2]] - Reverse[enr4[\"down\"]][[All, 2]]]}\
+\>", "Input",ExpressionUUID->"cb7bc2ff-a5a6-4a48-a784-7882417b1ae5"],
+
+Cell["(b) Slower grazers: poaching", "Section",ExpressionUUID->"814f29fb-a107-463b-872e-c605a2275045"],
 
 Cell["\<\
 Poaching q is plotted as a percentage of the natural lion mortality (0.01). A \
@@ -194,7 +212,7 @@ coarse sweep (steps of 6% to 12%) misses the hysteresis loop for grazers 2\
 \[Times] slower entirely; near the transition the steps are 0.1% of natural \
 mortality with holds of 300,000 time units. The literature set (1\[Times]) \
 and 4\[Times] are included for comparison.\
-\>", "Text",ExpressionUUID->"7bcc36df-66c7-457b-91f4-24bf179a5780"],
+\>", "Text",ExpressionUUID->"3ca756a1-3b33-4481-96b6-07529e2805e7"],
 
 Cell["\<\
 (* in a lion-free state ln z falls without limit and Exp underflows to 0: \
@@ -205,7 +223,7 @@ out = {}},
 {General::munfl, General::unfl, RowReduce::mindet}];
     uu = rr[[1]]; AppendTo[out, {qv, rr[[2]]}], {qv, qs}];
    {out, uu}]\
-\>", "Input",ExpressionUUID->"ec5c925b-4d8b-44e4-a562-fc4dd7c4146b"],
+\>", "Input",ExpressionUUID->"e611bd44-d8b4-4ede-9427-d7a3d427d91a"],
 
 Cell["\<\
 (* literature set, 1x: up in steps of 3% of natural mortality, then 0.5% near \
@@ -220,7 +238,7 @@ False];
    {s4, uu} = sweepQ[par, uu, Join[Range[70, 20, -10]*1.*^-4, Range[16, 9, \
 -0.5]*1.*^-4], 60000, 30000, True];
    <|\"up\" -> Join[s1, s2, s3], \"down\" -> s4|>]\
-\>", "Input",ExpressionUUID->"f95a1514-521c-4ed9-b5fa-b5d6b964e865"],
+\>", "Input",ExpressionUUID->"4bfa1034-de95-4594-8f8d-b534e641938e"],
 
 Cell["\<\
 (* grazers 2x slower, coarse part: up in steps of 5% of natural mortality to \
@@ -229,7 +247,7 @@ AbsoluteTiming[pp2 = slow[2];
  u2 = holdL[{0.8, 0.2, 5.}, 0, 1, 40000, 20000, pp2][[1]];
  {pq2cUp, u2} = sweepQ[pp2, u2, Range[0, 85, 5]*1.*^-4, 40000, 20000, False];
  Length[pq2cUp]]\
-\>", "Input",ExpressionUUID->"26415010-bf43-4175-b024-369d9dc092a4"],
+\>", "Input",ExpressionUUID->"1a6737ee-312b-4305-ae58-01ec0bc31cd3"],
 
 Cell["\<\
 (* grazers 2x slower, fine part: 0.1% steps from +87.0% up to +90.5%, then \
@@ -244,7 +262,7 @@ False];
  {pq2cDn, u2} = sweepQ[pp2, u2, Range[84, 0, -6]*1.*^-4, 40000, 20000, True];
  pq2 = <|\"up\" -> Join[pq2cUp, pq2fUp], \"down\" -> Join[pq2fDn, pq2cDn]|>;
  {Length[pq2[\"up\"]], Length[pq2[\"down\"]]}]\
-\>", "Input",ExpressionUUID->"c755b881-4251-4506-8178-5ad89ae92a36"],
+\>", "Input",ExpressionUUID->"f1ec3ebc-e50c-42c7-8d99-e0ca7ce15efd"],
 
 Cell["\<\
 (* grazers 4x slower: up in 2% steps, then finer near the end, then down \
@@ -260,7 +278,7 @@ False];
    {s5, uu} = sweepQ[par, uu, Reverse[Range[145, 180, 5]*1.*^-4], 100000, \
 30000, True];
    <|\"up\" -> Join[s1, s2, s3], \"down\" -> Join[s4, s5]|>]\
-\>", "Input",ExpressionUUID->"eb9bf744-353b-44d0-b58c-516195996541"],
+\>", "Input",ExpressionUUID->"cc2062ac-0495-4f55-beae-deed2421d35e"],
 
 Cell["\<\
 pctD[l_] := {10^4 #[[1]], #[[2]]} & /@ l;
@@ -277,14 +295,18 @@ goneQdn[dd[\"down\"]]}}] @@@ {{\"1x\", pq1}, {\"2x slower\", pq2}, {\"4x \
 slower\", pq4}}, 1],
   {\"grazers\", \"sweep\", \"largest jump: {% before, lions, % after, \
 lions}\", \"lions gone (< 0.001) at %\"}], Frame -> All, Alignment -> Left]\
-\>", "Input",ExpressionUUID->"672cc152-21a2-4db0-96c7-df2841cfc07b"],
+\>", "Input",ExpressionUUID->"71d8fecd-7883-4f9a-8c3a-0a43a708698f"],
 
 Cell["\<\
-Your notes: for each grazer speed, read off where the lions are lost going up \
-and where they return coming down. How wide is the loop at 1x, 2x and 4x? Say \
-which step size you used near the transition, and test whether a coarser step \
-would have found the same loop.\
-\>", "Text",ExpressionUUID->"95ad04e8-02b2-4722-9ec7-da1e1e0e810e"],
+At the literature set the lions are lost going up at q_H, about +66% of \
+natural mortality, and return coming down only below about +10.4%, a loop 56% \
+of natural mortality wide. With grazers two times slower the loss comes \
+between +88.1% and +88.2% and the lions return between +85.6% and +85.5%, a \
+loop 2.6% wide. With grazers four times slower the lions fade out near +183% \
+and return at the same value, so there is no loop. Near the transition for \
+the two-times case I used steps of 0.1% of natural mortality with holds of \
+300,000 units, and coarse steps of 6% to 12% miss that loop entirely.\
+\>", "Text",ExpressionUUID->"81054842-439a-49e2-afc6-afbef933ca72"],
 
 Cell["\<\
 zAtP[d_, pc_] := Nearest[(10^4 d[[All, 1]]) -> d, pc][[1, 2]];
@@ -298,7 +320,7 @@ Round[zAtP[pq4[\"down\"], 180.], 0.01]},
 Round[zAtP[pq2[\"down\"], 85.5], 0.01]}},
   {\"sweep\", \"lions at 150% (4x) or 88.1% / 85.6% (2x)\", \"lions at 180% \
 (4x) or 88.2% / 85.5% (2x)\"}], Frame -> All]\
-\>", "Input",ExpressionUUID->"79c294ad-154a-4167-88d8-06f31912193f"],
+\>", "Input",ExpressionUUID->"038a9973-fb0c-4f54-aeb0-0e82c3efaac2"],
 
 Cell["\<\
 figR3 = ListLinePlot[pctD /@ {pq1[\"up\"], pq1[\"down\"], pq2[\"up\"], \
@@ -312,9 +334,152 @@ Directive[cols[[2]], Thick], Directive[cols[[2]], Dashed],
 0.7,
    PlotLegends -> Placed[LineLegend[cols, {\"literature set (1x)\", \"grazers \
 2x slower\", \"grazers 4x slower\"}], {0.75, 0.75}], Evaluate[figStyle]]\
-\>", "Input",ExpressionUUID->"3e9faa28-5ec7-4223-b4c9-794fecef92a5"],
+\>", "Input",ExpressionUUID->"8fd69e45-66d5-4cd2-8abd-14b7a77fcc8e"],
 
-Cell["The sourced clocks", "Section",ExpressionUUID->"91a45120-e179-4f30-8816-f2583a81c8a8"],
+Cell["\<\
+Combined figure R23: fast grazer against the grazer 4x slower\
+\>", "Section",ExpressionUUID->"b5171fa7-48e0-4880-9ea6-f51749f800d1"],
+
+Cell["\<\
+Two panels, two colours each. Left: mean lions against kappa, swept up. \
+Right: mean lions against the absolute extra lion mortality q (the unit of \
+figure F7), swept up (solid) and down (dashed). The left panel uses a \
+logarithmic kappa axis and shows the up sweep only. The 2x curve is left out; \
+it is in R2 and R3.\
+\>", "Text",ExpressionUUID->"f3e543ed-edea-4500-bdd5-7ddd59cf98b5"],
+
+Cell["\<\
+cols2 = {Black, RGBColor[0, 0.45, 0.74]};
+leg23 = {\"fast grazer\", \"grazer 4\\[Times] slower\"};
+ticks23 = {{0.3, \"0.3\"}, {0.5, \"0.5\"}, {1, \"1\"}, {2, \"2\"}, {4, \
+\"4\"}, {8, \"8\"}};
+opts23 = {Frame -> True, BaseStyle -> {FontFamily -> \"Helvetica\", FontSize \
+-> 13}, AspectRatio -> 0.8, ImageSize -> 345, ImagePadding -> {{58, 22}, {48, \
+30}}};
+key23 = LineLegend[{Directive[Black, Thick], Directive[RGBColor[0, 0.45, \
+0.74], Thick], Directive[GrayLevel[0.5], Thick], Directive[GrayLevel[0.5], \
+Thick, Dashed]},
+   {\"fast grazer\", \"grazer 4\\[Times] slower\", \"swept up\", \"swept down\
+\"}];
+figR23 = GraphicsRow[{
+   ListLinePlot[{baseEnr, enr4[\"up\"]}, PlotStyle -> (Directive[#, Thick] & \
+/@ cols2), ScalingFunctions -> {\"Log\", None}, PlotRange -> {{0.3, 8}, {0, \
+All}},
+    FrameLabel -> {\"\\[Kappa] (relative carrying capacity)\", \"mean \
+lions\"}, PlotLabel -> \"enrichment: \\[Kappa] swept up\", FrameTicks -> \
+{{Automatic, None}, {ticks23, None}},
+    Epilog -> Inset[Framed[LineLegend[cols2, leg23], FrameStyle -> None, \
+Background -> White], Scaled[{0.47, 0.97}], {Left, Top}], Evaluate[opts23]],
+   ListLinePlot[{pq1[\"up\"], pq4[\"up\"], pq1[\"down\"], pq4[\"down\"]},
+    PlotStyle -> {Directive[Black, Thick], Directive[cols2[[2]], Thick], \
+Directive[Black, Thick, Dashed], Directive[cols2[[2]], Thick, Dashed]}, \
+PlotRange -> {{0, 0.02}, {0, All}},
+    FrameLabel -> {\"q (extra lion mortality)\", \"mean lions\"}, PlotLabel \
+-> \"poaching\", FrameTicks -> {{Automatic, None}, {{{0, \"0\"}, {0.005, \
+\"0.005\"}, {0.01, \"0.01\"}, {0.015, \"0.015\"}, {0.02, \"0.02\"}}, None}},
+    PlotLegends -> Placed[key23, {0.68, 0.7}], Evaluate[opts23]]}, ImageSize \
+-> 700, Spacings -> 10]\
+\>", "Input",ExpressionUUID->"dc3fec1e-2b25-4b70-8d1c-e4cfc0550c93"],
+
+Cell["\<\
+Scoreboard with a slower grazer (the requirement, 2,000 draws in the report)\
+\>", "Section",ExpressionUUID->"2a1757e1-f729-4a64-a03b-41175c948828"],
+
+Cell["\<\
+The requirement of notebook 05, run for two base parameter sets: the \
+literature set and the grazer 4x slower (slow[4]: a1 and d1 divided by 4). \
+For each draw (every parameter times a factor in [0.8, 1.2]) the run starts \
+on that draw's own unmanaged attractor, the intervention is applied, held for \
+3,000 time units, and passes when the mean lions over the final 500 units \
+exceed half that draw's unmanaged mean. Draws with no lions in the unmanaged \
+reserve are excluded. Culling is c = 0.5 d1 of the base set (0.2 for the \
+literature set, 0.05 for the slow grazer), the same absolute c for every \
+draw. The report used 2,000 draws, run once as the script \
+_build/scoreboard_run.wl (raw table in _build/scoreboard_2000.txt); nScore \
+below is 200 so that the notebook runs in minutes.\
+\>", "Text",ExpressionUUID->"f260c4bc-7349-4bcc-8132-74066abb86cd"],
+
+Cell["\<\
+nScore = 200;   (* the report used 2000 (script _build/scoreboard_run.wl, \
+table in _build/scoreboard_2000.txt) *)
+(* SCOREBOARD-DEFINITIONS: this cell is also read by the script; keep it \
+self-contained *)
+(* hold in log variables; returns {end state, mean lions over the last \
+`tail`} *)
+holdMean[u0_, qv_, kap_, T_, tail_, pp_List] := Module[{sl, a, b, c, m},
+   sl = NDSolveValue[{
+      a'[t] == (1 - Exp[a[t]]/kap - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. pp),
+      b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - a2 Exp[c[t]]/(1 + b2 \
+Exp[b[t]]) - d1 /. pp),
+      c'[t] == (a2 Exp[b[t]]/(1 + b2 Exp[b[t]]) - d2 - qv /. pp),
+      m'[t] == Exp[c[t]],
+      a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]], m[0] \
+== 0},
+     {a, b, c, m}, {t, 0, T}, MaxSteps -> Infinity, PrecisionGoal -> 9, \
+AccuracyGoal -> 9];
+   {Exp[{sl[[1]][T], sl[[2]][T], sl[[3]][T]}], (sl[[4]][T] - sl[[4]][T - \
+tail])/tail}];
+(* the unmanaged attractor of one parameter set: start 1% off its coexistence \
+point, 9000 units of transient, then two windows of 3000 *)
+unmanagedL[pp_List] := Module[{fp = fp3[1., 0., 0., pp], u0, u1, u2, z1, z2},
+   u0 = If[MissingQ[fp], {0.8, 0.15, 9.}, fp {1.01, 1.01, 0.99}];
+   {u1, z1} = holdMean[u0, 0, 1, 9000., 3000., pp];
+   {u2, z2} = holdMean[u1, 0, 1, 3000., 3000., pp];
+   <|\"state\" -> u2, \"mean\" -> z2, \"pride\" -> (z2 > 0.05 && z2 > 0.5 \
+z1)|>];
+(* culling c is added to the grazers' death rate d1 *)
+meetsL[um_Association, kap_, qv_, cv_, pp_List] :=
+  Last[holdMean[um[\"state\"], qv, kap, 3000., 500., with[pp, {d1 -> (d1 /. \
+pp) + cv}]]] > um[\"mean\"]/2;
+scoreSpec = {{\"baseline\", 1, 0, 0}, {\"poaching q = 0.003\", 1, 0.003, 0}, \
+{\"poaching q = 0.006\", 1, 0.006, 0},
+   {\"enrichment \\[Kappa] = 1.15\", 1.15, 0, 0}, {\"enrichment \\[Kappa] = \
+1.25\", 1.25, 0, 0}, {\"culling c = 0.5 d1\", 1, 0, 1/2}};   (* last entry: c \
+as a multiple of the base d1 *)
+(* one column: draws around the base set `centre`, seed 2026 *)
+scoreColumn[centre_List, n_Integer] := Module[{t0 = AbsoluteTime[], dr, um, \
+kp, umN, shares},
+   SeedRandom[2026];
+   dr = Table[Thread[Keys[centre] -> (Values[centre] RandomReal[{0.8, 1.2}, \
+Length[centre]])], n];
+   um = unmanagedL /@ dr;
+   kp = Flatten@Position[um, _?(#[\"pride\"] &), {1}, Heads -> False];
+   umN = unmanagedL[centre];
+   shares = Table[N@Mean@Boole@Table[meetsL[um[[i]], rw[[2]], rw[[3]], \
+rw[[4]] (d1 /. centre), dr[[i]]], {i, kp}], {rw, scoreSpec}];
+   <|\"draws\" -> n, \"used\" -> Length[kp], \"excluded\" -> n - Length[kp], \
+\"nominalMean\" -> umN[\"mean\"], \"shares\" -> shares,
+     \"seconds\" -> Round[AbsoluteTime[] - t0]|>];\
+\>", "Input",ExpressionUUID->"16f69165-10c5-412d-b6ad-4531c038bc82"],
+
+Cell["\<\
+scoreFast = scoreColumn[pars, nScore]; scoreSlow = scoreColumn[slow[4], \
+nScore];
+Column[{Grid[Prepend[Table[{scoreSpec[[j, 1]], ToString[Round[100 \
+scoreFast[\"shares\"][[j]], 0.1]] <> \"%\", ToString[Round[100 \
+scoreSlow[\"shares\"][[j]], 0.1]] <> \"%\"}, {j, Length[scoreSpec]}],
+    {\"intervention\", \"fast grazer (literature set)\", \"grazer 4x \
+slower\"}], Frame -> All, Alignment -> Left],
+  Grid[{{\"draws made\", scoreFast[\"draws\"], scoreSlow[\"draws\"]}, \
+{\"excluded (no lions unmanaged)\", scoreFast[\"excluded\"], \
+scoreSlow[\"excluded\"]},
+    {\"nominal unmanaged mean lions\", Round[scoreFast[\"nominalMean\"], \
+0.001], Round[scoreSlow[\"nominalMean\"], 0.001]},
+    {\"seconds\", scoreFast[\"seconds\"], scoreSlow[\"seconds\"]}}, Frame -> \
+All, Alignment -> Left]}, Spacings -> 1.5]\
+\>", "Input",ExpressionUUID->"6dcb7688-aaeb-45c6-815c-3311a00f2b42"],
+
+Cell["\<\
+Poaching at 0.003 and 0.006 and enrichment to kappa = 1.15 and 1.25 fail for \
+the fast grazer (79.7%, 38.8%, 75.5% and 54.8% meet the requirement) but pass \
+for the slow one (100%, 100%, 100% and 99.7%). Only the cull moves the other \
+way, and only slightly, from 98.1% to 96.9%. The row that moves most is \
+poaching at q = 0.006, from 38.8% to 100%, which agrees with the report's \
+finding that the cliffs belong to chains with a short-lived herbivore. These \
+shares are from the 2,000-draw run, and this notebook runs 200.\
+\>", "Text",ExpressionUUID->"49967937-d87a-4867-b55f-785e4b4fb8a3"],
+
+Cell["The sourced clocks", "Section",ExpressionUUID->"0edd01c7-39ea-4b56-a86b-da2dbd446a3c"],
 
 Cell["\<\
 Grazers 57\[Times] slower than the literature set and lions 1.5\[Times] \
@@ -322,7 +487,7 @@ faster (a1 = 5/57, d1 = 0.4/57, a2 = 0.15, d2 = 0.015). The coexistence point \
 is weakly unstable (a slow spiral out), and the run spends long stretches \
 with lions at 10^-70 or lower. The window means below are the lions' mean \
 over each 500,000 time units.\
-\>", "Text",ExpressionUUID->"2deb6abc-c662-4b51-966d-f34e22d50295"],
+\>", "Text",ExpressionUUID->"ba4e5c4c-1086-4db3-be5c-de5ab946efc8"],
 
 Cell["\<\
 pp = with[pars, {a1 -> 5./57, d1 -> 0.4/57, a2 -> 0.15, d2 -> 0.015}];
@@ -338,15 +503,150 @@ winS = Table[Module[{rr = holdL[uS, 0, 1, 500000, 500000, pp, Method -> \
 Log10[rr[[3]]], rr[[4]]}], {wk, 2}];
 {fpS, eigS, Grid[Prepend[winS, {\"window\", \"mean lions\", \"log10 min lions\
 \", \"max lions\"}], Frame -> All]}\
-\>", "Input",ExpressionUUID->"a8183fe9-3830-46f0-b2d4-5c0289552a7f"],
+\>", "Input",ExpressionUUID->"d7bcf783-8659-4726-83a6-626b05b5abd6"],
 
 Cell["\<\
-Your notes: what do the minimum and maximum over each window tell you? What \
-is the smallest number of animals a continuous model like this can sensibly \
-describe, and what follows for a real population?\
-\>", "Text",ExpressionUUID->"07a5de67-a316-499a-bb59-8241f10633e5"],
+Over each window the lions go from a minimum of about 10^-73 to a maximum of \
+about 17. A density of 10^-73 is not an animal, so the model is unphysical at \
+these clocks: a real pride that fell that low would be extinct, whereas the \
+continuous model recovers. I cannot give the smallest number of animals a \
+continuous model can sensibly describe, since lions here are a scaled biomass \
+and only ratios carry meaning.\
+\>", "Text",ExpressionUUID->"a1dde46d-ebe6-4d81-b677-e4dd4958bbdd"],
 
-Cell["Optional: Lyapunov exponent with slower grazers", "Section",ExpressionUUID->"3dae3b8c-2484-4f29-8ff7-080054dbcc0b"],
+Cell["Predator interference at the sourced clocks", "Section",ExpressionUUID->"5e5f6e53-c189-4859-827f-74aed92f7647"],
+
+Cell["\<\
+Tests whether predator interference rescues the sourced-clock chain. The \
+lions' kill rate becomes a2 y/(1 + b2 y + w z), so that w = 0 is the model of \
+this report and w > 0 makes the lions get in each other's way. At the sourced \
+clocks (grazers 57x slower, lions 1.5x faster) the w = 0 run spends long \
+stretches with lions at 10^-70 or lower. The table gives, for 300,000 time \
+units in log variables (stiffness-switching solver), the smallest and largest \
+lions over the last 100,000 units; the second cell finds the range of w for \
+which the coexistence point is linearly stable.\
+\>", "Text",ExpressionUUID->"170fb1f4-67dc-4b92-a06a-753f7cb11dd2"],
+
+Cell["\<\
+ppI = {a1 -> 5./57, d1 -> 0.4/57, a2 -> 0.15, d2 -> 0.015, b1 -> 3, b2 -> 2};
+interfRun[wv_, u0_List : {0.8, 0.15, 9.}] := Module[{sl, T = 300000., tail = \
+100000., ts, lc},
+   sl = NDSolveValue[{
+      a'[t] == (1 - Exp[a[t]] - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. ppI),
+      b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - a2 Exp[c[t]]/(1 + b2 \
+Exp[b[t]] + wv Exp[c[t]]) - d1 /. ppI),
+      c'[t] == (a2 Exp[b[t]]/(1 + b2 Exp[b[t]] + wv Exp[c[t]]) - d2 /. ppI),
+      a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]]},
+     {a, b, c}, {t, 0, T}, Method -> \"StiffnessSwitching\", MaxSteps -> \
+Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];
+   ts = Subdivide[T - tail, T, 200000]; lc = sl[[3]] /@ ts;
+   {wv, Min[lc]/Log[10], Exp[Max[lc]], If[Exp[Max[lc] - Min[lc]] < 1.001, \
+\"steady\", \"not steady\"]}];
+AbsoluteTiming[Grid[Prepend[Quiet[interfRun /@ {0, 0.5, 1, 5}, \
+{General::munfl, General::unfl}],
+   {\"w\", \"log10 of the minimum lions, last 100,000 units\", \"maximum \
+lions\", \"steady?\"}], Frame -> All]]\
+\>", "Input",ExpressionUUID->"6ebd812f-128d-4970-9ad1-e755762d0d17"],
+
+Cell["\<\
+(* linear stability of the coexistence point against w (exact rational \
+parameters; scan, then bisect on the sign of the largest real part) *)
+ppE = {a1 -> 5/57, d1 -> 2/285, a2 -> 3/20, d2 -> 3/200, b1 -> 3, b2 -> 2};
+jacI = D[{x (1 - x) - a1 x y/(1 + b1 x), a1 x y/(1 + b1 x) - a2 y z/(1 + b2 y \
++ ww z) - d1 y, a2 y z/(1 + b2 y + ww z) - d2 z}, {{x, y, z}}];
+yOfI[xv_] := ((1 - xv) (1 + b1 xv)/a1) /. ppE;
+zOfI[xv_, w_] := (((a2 - d2 b2) yOfI[xv] - d2)/(d2 w)) /. ppE;
+resI[xv_?NumericQ, w_] := (a1 xv/(1 + b1 xv) - d1 - d2 zOfI[xv, w]/yOfI[xv]) \
+/. ppE;
+coexI[w_] := Module[{xs = Range[0.0005, 0.9995, 0.0005], v, r},
+   v = resI[#, w] & /@ xs;
+   r = Table[If[Sign[v[[i]]] != Sign[v[[i + 1]]], xr /. FindRoot[resI[xr, w], \
+{xr, xs[[i]], xs[[i + 1]]}, WorkingPrecision -> 30, AccuracyGoal -> 20, \
+PrecisionGoal -> 20], Nothing], {i, Length[xs] - 1}];
+   Select[{#, yOfI[#], zOfI[#, w]} & /@ r, #[[3]] > 0 &]];
+maxReI[w_?NumericQ] := With[{pt = Last@SortBy[coexI[w], First]}, \
+Max[Re@Eigenvalues[N[jacI /. ppE /. {ww -> w, x -> pt[[1]], y -> pt[[2]], z \
+-> pt[[3]]}, 20]]]];
+Module[{ws = Range[1/4, 50, 1/4], sg, ch},
+  sg = Table[{w, Sign[maxReI[w]]}, {w, ws}];
+  ch = Select[Partition[sg, 2, 1], #[[1, 2]] != #[[2, 2]] &];
+  Table[Module[{lo = c[[1, 1]], hi = c[[2, 1]], mid}, Do[mid = (lo + hi)/2; \
+If[Sign[maxReI[mid]] == c[[1, 2]], lo = mid, hi = mid], {45}]; {N[lo, 8], \
+N[hi, 8], \"sign before\", c[[1, 2]], \"after\", c[[2, 2]]}], {c, ch}]]\
+\>", "Input",ExpressionUUID->"cd999582-f8c2-4fe4-b15b-6d6f9e8d4ab0"],
+
+Cell["The requirement on the chain with interference", "Section",ExpressionUUID->"30128f75-2942-49d9-89b6-146649e36153"],
+
+Cell["\<\
+The same requirement, scored on the chain with interference at the sourced \
+clocks, for w = 2.5, 5 and 10 and 200 parameter draws within 20% (w itself is \
+not drawn). One lion lifetime here is 1/d2 = 67 time units, so the hold is \
+2,000 units and the last 333 are averaged; a second column holds for 150,000 \
+units to show where each reserve ends up. Poaching is set relative to natural \
+lion mortality (+30% and +60%, as q = 0.003 and 0.006 are for the literature \
+set) and the cull is half the nominal grazer death rate. Each draw starts \
+from its own unmanaged state, reached from one starting point after 300,000 \
+units. Report section 8 quotes the 30-lifetime shares.\
+\>", "Text",ExpressionUUID->"1fd70ca0-3709-4566-b65e-a4f02adbc965"],
+
+Cell["\<\
+parsI6 = {a1 -> 5./57, b1 -> 3., a2 -> 0.15, b2 -> 2., d1 -> 0.4/57, d2 -> \
+0.015};
+(* hold in log variables with kill rate a2 y/(1 + b2 y + w z): {end state, \
+mean lions over the tail, minimum lions over the tail} *)
+holdW[u0_, w_, qv_, kap_, cv_, T_, tail_, pp_List] := Module[{s, a, b, c, \
+zs},
+   s = NDSolveValue[{
+      a'[t] == (1 - Exp[a[t]]/kap - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. pp),
+      b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - a2 Exp[c[t]]/(1 + b2 \
+Exp[b[t]] + w Exp[c[t]]) - d1 - cv /. pp),
+      c'[t] == (a2 Exp[b[t]]/(1 + b2 Exp[b[t]] + w Exp[c[t]]) - d2 - qv /. pp),
+      a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]]},
+     {a, b, c}, {t, 0, T}, Method -> \"StiffnessSwitching\", MaxSteps -> \
+Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];
+   zs = Exp[s[[3]] /@ Subdivide[T - tail, T, 2000]];
+   {Exp[Through[s[T]]], Mean[zs], Min[zs]}];
+lifeI = 1/0.015;
+rowsI = {{\"baseline\", 1., 0., 0.}, {\"poaching +30%\", 1., 0.3 (d2 /. \
+parsI6), 0.}, {\"poaching +60%\", 1., 0.6 (d2 /. parsI6), 0.},
+   {\"enrichment kappa = 1.15\", 1.15, 0., 0.}, {\"enrichment kappa = 1.25\", \
+1.25, 0., 0.}, {\"culling c = 0.5 d1\", 1., 0., 0.5 (d1 /. parsI6)}};
+nI = 200;   (* about 100 s for the three values of w *)
+SeedRandom[2026]; drawsI = Table[Thread[Keys[parsI6] -> (Values[parsI6] \
+RandomReal[{0.8, 1.2}, Length[parsI6]])], nI];
+scoreW[w_] := Module[{um, recs},
+   um = Table[holdW[{0.9, 0.3, 0.3}, w, 0., 1., 0., 300000., 60000., pp], \
+{pp, drawsI}];
+   recs = Table[Module[{pp = drawsI[[i]], u = um[[i]]},
+      Table[{Boole[holdW[u[[1]], w, r[[3]], r[[2]], r[[4]], 30 lifeI, 5 \
+lifeI, pp][[2]] > 0.5 u[[2]]],
+         Boole[holdW[u[[1]], w, r[[3]], r[[2]], r[[4]], 150000., 30000., \
+pp][[2]] > 0.5 u[[2]]]}, {r, rowsI}]], {i, nI}];
+   {N@Mean[recs[[All, All, 1]]], N@Mean[recs[[All, All, 2]]], Count[um, \
+_?(#[[3]] > 0.99 #[[2]] &)]}];
+AbsoluteTiming[resI3 = scoreW /@ {2.5, 5., 10.};]\
+\>", "Input",ExpressionUUID->"57a87688-856b-4264-b267-ebcbe175735f"],
+
+Cell["\<\
+Grid[Join[{{\"share of draws meeting the requirement\", \"w = 2.5\", \"w = \
+5\", \"w = 10\"}},
+   Table[Prepend[Table[ToString[Round[100 resI3[[k, 1, j]], 0.1]] <> \"% (\" \
+<> ToString[Round[100 resI3[[k, 2, j]], 0.1]] <> \"%)\", {k, 3}], rowsI[[j, \
+1]]], {j, 6}],
+   {Prepend[Table[resI3[[k, 3]], {k, 3}], \"draws whose unmanaged state is \
+steady\"]}], Frame -> All, Alignment -> Left]\
+\>", "Input",ExpressionUUID->"c97172fb-c133-4c55-9380-9dc7f26446e9"],
+
+Cell["\<\
+Each entry is the share after 30 lion lifetimes, with the share after 150,000 \
+units in brackets. Poaching at +30% and both enrichments pass in every draw \
+at all three strengths. Poaching at +60% fails in some draws at w = 10. The \
+cull is the intervention at risk here, and more so as w rises. This is a \
+first look: one starting state for each draw, no map of the fixed points of \
+this model, and w is not sourced for lions.\
+\>", "Text",ExpressionUUID->"ff992377-613c-4797-ada1-59ac3c7d84ad"],
+
+Cell["Lyapunov exponent with slower grazers", "Section",ExpressionUUID->"0f0ffe8e-193d-4dd3-855e-efaeb4e86516"],
 
 Cell["\<\
 (* start on the slow-grazer attractor, not at u0L: a start far from it makes \
@@ -354,25 +654,67 @@ the integrator fail *)
 AbsoluteTiming[lamS = Table[{ns, lyapVar[chain[0, 1, 0, 0], {x, y, z}, \
 slow[ns], holdL[{0.8, 0.15 Sqrt[ns], 5.}, 0, 1, 40000, 20000, \
 slow[ns]][[1]]]}, {ns, {2, 4}}]; lamS]\
-\>", "Input",ExpressionUUID->"b51fcc70-8a22-4731-bbf6-258d8430efca"],
+\>", "Input",ExpressionUUID->"d4cf4e21-7d3e-404f-a9c0-f8764be8d8c1"],
 
 Cell["\<\
-Your notes: compare with the exponent at the literature set (notebook 03). \
-One run each; repeat with another start before quoting a digit.\
-\>", "Text",ExpressionUUID->"a62f78e2-7ba4-4990-9e35-5553277e54c9"],
+The cell gives the largest exponent for grazers two and four times slower, \
+one run each from a start on that attractor. I read it as a rough check on \
+whether chaos survives the slower grazer, to be compared with 0.0068 at the \
+literature set. One run is not enough to quote a digit, so I would repeat it \
+from another start before using it.\
+\>", "Text",ExpressionUUID->"5952a7bc-e020-486e-8a8a-0eb10b622334"],
 
-Cell["Export", "Section",ExpressionUUID->"b84e8e4d-4909-4f66-b8dd-bd391e2fcdfa"],
+Cell["Solver tolerance check", "Section",ExpressionUUID->"489ffeed-6da4-4305-a25e-c3b880457fb3"],
+
+Cell["\<\
+The same quantities at PrecisionGoal = AccuracyGoal = 6, 8 and 10: the lions' \
+invasion rate on the lion-free cycle at kappa = 1.32 and 1.33 and the kappa \
+where it changes sign (linear interpolation), the largest Lyapunov exponent \
+at kappa = 1, and the final mean lions of the two runs started 1% off the \
+coexistence point at q = 0.0065 and q = 0.0067.\
+\>", "Text",ExpressionUUID->"879d6eea-7577-4483-82c3-e1faee11d4a3"],
+
+Cell["\<\
+tolRun[u0_List, qv_, T_, tail_, g_] := Module[{sl, ts},
+   sl = NDSolveValue[{
+      a'[t] == (1 - Exp[a[t]] - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. pars),
+      b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - a2 Exp[c[t]]/(1 + b2 \
+Exp[b[t]]) - d1 /. pars),
+      c'[t] == (a2 Exp[b[t]]/(1 + b2 Exp[b[t]]) - d2 - qv /. pars),
+      a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]]},
+     {a, b, c}, {t, 0, T}, MaxSteps -> Infinity, PrecisionGoal -> g, \
+AccuracyGoal -> g];
+   ts = Subdivide[T - tail, T, 4000]; Mean[Exp[sl[[3]] /@ ts]]];
+tolRows = Table[Module[{r1, r2, kz, lam, m1, m2},
+    r1 = f2bar[1.32, 0, pars, g] - (d2 /. pars); r2 = f2bar[1.33, 0, pars, g] \
+- (d2 /. pars);
+    kz = 1.32 + 0.01 r1/(r1 - r2);
+    lam = lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}, 5., \
+4000, 5000., {g, g}];
+    m1 = tolRun[1.01 fp3[1., 0.0065], 0.0065, 40000., 10000., g]; m2 = \
+tolRun[1.01 fp3[1., 0.0067], 0.0067, 40000., 10000., g];
+    {g, r1, r2, kz, lam, m1, m2}], {g, {6, 8, 10}}];
+Grid[Prepend[tolRows, {\"PrecisionGoal = AccuracyGoal\", \"invasion rate at \
+kappa = 1.32\", \"at kappa = 1.33\", \"sign change at kappa\", \"largest \
+Lyapunov exponent, kappa = 1\", \"final mean lions, q = 0.0065\", \"q = \
+0.0067\"}], Frame -> All]\
+\>", "Input",ExpressionUUID->"ff261b5c-7383-48ac-ba9a-751c378f9f4c"],
+
+Cell["Round[tolRows, 10^-8]", "Input",ExpressionUUID->"c2c1d17b-5898-4a96-a2e6-b5805208c2de"],
+
+Cell["Export", "Section",ExpressionUUID->"0fba003c-cc5f-48fb-89b1-5d005b739730"],
 
 Cell["\<\
 saveFig[\"R1_threshold_ensemble\", figR1]; \
 saveFig[\"R2_slow_grazer_enrichment\", figR2]; \
-saveFig[\"R3_slow_grazer_poaching\", figR3]\
-\>", "Input",ExpressionUUID->"3841c59e-c9d6-47c0-ae72-0ba1ff4f5c10"]
+saveFig[\"R3_slow_grazer_poaching\", figR3]; saveFig[\"R23_slow_grazer\", \
+figR23]\
+\>", "Input",ExpressionUUID->"a3eedb5a-d348-4a97-8cdd-36ba7bae6872"]
 },
 WindowSize->{1000, 800},
 FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
 StyleDefinitions->"Default.nb",
-ExpressionUUID->"1353627e-1080-4e5c-b53a-83b4ca37167a"
+ExpressionUUID->"9430f84a-9679-4a3d-9945-e1e5b3e01e26"
 ]
 (* End of Notebook Content *)
 
@@ -385,45 +727,67 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[554, 20, 153, 1, 70, "Title",ExpressionUUID->"742d544e-e3fc-4968-8aeb-a71d7eda9520"],
-Cell[710, 23, 320, 5, 70, "Text",ExpressionUUID->"fdd7d58b-6b80-4e4a-b8b4-e7fbe9be5627"],
-Cell[1033, 30, 384, 5, 70, "Text",ExpressionUUID->"755b6a3d-63ab-4210-8fd1-ad9ef7db17a3"],
-Cell[1420, 37, 79, 0, 70, "Section",ExpressionUUID->"13642ae4-57fc-4e55-950c-5838c3f288e6"],
-Cell[1502, 39, 168, 3, 70, "Input",ExpressionUUID->"0ac0edf6-16f1-4def-9fc2-db47d8974d5b"],
-Cell[1673, 44, 145, 2, 70, "Section",ExpressionUUID->"d7763c41-28c9-4f3b-b008-b0d811f5ddb7"],
-Cell[1821, 48, 445, 6, 70, "Text",ExpressionUUID->"ab7ede24-8785-4897-a4b0-30f70c03a388"],
-Cell[2269, 56, 863, 16, 70, "Input",ExpressionUUID->"cae2a3fa-db67-4466-85e7-8128b5d836d9"],
-Cell[3135, 74, 255, 4, 70, "Text",ExpressionUUID->"76264611-426b-4d83-be85-30b819104689"],
-Cell[3393, 80, 898, 15, 70, "Input",ExpressionUUID->"ec9842db-0938-4900-acb1-8ece9215ac5f"],
-Cell[4294, 97, 293, 4, 70, "Text",ExpressionUUID->"3750ee4a-a800-4e90-a5cd-683742b3c64d"],
-Cell[4590, 103, 585, 11, 70, "Input",ExpressionUUID->"e174c2f2-0d7d-4891-aa8c-e21b9e478ceb"],
-Cell[5178, 116, 104, 0, 70, "Section",ExpressionUUID->"96c56cd5-3f22-43ad-93ab-694030c9ac45"],
-Cell[5285, 118, 430, 6, 70, "Text",ExpressionUUID->"11d43478-5285-4270-8ff4-47022b2d75f6"],
-Cell[5718, 126, 682, 11, 70, "Input",ExpressionUUID->"9823d6f1-cba6-41b9-9b7f-ad28b3421dfe"],
-Cell[6403, 139, 418, 8, 70, "Input",ExpressionUUID->"6981dbb9-5965-4e39-afce-1c9aedbc3f55"],
-Cell[6824, 149, 783, 12, 70, "Input",ExpressionUUID->"f78c1c85-7642-4d98-9bcb-cb92354023d0"],
-Cell[7610, 163, 575, 8, 70, "Text",ExpressionUUID->"ea8100fa-9564-475c-a4fc-99b7040acd5b"],
-Cell[8188, 173, 759, 13, 70, "Input",ExpressionUUID->"17136df4-7e35-44f8-b8c7-af2ef5aee557"],
-Cell[8950, 188, 102, 0, 70, "Section",ExpressionUUID->"7ab0e086-b663-4aa4-a999-a3e38f24aa5a"],
-Cell[9055, 190, 432, 6, 70, "Text",ExpressionUUID->"7bcc36df-66c7-457b-91f4-24bf179a5780"],
-Cell[9490, 198, 514, 9, 70, "Input",ExpressionUUID->"ec5c925b-4d8b-44e4-a562-fc4dd7c4146b"],
-Cell[10007, 209, 795, 13, 70, "Input",ExpressionUUID->"f95a1514-521c-4ed9-b5fa-b5d6b964e865"],
-Cell[10805, 224, 349, 7, 70, "Input",ExpressionUUID->"26415010-bf43-4175-b024-369d9dc092a4"],
-Cell[11157, 233, 708, 13, 70, "Input",ExpressionUUID->"c755b881-4251-4506-8178-5ad89ae92a36"],
-Cell[11868, 248, 761, 14, 70, "Input",ExpressionUUID->"eb9bf744-353b-44d0-b58c-516195996541"],
-Cell[12632, 264, 989, 15, 70, "Input",ExpressionUUID->"672cc152-21a2-4db0-96c7-df2841cfc07b"],
-Cell[13624, 281, 350, 5, 70, "Text",ExpressionUUID->"95ad04e8-02b2-4722-9ec7-da1e1e0e810e"],
-Cell[13977, 288, 701, 12, 70, "Input",ExpressionUUID->"79c294ad-154a-4167-88d8-06f31912193f"],
-Cell[14681, 302, 761, 12, 70, "Input",ExpressionUUID->"3e9faa28-5ec7-4223-b4c9-794fecef92a5"],
-Cell[15445, 316, 92, 0, 70, "Section",ExpressionUUID->"91a45120-e179-4f30-8816-f2583a81c8a8"],
-Cell[15540, 318, 414, 6, 70, "Text",ExpressionUUID->"2deb6abc-c662-4b51-966d-f34e22d50295"],
-Cell[15957, 326, 829, 14, 70, "Input",ExpressionUUID->"a8183fe9-3830-46f0-b2d4-5c0289552a7f"],
-Cell[16789, 342, 284, 4, 70, "Text",ExpressionUUID->"07a5de67-a316-499a-bb59-8241f10633e5"],
-Cell[17076, 348, 121, 0, 70, "Section",ExpressionUUID->"3dae3b8c-2484-4f29-8ff7-080054dbcc0b"],
-Cell[17200, 350, 357, 6, 70, "Input",ExpressionUUID->"b51fcc70-8a22-4731-bbf6-258d8430efca"],
-Cell[17560, 358, 219, 3, 70, "Text",ExpressionUUID->"a62f78e2-7ba4-4990-9e35-5553277e54c9"],
-Cell[17782, 363, 80, 0, 70, "Section",ExpressionUUID->"b84e8e4d-4909-4f66-b8dd-bd391e2fcdfa"],
-Cell[17865, 365, 217, 4, 70, "Input",ExpressionUUID->"3841c59e-c9d6-47c0-ae72-0ba1ff4f5c10"]
+Cell[554, 20, 153, 1, 70, "Title",ExpressionUUID->"b46a6d68-df1b-46bb-b992-d9ff72f9b76e"],
+Cell[710, 23, 335, 5, 70, "Text",ExpressionUUID->"760554a7-9f8a-44c2-9a63-27dea7bd590d"],
+Cell[1048, 30, 384, 5, 70, "Text",ExpressionUUID->"60cc05c3-e0f9-4c84-bd28-f87e1b440ffe"],
+Cell[1435, 37, 79, 0, 70, "Section",ExpressionUUID->"6467d025-8f2e-4d6c-9c76-cfd7f935b095"],
+Cell[1517, 39, 168, 3, 70, "Input",ExpressionUUID->"fc8a6612-f6bd-4af8-a620-664c96a34293"],
+Cell[1688, 44, 145, 2, 70, "Section",ExpressionUUID->"d8e318b6-075f-426c-b8b2-80aa892df032"],
+Cell[1836, 48, 445, 6, 70, "Text",ExpressionUUID->"10b36b7c-7a3a-46af-908b-8a54b8371436"],
+Cell[2284, 56, 835, 16, 70, "Input",ExpressionUUID->"be60f126-9d24-4fbe-b075-49e98379c2a3"],
+Cell[3122, 74, 414, 6, 70, "Text",ExpressionUUID->"e4897580-3a3f-4d7a-b307-344b85aad0f7"],
+Cell[3539, 82, 898, 15, 70, "Input",ExpressionUUID->"003c520f-f740-4374-8a14-fe16ba698738"],
+Cell[4440, 99, 548, 8, 70, "Text",ExpressionUUID->"7bb25720-ea22-47d1-ad2d-9687aef6a9e6"],
+Cell[4991, 109, 585, 11, 70, "Input",ExpressionUUID->"c1d2d263-61e2-454e-8304-20cc2f54e22c"],
+Cell[5579, 122, 104, 0, 70, "Section",ExpressionUUID->"666d806e-8343-451e-bffc-e79f68cf7cca"],
+Cell[5686, 124, 430, 6, 70, "Text",ExpressionUUID->"7141cadb-d14b-4f89-b01d-abfca873ba7b"],
+Cell[6119, 132, 682, 11, 70, "Input",ExpressionUUID->"0f45d0ed-9db9-4f52-9f1d-7584117eb6f2"],
+Cell[6804, 145, 418, 8, 70, "Input",ExpressionUUID->"ca4e2659-e442-47a8-8314-fce15f505237"],
+Cell[7225, 155, 783, 12, 70, "Input",ExpressionUUID->"9fb38d2f-0645-4365-8b7e-844d3cfb655f"],
+Cell[8011, 169, 610, 8, 70, "Text",ExpressionUUID->"d8e1568a-51f8-428f-ae1d-1af5b184cf22"],
+Cell[8624, 179, 1068, 18, 70, "Input",ExpressionUUID->"f67df006-6e0e-4e2a-a9e1-30d8acaad124"],
+Cell[9695, 199, 345, 5, 70, "Input",ExpressionUUID->"cb7bc2ff-a5a6-4a48-a784-7882417b1ae5"],
+Cell[10043, 206, 102, 0, 70, "Section",ExpressionUUID->"814f29fb-a107-463b-872e-c605a2275045"],
+Cell[10148, 208, 432, 6, 70, "Text",ExpressionUUID->"3ca756a1-3b33-4481-96b6-07529e2805e7"],
+Cell[10583, 216, 514, 9, 70, "Input",ExpressionUUID->"e611bd44-d8b4-4ede-9427-d7a3d427d91a"],
+Cell[11100, 227, 795, 13, 70, "Input",ExpressionUUID->"4bfa1034-de95-4594-8f8d-b534e641938e"],
+Cell[11898, 242, 349, 7, 70, "Input",ExpressionUUID->"1a6737ee-312b-4305-ae58-01ec0bc31cd3"],
+Cell[12250, 251, 708, 13, 70, "Input",ExpressionUUID->"f1ec3ebc-e50c-42c7-8d99-e0ca7ce15efd"],
+Cell[12961, 266, 761, 14, 70, "Input",ExpressionUUID->"cc2062ac-0495-4f55-beae-deed2421d35e"],
+Cell[13725, 282, 989, 15, 70, "Input",ExpressionUUID->"71d8fecd-7883-4f9a-8c3a-0a43a708698f"],
+Cell[14717, 299, 687, 9, 70, "Text",ExpressionUUID->"81054842-439a-49e2-afc6-afbef933ca72"],
+Cell[15407, 310, 701, 12, 70, "Input",ExpressionUUID->"038a9973-fb0c-4f54-aeb0-0e82c3efaac2"],
+Cell[16111, 324, 761, 12, 70, "Input",ExpressionUUID->"8fd69e45-66d5-4cd2-8abd-14b7a77fcc8e"],
+Cell[16875, 338, 143, 2, 70, "Section",ExpressionUUID->"b5171fa7-48e0-4880-9ea6-f51749f800d1"],
+Cell[17021, 342, 401, 6, 70, "Text",ExpressionUUID->"f3e543ed-edea-4500-bdd5-7ddd59cf98b5"],
+Cell[17425, 350, 1808, 31, 70, "Input",ExpressionUUID->"dc3fec1e-2b25-4b70-8d1c-e4cfc0550c93"],
+Cell[19236, 383, 158, 2, 70, "Section",ExpressionUUID->"2a1757e1-f729-4a64-a03b-41175c948828"],
+Cell[19397, 387, 877, 12, 70, "Text",ExpressionUUID->"f260c4bc-7349-4bcc-8132-74066abb86cd"],
+Cell[20277, 401, 2727, 51, 70, "Input",ExpressionUUID->"16f69165-10c5-412d-b6ad-4531c038bc82"],
+Cell[23007, 454, 891, 15, 70, "Input",ExpressionUUID->"6dcb7688-aaeb-45c6-815c-3311a00f2b42"],
+Cell[23901, 471, 609, 8, 70, "Text",ExpressionUUID->"49967937-d87a-4867-b55f-785e4b4fb8a3"],
+Cell[24513, 481, 92, 0, 70, "Section",ExpressionUUID->"0edd01c7-39ea-4b56-a86b-da2dbd446a3c"],
+Cell[24608, 483, 414, 6, 70, "Text",ExpressionUUID->"ba4e5c4c-1086-4db3-be5c-de5ab946efc8"],
+Cell[25025, 491, 829, 14, 70, "Input",ExpressionUUID->"d7bcf783-8659-4726-83a6-626b05b5abd6"],
+Cell[25857, 507, 502, 7, 70, "Text",ExpressionUUID->"a1dde46d-ebe6-4d81-b677-e4dd4958bbdd"],
+Cell[26362, 516, 117, 0, 70, "Section",ExpressionUUID->"5e5f6e53-c189-4859-827f-74aed92f7647"],
+Cell[26482, 518, 671, 9, 70, "Text",ExpressionUUID->"170fb1f4-67dc-4b92-a06a-753f7cb11dd2"],
+Cell[27156, 529, 1118, 19, 70, "Input",ExpressionUUID->"6ebd812f-128d-4970-9ad1-e755762d0d17"],
+Cell[28277, 550, 1540, 25, 70, "Input",ExpressionUUID->"cd999582-f8c2-4fe4-b15b-6d6f9e8d4ab0"],
+Cell[29820, 577, 120, 0, 70, "Section",ExpressionUUID->"30128f75-2942-49d9-89b6-146649e36153"],
+Cell[29943, 579, 759, 10, 70, "Text",ExpressionUUID->"1fd70ca0-3709-4566-b65e-a4f02adbc965"],
+Cell[30705, 591, 2015, 36, 70, "Input",ExpressionUUID->"57a87688-856b-4264-b267-ebcbe175735f"],
+Cell[32723, 629, 470, 8, 70, "Input",ExpressionUUID->"c97172fb-c133-4c55-9380-9dc7f26446e9"],
+Cell[33196, 639, 511, 7, 70, "Text",ExpressionUUID->"ff992377-613c-4797-ada1-59ac3c7d84ad"],
+Cell[33710, 648, 111, 0, 70, "Section",ExpressionUUID->"0f0ffe8e-193d-4dd3-855e-efaeb4e86516"],
+Cell[33824, 650, 357, 6, 70, "Input",ExpressionUUID->"d4cf4e21-7d3e-404f-a9c0-f8764be8d8c1"],
+Cell[34184, 658, 425, 6, 70, "Text",ExpressionUUID->"5952a7bc-e020-486e-8a8a-0eb10b622334"],
+Cell[34612, 666, 96, 0, 70, "Section",ExpressionUUID->"489ffeed-6da4-4305-a25e-c3b880457fb3"],
+Cell[34711, 668, 438, 6, 70, "Text",ExpressionUUID->"879d6eea-7577-4483-82c3-e1faee11d4a3"],
+Cell[35152, 676, 1343, 24, 70, "Input",ExpressionUUID->"ff261b5c-7383-48ac-ba9a-751c378f9f4c"],
+Cell[36498, 702, 93, 0, 70, "Input",ExpressionUUID->"c2c1d17b-5898-4a96-a2e6-b5805208c2de"],
+Cell[36594, 704, 80, 0, 70, "Section",ExpressionUUID->"0fba003c-cc5f-48fb-89b1-5d005b739730"],
+Cell[36677, 706, 257, 5, 70, "Input",ExpressionUUID->"a3eedb5a-d348-4a97-8cdd-36ba7bae6872"]
 }
 ]
 *)

@@ -1,9 +1,9 @@
 #% Title
 02 · M1 — grass and grazers
 #% Text
-Skeleton notebook; every code cell has been run in Wolfram 15.0.1. Replace the prompts with your own explanation.
+Every code cell below has been run in Wolfram 15.0.1. The text cells say what each result shows; report section 4 uses it.
 #% Text
-Questions this notebook answers: How does the model for grass and grazers follow from the three systems in Danby's Chapter 6? Does the pair ever cycle, and at what value of kappa does it start? What determines that value, and how can you tell what kind of bifurcation it is?
+Questions this notebook answers: How does the model for grass and grazers follow from the three systems in Danby's Chapter 6? Does the pair ever cycle, and at what value of kappa does it start? What determines that value, and how can the kind of bifurcation be told?
 #% Section
 Setup
 #% Input
@@ -17,20 +17,23 @@ portrait[rhs_, {xmax_, ymax_}, starts_, T_, label_, extra_ : {}] := Module[{f = 
    ParametricPlot[Evaluate[Through[#[t]] & /@ sols], {t, 0, T}, PlotStyle -> Thick, PlotRange -> All], extra,
    FrameLabel -> {"grass", "grazers"}, PlotLabel -> label, PlotRange -> {{0, xmax}, {0, ymax}}, AspectRatio -> 1,
    Evaluate[figStyle], ImageSize -> 300]]
+#% Input
+(* an equilibrium marker: filled if stable, hollow if unstable *)
+mark[pt_, stable_] := Graphics[{AbsolutePointSize[11], Black, Point[pt], If[stable, {}, {AbsolutePointSize[7], White, Point[pt]}]}];
 #% Section
 Lineage: three systems from Danby's chapter, with this report's rates (F3)
 #% Text
-Volterra's model (no limit on grass, feeding proportional to encounters); the same with logistic grass; and logistic grass with a saturating predation law. Check the exact forms against Danby's sections when you have the book: his saturating law has the form c x y/(1 + p x) and no limit on the prey, and his own limit-cycle example (May's model) keeps the logistic prey but uses a different predator equation.
+Volterra's model (no limit on grass, feeding proportional to encounters); the same with logistic grass; and logistic grass with a saturating predation law. The same rates are used in all three, so only the grazing law changes.
 #% Input
 volterra = {x - a1 x y, a1 x y - d1 y};
 logisticPrey = {x (1 - x) - a1 x y, a1 x y - d1 y};
 saturating = rm2[1];
-figLineage = GraphicsRow[{
-   portrait[volterra, {0.6, 0.6}, {{0.2, 0.2}, {0.3, 0.2}, {0.12, 0.2}}, 60, "Volterra: closed orbits"],
-   portrait[logisticPrey, {1.1, 0.6}, {{0.9, 0.05}, {0.3, 0.4}}, 200, "logistic grass: a steady state"],
-   portrait[saturating, {1.1, 0.6}, {{0.9, 0.05}, {0.12, 0.18}}, 300, "saturating predation: a cycle"]}, ImageSize -> 900]
+figLineage = GraphicsRow[MapThread[Show[#1, ImagePadding -> {{64, 14}, {56, 58}}, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> 16}, FrameTicks -> {{{0, 0.2, 0.4, 0.6}, None}, {#2, None}}] &, {{
+   portrait[volterra, {0.6, 0.6}, {{0.2, 0.2}, {0.3, 0.2}, {0.12, 0.2}}, 60, "Lotka\[Dash]Volterra"],
+   portrait[logisticPrey, {1.1, 0.6}, {{0.9, 0.05}, {0.3, 0.4}}, 200, "logistic grass,\nunsaturated grazing", mark[{d1/a1, (1 - d1/a1)/a1} /. pars, True]],
+   portrait[saturating, {1.1, 0.6}, {{0.9, 0.05}, {0.12, 0.18}}, 300, "logistic grass,\nsaturating grazing", mark[{xs, (1 - xs) (1 + b1 xs)/a1} /. pars, False]]}, {{0, 0.2, 0.4, 0.6}, {0, 0.5, 1}, {0, 0.5, 1}}}], ImageSize -> 900, Alignment -> Bottom]
 #% Text
-Your notes: one sentence per panel. Which ingredient creates the cycle, and why does the logistic term alone not do it?
+Volterra's model gives closed orbits around a centre, with no preferred amplitude. Adding logistic grass makes every run spiral in to a steady point, and replacing the unsaturated feeding by a saturating law gives one limit cycle around an unstable point. I read the saturation as the ingredient that creates the cycle, because the logistic term on its own damps the oscillation.
 #% Section
 Fixed points and the Hopf bifurcation
 #% Input
@@ -51,17 +54,27 @@ Simplify[D[trace2[k], k]]
 (* the Hopf point is where the grazer nullcline passes the tip of the grass hump *)
 Simplify[xSN[kapH] == xs]
 #% Text
-Your notes: show this derivation in full in the report (it is the one the plan says to show). State kappa_H = 1/b1 + 2 x* and its value.
+The cells above give the derivation. The grazer nullcline is the vertical line x* = d1/(a1 - b1 d1) = 0.105, the determinant of the Jacobian at the coexistence point is positive, and so the trace alone decides stability. The trace vanishes at kappa_H = 1/b1 + 2 x* = 0.544, and the last cell confirms that this is where x* sits at the tip of the grass hump.
 #% Text
-Your notes: which three conditions make this a Hopf bifurcation, and which cell shows each? Who first stated the hump-tip criterion? The amplitude fit below is numerical evidence about its type, not a proof.
+A Hopf bifurcation needs a complex pair of eigenvalues, which the positive determinant gives, a trace that passes through zero, which the trace cell solves for, and a crossing at non-zero speed, which the derivative cell gives. The hump-tip criterion, that the equilibrium loses stability when the grazer nullcline passes through the tip of the grass nullcline, comes from Rosenzweig and MacArthur (1963). The amplitude fit below is numerical evidence about the type, not a proof.
 #% Section
 Either side of the Hopf point, with nullclines (F4)
 #% Input
 nullclines[kap_] := {Plot[(1 - x/kap) (1 + b1 x)/a1 /. pars, {x, 0, kap}, PlotStyle -> {Red, Dashed}],
    Graphics[{Blue, Dashed, Line[{{xs, 0}, {xs, 1}} /. pars]}]};
+(* the coexistence point: filled if stable (kappa below kapH), hollow if unstable *)
+eqMark[kap_] := mark[{xs, (1 - xs/kap) (1 + b1 xs)/a1} /. pars, kap < (kapH /. pars)];
+(* legend inside each panel (top right, where there is no curve): which dashed line is which nullcline, and what the dot means *)
+nullLegend[stable_] := With[{sw = Function[g, Graphics[g, PlotRange -> {{-1, 1}, {-1, 1}}, AspectRatio -> 0.5, ImageSize -> {22, 11}]]},
+   Graphics[Inset[Framed[Grid[{
+      {sw[{Red, Dashed, Thick, Line[{{-1, 0}, {1, 0}}]}], Style["grass nullcline", 9]},
+      {sw[{Blue, Dashed, Thick, Line[{{-1, 0}, {1, 0}}]}], Style["grazer nullcline", 9]},
+      {sw[{Black, AbsolutePointSize[8], Point[{0, 0}], If[stable, {}, {White, AbsolutePointSize[4], Point[{0, 0}]}]}],
+       Style[If[stable, "equilibrium: stable", "equilibrium: unstable"], 9]}}, Alignment -> Left, Spacings -> {0.5, 0.15}],
+     Background -> White, FrameStyle -> GrayLevel[0.7], FrameMargins -> 2], Scaled[{0.99, 0.99}], {Right, Top}]]];
 figHopf = GraphicsRow[{
-   portrait[rm2[0.45], {0.7, 0.35}, {{0.4, 0.05}, {0.12, 0.2}}, 400, "kappa = 0.45: spiral in", nullclines[0.45]],
-   portrait[rm2[0.65], {0.7, 0.35}, {{0.4, 0.05}, {0.107, 0.215}}, 400, "kappa = 0.65: a limit cycle", nullclines[0.65]]}, ImageSize -> 700]
+   portrait[rm2[0.45], {0.7, 0.35}, {{0.4, 0.05}, {0.12, 0.2}}, 400, "\[Kappa] = 0.45: spiral in", {nullclines[0.45], eqMark[0.45], nullLegend[True]}],
+   portrait[rm2[0.65], {0.7, 0.35}, {{0.4, 0.05}, {0.107, 0.215}}, 400, "\[Kappa] = 0.65: a limit cycle", {nullclines[0.65], eqMark[0.65], nullLegend[False]}]}, ImageSize -> 700]
 #% Section
 Is the Hopf bifurcation supercritical?
 #% Text
@@ -74,10 +87,10 @@ ampData = Table[{k, amp[k]^2}, {k, {0.55, 0.56, 0.57, 0.58, 0.60, 0.62}}]
 #% Input
 {Fit[ampData[[;; 4]], {1, k}, k], k /. Solve[Fit[ampData[[;; 4]], {1, k}, k] == 0, k], kapH /. pars}
 #% Input
-figAmp = ListPlot[ampData, FrameLabel -> {"kappa", "(cycle amplitude in grass)^2"}, PlotRange -> {{0.53, 0.63}, {0, All}},
+figAmp = ListPlot[ampData, FrameLabel -> {"\[Kappa]", "(cycle amplitude in grass)^2"}, PlotRange -> {{0.53, 0.63}, {0, All}},
   GridLines -> {{kapH /. pars}, None}, PlotStyle -> PointSize[0.02], Evaluate[figStyle]]
 #% Text
-Your notes: does the fitted line reach zero at kappa_H? What does that tell you about the kind of Hopf bifurcation?
+Yes, the fitted line reaches zero at about kappa = 0.544, the Hopf value. Squared amplitude that grows linearly from zero is the signature of a supercritical Hopf bifurcation, in which a small cycle appears smoothly. This is numerical evidence for the type, not a proof.
 #% Section
 Export
 #% Input

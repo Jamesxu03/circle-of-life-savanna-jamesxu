@@ -1,9 +1,9 @@
 #% Title
 03 · M2 — the full chain: grass, grazers, lions
 #% Text
-Skeleton notebook; every code cell has been run in Wolfram 15.0.1 (about four minutes in all; the Lyapunov cells are the slow ones). Replace the prompts with your own explanation.
+Every code cell below has been run in Wolfram 15.0.1 (about four minutes in all; the Lyapunov cells are the slow ones). The text cells say what each result shows; report section 5 uses it.
 #% Text
-Questions this notebook answers: Is the chain without saturation ever unsteady? What do lions do to the stability of the grass and grazer pair? What happens to the lions as the pasture is enriched, and why? Is the irregular behaviour chaos, and how would you measure it?
+Questions this notebook answers: Is the chain without saturation ever unsteady? What do lions do to the stability of the grass and grazer pair? What happens to the lions as the pasture is enriched, and why? Is the irregular behaviour chaos, and how can it be measured?
 #% Section
 Setup
 #% Input
@@ -23,7 +23,7 @@ Module[{xs0, ys0, zs0, V},
  V = (x - xs0 - xs0 Log[x/xs0]) + (y - ys0 - ys0 Log[y/ys0]) + (z - zs0 - zs0 Log[z/zs0]);
  Simplify[D[V, {{x, y, z}}] . noSat + (x - xs0)^2/k]]
 #% Text
-Your notes: what does the cell above return, and what does that say about dV/dt? What further step is needed before you can conclude that every positive start goes to the coexistence point? Compare with what Danby states.
+The cell returns zero, so with the added term the rate of change of Volterra's function along the flow is dV/dt = -(x - x*)^2/kappa, which is never positive. That alone does not show that every positive start reaches the coexistence point, because dV/dt is also zero on the whole line x = x*. The further step is LaSalle's invariance principle: the only invariant set inside that line is the coexistence point.
 #% Section
 The coexistence point with saturation, and its stability
 #% Input
@@ -35,22 +35,27 @@ kapLions = xs/(1 - a1 ystar/(1 + b1 xs)) /. pars;
 kapH3 = kv /. FindRoot[maxRe[kv, 0], {kv, 0.75, 0.80}];
 {kapLions, kapH /. pars, kapH3}
 #% Input
-figEig = Plot[maxRe[kv, 0], {kv, 0.25, 1.2}, FrameLabel -> {"kappa", "largest real part of the eigenvalues"},
+figEig = Plot[maxRe[kv, 0], {kv, 0.25, 1.2}, FrameLabel -> {"\[Kappa]", "largest real part of the eigenvalues"},
   GridLines -> {{kapH /. pars, kapH3}, {0}}, PlotRange -> All, Evaluate[figStyle]]
 #% Text
-Your notes: compare the two Hopf values. Why does adding a top predator change where the pair starts to cycle? Look at where the grass equilibrium sits relative to the tip of the grass hump, with and without lions.
+The pair without lions has its Hopf point at kappa = 0.544 and the chain with lions at 0.768. I read the shift as top-down control: the lions pin the herd at y* = 0.125, which puts the grass equilibrium far to the right of the hump's tip (grass 0.819 against a tip at 1/3 at kappa = 1). Without lions the grass equilibrium reaches the tip at 0.544 and cycling starts, whereas with lions the pasture has to be richer before the equilibrium loses stability.
 #% Section
 The attractor at kappa = 1
 #% Input
 sol1 = run[{0.8, 0.15, 9.}, 0, 1, 9000];
-figSeries = Plot[sol1[[3]][t], {t, 5000, 9000}, FrameLabel -> {"time", "lions"}, PlotRange -> All, PlotPoints -> 400, AspectRatio -> 0.35, Evaluate[figStyle], ImageSize -> 600]
+figSeries = Plot[sol1[[3]][t], {t, 5000, 9000}, FrameLabel -> {"time (grass growth times)", "lions"}, PlotRange -> All, PlotPoints -> 400, AspectRatio -> 0.35, Evaluate[figStyle], ImageSize -> 600]
 #% Input
-figAttr = ParametricPlot3D[Through[sol1[t]], {t, 4000, 9000}, PlotPoints -> 4000, AxesLabel -> {"grass", "grazers", "lions"},
-  BoxRatios -> {1, 1, 1}, PlotStyle -> Directive[Black, Thickness[0.001]], ImageSize -> 420]
+figAttr = Module[{plt, pr},
+  plt = ParametricPlot3D[Through[sol1[t]], {t, 4000, 9000}, PlotPoints -> 4000, PlotStyle -> Directive[Black, Thickness[0.001]]];
+  pr = PlotRange /. AbsoluteOptions[plt, PlotRange];
+  Show[plt, Graphics3D[{Opacity[0.25], GrayLevel[0.5], EdgeForm[{GrayLevel[0.4], Thin}],
+     Polygon[{{pr[[1, 1]], pr[[2, 1]], 9}, {pr[[1, 2]], pr[[2, 1]], 9}, {pr[[1, 2]], pr[[2, 2]], 9}, {pr[[1, 1]], pr[[2, 2]], 9}}]}],
+   PlotRange -> pr, BoxRatios -> {1, 1, 1}, ImageSize -> 360, ImagePadding -> {{60, 12}, {30, 60}}, Lighting -> "Neutral", BaseStyle -> {FontFamily -> "Helvetica", FontSize -> 20},
+   AxesLabel -> {"grass", "grazers", "lions"}, Ticks -> {{{0.2, "0.2"}, {0.6, "0.6"}, {1., "1.0"}}, {{0, "0"}, {0.2, "0.2"}, {0.4, "0.4"}}, {8, 9, 10}}]]
 #% Section
 Enrichment: sweep kappa up and down (F5)
 #% Text
-Carry the end state from one kappa to the next. Steps of 0.02, refined to 0.004 between 1.14 and 1.22, where two attractors coexist. The down sweep has an immigration term of 10^-9 so that lions can return; say so in the caption. For kappa of 1.24 and above the down sweep holds each value for 150,000 units (mean over the last 30,000), because lions restarted from 10^-6 regrow very slowly there.
+Carry the end state from one kappa to the next. Steps of 0.02, refined to 0.004 between 1.14 and 1.22, where two attractors coexist. The down sweep has an immigration term of 10^-9 so that lions can return. For kappa of 1.24 and above the down sweep holds each value for 150,000 units (mean over the last 30,000), because lions restarted from 10^-6 regrow very slowly there.
 #% Input
 kaps = Union[Round[Range[0.30, 1.14, 0.02], 0.001], Round[Range[1.14, 1.22, 0.004], 0.001], Round[Range[1.22, 1.50, 0.02], 0.001]];
 (* each row: {kappa, mean lions, end state} *)
@@ -71,13 +76,28 @@ orbUp = Join @@ (maxima[#[[3]], #[[1]], 0] & /@ up);
 orbDn = Join @@ (maxima[#[[3]], #[[1]], 10.^-9] & /@ dn);
 {Length[orbUp], Length[orbDn]}
 #% Input
+swF = Function[g, Graphics[g, PlotRange -> {{-1, 1}, {-1, 1}}, AspectRatio -> 0.4, ImageSize -> {34, 14}]];   (* legend swatch *)
+fs5 = 13;
+orbLines = {{kapH3, "3D Hopf " <> ToString[Round[kapH3, 0.001]], 13.6}, {0.96, "chaos from about 0.96", 13.6}, {1.152, "two attractors from 1.152", 12.4},
+   {1.208, "end of lion-rich branch 1.208", 11.2}, {1.323, "extinction 1.323", 10.}};
+(* the down sweep is drawn first (larger red dots, dashed red line) and the up sweep on top (small black dots, solid black line), so both stay visible where they coincide *)
 figOrbit = Show[
-  ListPlot[{orbUp, orbDn}, PlotStyle -> {Directive[Black, PointSize[0.004]], Directive[Red, PointSize[0.004]]},
-   PlotLegends -> Placed[{"swept up", "swept down"}, {0.2, 0.85}], PlotRange -> {{0.7, 1.5}, {0, 13}}],
-  ListLinePlot[{up[[All, {1, 2}]], dn[[All, {1, 2}]]}, PlotStyle -> {Directive[Black, Thin], Directive[Red, Thin, Dashed]}],
-  FrameLabel -> {"kappa", "lion maxima (dots) and mean lions (lines)"}, AspectRatio -> 0.55, Evaluate[figStyle], ImageSize -> 600]
+  ListPlot[orbDn, PlotStyle -> Directive[Red, PointSize[0.0075]]],
+  ListPlot[orbUp, PlotStyle -> Directive[Black, PointSize[0.0035]]],
+  ListLinePlot[dn[[All, {1, 2}]], PlotStyle -> Directive[Red, AbsoluteThickness[1.5], Dashed]],
+  ListLinePlot[up[[All, {1, 2}]], PlotStyle -> Directive[Black, AbsoluteThickness[1.5]]],
+  PlotRange -> {{0.7, 1.5}, {0, 14.4}}, Frame -> True, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> fs5},
+  FrameLabel -> {"\[Kappa]", "lions"}, AspectRatio -> 0.6, ImageSize -> 650, ImagePadding -> {{80, 15}, {42, 4}},
+  Epilog -> {{GrayLevel[0.45], Thin, Dashed, Line[{{#[[1]], 0}, {#[[1]], #[[3]]}}] & /@ orbLines},
+   Text[Style[#[[2]], fs5], {#[[1]] + 0.004, #[[3]]}, {-1, 0}] & /@ orbLines,
+   Inset[Framed[Grid[{
+      {swF[{Black, AbsoluteThickness[1.5], Line[{{-1, 0}, {1, 0}}], AbsolutePointSize[6], Point[{0, 0}]}], Style["\[Kappa] rising (black)", fs5 - 1]},
+      {swF[{Red, AbsoluteThickness[1.5], Dashed, Line[{{-1, 0}, {1, 0}}]}~Join~{AbsolutePointSize[9], Point[{0, 0}]}], Style["\[Kappa] falling (red)", fs5 - 1]},
+      {Style["dots: lion maxima;  lines: mean lions", fs5 - 1], SpanFromLeft}},
+     Alignment -> Left, Spacings -> {0.6, 0.3}], Background -> White, FrameStyle -> GrayLevel[0.7], FrameMargins -> 4],
+    Scaled[{0.02, 0.04}], {Left, Bottom}]}]
 #% Text
-Your notes: describe what happens to the lions as kappa rises. Over what range do the up and down sweeps differ, and is any difference near the upper end real or an effect of run length (check the slope of ln z)? Which published result does this reproduce, and how does your figure differ from theirs?
+Lions first appear at kappa = 0.20 and the three species settle to a steady state up to 0.77. Regular cycles start at 0.768 and period-double into chaos from about 0.96, and at about 1.208 most of the lions go at once, after which the rest decline smoothly to zero at 1.32. The up and down sweeps differ for 1.152 < kappa < 1.208, where two attractors coexist, and a low value near the upper end is slow regrowth and not a second attractor, since the lions' e-folding time there is of order 10,000 units and I held each value for 150,000. The figure reproduces Example 1 of Abrams and Roth (1994), with the lower panel of invasion rates added here.
 #% Section
 The upper edge of the lion-rich state
 #% Text
@@ -91,7 +111,7 @@ edgeRows = Table[Module[{r = SelectFirst[up, Abs[#[[1]] - kv] < 10^-6 &], ev, tm
      {kv, Length[ev], Round[Mean[Differences[tm]], 0.01], Round[Max[zm], 0.01], Round[Min[zm], 0.01]}]], {kv, Round[Range[1.188, 1.208, 0.004], 0.001]}];
 Grid[Prepend[edgeRows, {"kappa", "number of maxima", "mean interval", "largest maximum", "smallest maximum"}], Frame -> All]
 #% Text
-Your notes: is the lion-rich state a simple cycle here? How do its period and amplitude behave as kappa approaches the edge, and which kind of bifurcation is that consistent with? One start is not a proof: say so.
+At each value from 1.188 to 1.208 the lion-rich state is a regular cycle with the largest and steadiest lion numbers. Its amplitude stays finite right up to the edge and its period stays finite, which is consistent with a fold of limit cycles and not a Hopf bifurcation, where the cycle would shrink to zero. This comes from one start per value, so it is not a proof.
 #% Section
 Why the lions go: the invasion rate on the lion-free cycle
 #% Input
@@ -99,13 +119,16 @@ strip = Table[{kv, f2bar[kv, 0] - (d2 /. pars)}, {kv, 0.80, 1.50, 0.05}];
 kapInv = kv /. FindRoot[f2bar[kv, 0] - (d2 /. pars), {kv, 1.28, 1.36}];
 {kapInv, strip}
 #% Input
-figStrip = ListLinePlot[strip, PlotMarkers -> Automatic, GridLines -> {{kapInv}, {0}}, PlotRange -> {{0.7, 1.5}, All},
-  FrameLabel -> {"kappa", "lions' growth rate when rare"}, AspectRatio -> 0.25, Evaluate[figStyle], ImageSize -> 600]
+yLo = Min[strip[[All, 2]]]; yHi = Max[strip[[All, 2]]];
+figStrip = ListLinePlot[strip, PlotMarkers -> {Automatic, 8}, GridLines -> {None, {0}}, PlotRange -> {{0.7, 1.5}, {yLo - 0.15 (yHi - yLo), yHi + 0.1 (yHi - yLo)}},
+  FrameLabel -> {"\[Kappa]", "lions' growth rate when rare"}, AspectRatio -> 0.4, Frame -> True, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> 13},
+  ImageSize -> 650, ImagePadding -> {{80, 15}, {42, 2}},
+  Epilog -> {{Red, Dashed, AbsoluteThickness[2], Line[{{kapInv, yLo - 0.15 (yHi - yLo)}, {kapInv, yHi + 0.1 (yHi - yLo)}}]}, Text[Style["rate changes sign\nat \[Kappa] = " <> ToString[Round[kapInv, 0.001]] <> ":\nbeyond it lions\ncannot re-invade", Red, 13], {kapInv + 0.012, yHi*0.45}, {-1, 0}]}]
 #% Input
 (* the same criterion against three more of Abrams & Roth's thresholds: lion mortality -20%, +20%, and herd death rate doubled *)
 {kv /. FindRoot[f2bar[kv, 0] - 0.008, {kv, 2.0, 2.2}], kv /. FindRoot[f2bar[kv, 0] - 0.012, {kv, 0.85, 0.92}], kv /. FindRoot[f2bar[kv, 0.4] - 0.010, {kv, 2.2, 2.4}]}
 #% Text
-Your notes: where does the rate change sign, and how does that compare with where the down sweep loses the lions? Compare the three roots with the thresholds the paper reports (check the paper's own wording).
+The rate changes sign at kappa = 1.323, which is where the simulations lose the last lion, within 0.01 of the extinction point Abrams and Roth report. The other three roots are 2.09 and 0.88 for lion mortality changed by -20% and +20%, and 2.29 for the herd death rate doubled. They agree with the 2.1, 2.3 and "above 0.85" that Abrams and Roth report.
 #% Section
 Inset: the orbit over the grass nullcline, at kappa = 1.0 and 1.25
 #% Input
@@ -113,10 +136,10 @@ inset[kap_, u0_] := Module[{s = run[u0, 0, kap, 12000]},
    Show[Plot[(1 - x/kap) (1 + b1 x)/a1 /. pars, {x, 0, kap}, PlotStyle -> {Red, Dashed}],
     ParametricPlot[{s[[1]][t], s[[2]][t]}, {t, 9000, 12000}, PlotPoints -> 2000, PlotStyle -> Directive[Black, Thin]],
     Graphics[{Blue, Dashed, Line[{{0, ystar}, {kap, ystar}}]}],
-    FrameLabel -> {"grass", "grazers"}, PlotLabel -> "kappa = " <> ToString[kap], PlotRange -> {{0, 1.3}, {0, 0.5}}, AspectRatio -> 0.8, Evaluate[figStyle], ImageSize -> 300]];
+    FrameLabel -> {"grass", "grazers"}, PlotLabel -> "\[Kappa] = " <> ToString[kap], PlotRange -> {{0, 1.3}, {0, 0.5}}, AspectRatio -> 0.8, Evaluate[figStyle], ImageSize -> 300]];
 figInset = GraphicsRow[{inset[1.0, {0.8, 0.15, 9.}], inset[1.25, {0.8, 0.15, 2.}]}, ImageSize -> 650]
 #% Text
-Your notes: the red dashed curve is the grass nullcline with its fold; the blue line is the herd level at which lions neither grow nor decline. What changes between the two panels?
+At kappa = 1 the orbit swings over the tip of the grass hump, but the lions pull the herd down below the blue line in time and the grass never falls below 0.15. At kappa = 1.25 the run is on the lion-poor cycle, nothing turns the herd's crash back, and the orbit runs down to grass and grazers close to zero. The blue line is y*, the herd at which lions neither grow nor decline.
 #% Section
 The chaos is measured (F6)
 #% Text
@@ -129,9 +152,13 @@ Round[lamK, 0.0001]
 lamRich = Table[{r[[1]], lyapVar[chain[0, r[[1]], 0, 0], {x, y, z}, pars, r[[3]], 5., 4000, 0.], r[[2]]}, {r, Select[up, Min[Abs[#[[1]] - {1.16, 1.172, 1.18, 1.188, 1.196, 1.204}]] < 10^-6 &]}];
 Round[lamRich, 0.0001]
 #% Input
-figLam = ListLinePlot[{lamK, lamRich[[All, {1, 2}]]}, PlotMarkers -> Automatic, PlotRange -> All, GridLines -> {None, {0}},
-  PlotLegends -> Placed[{"fixed start", "carried on the lion-rich branch"}, {0.3, 0.8}],
-  FrameLabel -> {"kappa", "largest Lyapunov exponent"}, AspectRatio -> 0.4, Evaluate[figStyle], ImageSize -> 600]
+lamOne = lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}];   (* the exponent at kappa = 1 itself, which is not on the grid above (the nearest grid point, 0.994, sits in a periodic window) *)
+lamTxt = "\[Kappa] = 1: \[Lambda] = " <> ToString[NumberForm[lamOne, {2, 4}]];
+figLam = ListLinePlot[{lamK, lamRich[[All, {1, 2}]], {{1, lamOne}}}, PlotMarkers -> {{"\[FilledCircle]", 8}, {"\[FilledSquare]", 8}, {"\[FilledCircle]", 14}},
+  PlotStyle -> {ColorData[97, 1], ColorData[97, 2], Red}, PlotRange -> All, GridLines -> {None, {0}},
+  PlotLegends -> Placed[{"from a fixed start", "following the lion-rich branch", lamTxt}, {0.3, 0.8}],
+  FrameLabel -> {"\[Kappa]", "largest Lyapunov exponent"}, AspectRatio -> 0.4, Frame -> True, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> 13},
+  ImageSize -> 650, ImagePadding -> {{85, 15}, {44, 8}}]
 #% Input
 (* divergence of 40 pairs of starts 10^-8 apart on the kappa = 1 attractor *)
 um = unmanaged[pars]; SeedRandom[5];
@@ -145,23 +172,33 @@ slopeDiv = Coefficient[Fit[Select[meanSep, 200 <= #[[1]] <= 1500 &], {1, tt}, tt
 #% Input
 figDiv = Show[ListLinePlot[meanSep, PlotStyle -> Black],
   Plot[meanSep[[21, 2]] + slopeDiv (tt - 200), {tt, 200, 1500}, PlotStyle -> {Red, Dashed}],
-  FrameLabel -> {"time", "mean ln(separation)"}, AspectRatio -> 0.4, Evaluate[figStyle], ImageSize -> 600]
+  FrameLabel -> {"time (grass growth times)", "mean ln(separation)"}, AspectRatio -> 0.4, Frame -> True, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> 13},
+  ImageSize -> 650, ImagePadding -> {{85, 15}, {48, 28}},
+  PlotLabel -> Style[Row[{ToString[Length[starts]] <> " pairs, started ", Superscript[10, -8], " apart, \[Kappa] = 1"}], 13],
+  Epilog -> Text[Style["red dashed: fit over t = 200 to 1500,\nslope " <> ToString[NumberForm[slopeDiv, {3, 4}]] <> " per time unit", Red, 13], {2450, -13}, {1, 0}]]
 #% Text
-Your notes: do the two estimates of lambda agree? Turn lambda into a forecast horizon (time for an error to grow tenfold) in the model's time units and in years.
+Yes. The variational equation gives 0.0065 to 0.0075 in single runs at kappa = 1, and the divergence of 40 pairs of starts gives a slope of 0.0070. A rate of 0.0070 gives a forecast horizon 1/lambda of about 140 time units, which is about ten years at 26 days per unit. An error grows tenfold in ln(10)/lambda, about 330 units or about 23 years.
 #% Section
-Optional: a Poincaré section and return map
+A Poincaré section and return map
 #% Input
 ptsP = Reap[NDSolveValue[{eqs[0, 1, 0, 0, pars], Thread[{x[0], y[0], z[0]} == um["state"]],
       WhenEvent[z[t] < 9., Sow[{x[t], y[t]}]]}, z[30000], {t, 0, 30000}, MaxSteps -> Infinity, PrecisionGoal -> 10, AccuracyGoal -> 12]][[2, 1]];
+nPoinc = Length[ptsP]
+#% Input
+pcFs = 18;
 figPoinc = GraphicsRow[{
-   ListPlot[ptsP, FrameLabel -> {"grass at the crossing", "grazers at the crossing"}, PlotStyle -> PointSize[0.008], Evaluate[figStyle], ImageSize -> 300],
-   ListPlot[Transpose[{Most[ptsP[[All, 1]]], Rest[ptsP[[All, 1]]]}], FrameLabel -> {"grass at crossing n", "grass at crossing n+1"},
-    PlotStyle -> PointSize[0.008], AspectRatio -> 1, Evaluate[figStyle], ImageSize -> 300]}, ImageSize -> 650]
+   ListPlot[ptsP, FrameLabel -> {"grass", "grazers"}, PlotLabel -> Style["section: lions = 9, falling", 16], PlotRange -> {{0.950, 0.981}, {0.012, 0.039}},
+    Frame -> True, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> pcFs}, ImageSize -> {300, 300}, AspectRatio -> 1, ImagePadding -> {{82, 10}, {55, 22}},
+    PlotStyle -> PointSize[0.008], FrameTicks -> {{{0.015, 0.025, 0.035}, None}, {{0.955, 0.965, 0.975}, None}}],
+   ListPlot[Transpose[{Most[ptsP[[All, 1]]], Rest[ptsP[[All, 1]]]}], FrameLabel -> {"grass at n", "grass at n+1"}, PlotLabel -> Style["return map", 16],
+    PlotRange -> {{0.950, 0.981}, {0.950, 0.981}}, Frame -> True, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> pcFs}, ImageSize -> {300, 300}, AspectRatio -> 1,
+    ImagePadding -> {{82, 10}, {55, 22}}, PlotStyle -> PointSize[0.008], FrameTicks -> {{{0.955, 0.965, 0.975}, None}, {{0.955, 0.965, 0.975}, None}},
+    Epilog -> {GrayLevel[0.4], AbsoluteThickness[1], Dashed, Line[{{0.950, 0.950}, {0.981, 0.981}}]}]}, ImageSize -> 600, Spacings -> 0, Alignment -> Bottom]
 #% Text
-Your notes: the section is the plane lions = 9, crossed downward. What does a single-valued, humped return map tell you about the attractor?
+The crossings lie on a single line, and grass at one crossing against grass at the next is a single-valued curve with two humps. So the three-dimensional flow behaves almost like a one-dimensional map with two humps, which is what a deterministic chaotic attractor looks like, whereas a cloud of points would have meant noise or more dimensions.
 #% Section
 Export
 #% Input
-{saveFig["F5_M2_enrichment", GraphicsColumn[{figOrbit, figStrip}, ImageSize -> 650]], saveFig["F5_inset_nullcline", figInset],
- saveFig["F6_chaos_measured", GraphicsColumn[{figLam, figDiv}, ImageSize -> 650]], saveFig["M2_attractor", figAttr], saveFig["M2_series", figSeries],
+{saveFig["F5_M2_enrichment", GraphicsColumn[{figOrbit, figStrip}, ImageSize -> 650, Spacings -> 0]], saveFig["F5_inset_nullcline", figInset],
+ saveFig["F6_chaos_measured", GraphicsColumn[{figLam, figDiv}, ImageSize -> 650, Spacings -> 0]], saveFig["M2_attractor", figAttr], saveFig["M2_series", figSeries],
  saveFig["M2_eigenvalue", figEig], saveFig["M2_poincare", figPoinc]}

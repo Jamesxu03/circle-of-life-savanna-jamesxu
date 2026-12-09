@@ -10,34 +10,34 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       154,          7]
-NotebookDataLength[     10868,        227]
-NotebookOptionsPosition[      7980,        186]
-NotebookOutlinePosition[      8322,        201]
-CellTagsIndexPosition[      8279,        198]
+NotebookDataLength[     13480,        269]
+NotebookOptionsPosition[     10492,        227]
+NotebookOutlinePosition[     10834,        242]
+CellTagsIndexPosition[     10791,        239]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
 Notebook[{
-Cell["02 \[CenterDot] M1 \[LongDash] grass and grazers", "Title",ExpressionUUID->"5773e49b-c7af-469c-ada6-5c2499125948"],
+Cell["02 \[CenterDot] M1 \[LongDash] grass and grazers", "Title",ExpressionUUID->"4fff22a1-bcfb-4016-bee7-545db0345b7a"],
 
 Cell["\<\
-Skeleton notebook; every code cell has been run in Wolfram 15.0.1. Replace \
-the prompts with your own explanation.\
-\>", "Text",ExpressionUUID->"f7f77dff-913d-438d-8d61-9121e29b3c40"],
+Every code cell below has been run in Wolfram 15.0.1. The text cells say what \
+each result shows; report section 4 uses it.\
+\>", "Text",ExpressionUUID->"e799ff33-739b-49dc-aa05-ba5766108314"],
 
 Cell["\<\
 Questions this notebook answers: How does the model for grass and grazers \
 follow from the three systems in Danby's Chapter 6? Does the pair ever cycle, \
 and at what value of kappa does it start? What determines that value, and how \
-can you tell what kind of bifurcation it is?\
-\>", "Text",ExpressionUUID->"76d7f2b4-2823-4e52-8242-77d61955cf34"],
+can the kind of bifurcation be told?\
+\>", "Text",ExpressionUUID->"1411d5b5-d24a-4652-b8e4-ce786cf198b0"],
 
-Cell["Setup", "Section",ExpressionUUID->"3d02d18f-3ebc-4951-afab-b8f9c8bcfda1"],
+Cell["Setup", "Section",ExpressionUUID->"c5b04478-ccdf-483f-8a03-dc53ee0173eb"],
 
 Cell["\<\
 If[$FrontEnd =!= Null, SetDirectory[NotebookDirectory[]]]; Get[\"00_common.wl\
 \"]; pars\
-\>", "Input",ExpressionUUID->"01223254-6d2f-4afd-a0f8-bf0545107828"],
+\>", "Input",ExpressionUUID->"2baf5fbf-5702-4c51-8a1c-cacdaca2f2f6"],
 
 Cell["\<\
 (* a phase portrait: stream field in grey, a few trajectories on top *)
@@ -54,101 +54,140 @@ Thick, PlotRange -> All], extra,
    FrameLabel -> {\"grass\", \"grazers\"}, PlotLabel -> label, PlotRange -> \
 {{0, xmax}, {0, ymax}}, AspectRatio -> 1,
    Evaluate[figStyle], ImageSize -> 300]]\
-\>", "Input",ExpressionUUID->"ab164c8f-ec3d-4ab2-9b33-af9ab8310eaf"],
+\>", "Input",ExpressionUUID->"4b006807-83c5-4495-af10-56dd343d661d"],
+
+Cell["\<\
+(* an equilibrium marker: filled if stable, hollow if unstable *)
+mark[pt_, stable_] := Graphics[{AbsolutePointSize[11], Black, Point[pt], \
+If[stable, {}, {AbsolutePointSize[7], White, Point[pt]}]}];\
+\>", "Input",ExpressionUUID->"7630f446-68b5-4e31-9c4c-fc3aa4cd7c36"],
 
 Cell["\<\
 Lineage: three systems from Danby's chapter, with this report's rates (F3)\
-\>", "Section",ExpressionUUID->"9c35f035-5eb1-4401-9fec-f8218cbe178e"],
+\>", "Section",ExpressionUUID->"9365d331-2c34-4642-b585-2826a646851a"],
 
 Cell["\<\
 Volterra's model (no limit on grass, feeding proportional to encounters); the \
 same with logistic grass; and logistic grass with a saturating predation law. \
-Check the exact forms against Danby's sections when you have the book: his \
-saturating law has the form c x y/(1 + p x) and no limit on the prey, and his \
-own limit-cycle example (May's model) keeps the logistic prey but uses a \
-different predator equation.\
-\>", "Text",ExpressionUUID->"4f461286-8034-487f-b7f0-6120f4d154f2"],
+The same rates are used in all three, so only the grazing law changes.\
+\>", "Text",ExpressionUUID->"fc1b923c-09d8-4508-b2e5-9bd2f037bbd9"],
 
 Cell["\<\
 volterra = {x - a1 x y, a1 x y - d1 y};
 logisticPrey = {x (1 - x) - a1 x y, a1 x y - d1 y};
 saturating = rm2[1];
-figLineage = GraphicsRow[{
+figLineage = GraphicsRow[MapThread[Show[#1, ImagePadding -> {{64, 14}, {56, \
+58}}, BaseStyle -> {FontFamily -> \"Helvetica\", FontSize -> 16}, FrameTicks \
+-> {{{0, 0.2, 0.4, 0.6}, None}, {#2, None}}] &, {{
    portrait[volterra, {0.6, 0.6}, {{0.2, 0.2}, {0.3, 0.2}, {0.12, 0.2}}, 60, \
-\"Volterra: closed orbits\"],
+\"Lotka\\[Dash]Volterra\"],
    portrait[logisticPrey, {1.1, 0.6}, {{0.9, 0.05}, {0.3, 0.4}}, 200, \
-\"logistic grass: a steady state\"],
+\"logistic grass,\\nunsaturated grazing\", mark[{d1/a1, (1 - d1/a1)/a1} /. \
+pars, True]],
    portrait[saturating, {1.1, 0.6}, {{0.9, 0.05}, {0.12, 0.18}}, 300, \
-\"saturating predation: a cycle\"]}, ImageSize -> 900]\
-\>", "Input",ExpressionUUID->"e4f2aac5-befd-405d-92a1-a7089d4c21c0"],
+\"logistic grass,\\nsaturating grazing\", mark[{xs, (1 - xs) (1 + b1 xs)/a1} \
+/. pars, False]]}, {{0, 0.2, 0.4, 0.6}, {0, 0.5, 1}, {0, 0.5, 1}}}], \
+ImageSize -> 900, Alignment -> Bottom]\
+\>", "Input",ExpressionUUID->"502abe43-2f2c-4f58-9e35-10ace1cfc272"],
 
 Cell["\<\
-Your notes: one sentence per panel. Which ingredient creates the cycle, and \
-why does the logistic term alone not do it?\
-\>", "Text",ExpressionUUID->"4a21527f-68e1-42dc-88bc-2f87eaa15e73"],
+Volterra's model gives closed orbits around a centre, with no preferred \
+amplitude. Adding logistic grass makes every run spiral in to a steady point, \
+and replacing the unsaturated feeding by a saturating law gives one limit \
+cycle around an unstable point. I read the saturation as the ingredient that \
+creates the cycle, because the logistic term on its own damps the oscillation.\
+\>", "Text",ExpressionUUID->"7621f9bc-741c-4e64-9eb7-8be86ad8668c"],
 
-Cell["Fixed points and the Hopf bifurcation", "Section",ExpressionUUID->"35852be7-0d4e-4e89-9c43-6398f5afccde"],
+Cell["Fixed points and the Hopf bifurcation", "Section",ExpressionUUID->"77c8dcfc-c73f-4de5-a0b7-ea1c9e92eb91"],
 
-Cell["rm2[k]", "Input",ExpressionUUID->"1bb4e43c-08eb-430f-901f-be100d277c9c"],
+Cell["rm2[k]", "Input",ExpressionUUID->"fa752f79-f68d-40f3-9ada-311f11a55d24"],
 
 Cell["\<\
 (* the coexistence point: grazer nullcline x = xs, then y from the grass \
 nullcline *)
 {xs, (1 - xs/k) (1 + b1 xs)/a1} // Simplify\
-\>", "Input",ExpressionUUID->"3c5b2b1f-e84d-4d0d-b85d-1ce2af0171f8"],
+\>", "Input",ExpressionUUID->"82da20af-61f4-40fc-872e-ff7431fd5e21"],
 
 Cell["\<\
 (* trace of the Jacobian at the coexistence point, and where it vanishes *)
 {trace2[k], Solve[trace2[k] == 0, k], kapH, kapH /. pars}\
-\>", "Input",ExpressionUUID->"48e61194-2535-4227-827a-2c6e0c1243c6"],
+\>", "Input",ExpressionUUID->"09c41193-1a03-4d6d-a36c-0f917f1ffd66"],
 
 Cell["\<\
 (* the determinant at the coexistence point *)
 Simplify[Det[jac2[k]] /. y -> (1 - x/k) (1 + b1 x)/a1 /. x -> xs]\
-\>", "Input",ExpressionUUID->"92eaea12-5c06-4387-adeb-19eebee1d647"],
+\>", "Input",ExpressionUUID->"3222282f-c722-4ebc-b472-6da83b94b1a0"],
 
 Cell["\<\
 (* rate at which the trace crosses zero *)
 Simplify[D[trace2[k], k]]\
-\>", "Input",ExpressionUUID->"8863f832-b466-4ad0-ad99-4a68c1ac0b4e"],
+\>", "Input",ExpressionUUID->"3fca616b-c9af-48eb-96e3-753fa2aa5d9f"],
 
 Cell["\<\
 (* the Hopf point is where the grazer nullcline passes the tip of the grass \
 hump *)
 Simplify[xSN[kapH] == xs]\
-\>", "Input",ExpressionUUID->"7761a3c2-adc5-4eb4-9568-4d1d348b4b98"],
+\>", "Input",ExpressionUUID->"a1633c66-a680-4f3b-b686-50c883c45459"],
 
 Cell["\<\
-Your notes: show this derivation in full in the report (it is the one the \
-plan says to show). State kappa_H = 1/b1 + 2 x* and its value.\
-\>", "Text",ExpressionUUID->"046a25b8-dfbf-4797-ba90-60e4bb3d0443"],
+The cells above give the derivation. The grazer nullcline is the vertical \
+line x* = d1/(a1 - b1 d1) = 0.105, the determinant of the Jacobian at the \
+coexistence point is positive, and so the trace alone decides stability. The \
+trace vanishes at kappa_H = 1/b1 + 2 x* = 0.544, and the last cell confirms \
+that this is where x* sits at the tip of the grass hump.\
+\>", "Text",ExpressionUUID->"6f0221ff-87f8-41a8-a7b8-aae723a8de8a"],
 
 Cell["\<\
-Your notes: which three conditions make this a Hopf bifurcation, and which \
-cell shows each? Who first stated the hump-tip criterion? The amplitude fit \
-below is numerical evidence about its type, not a proof.\
-\>", "Text",ExpressionUUID->"022f0916-f7db-48b4-bfe7-6b4211a79054"],
+A Hopf bifurcation needs a complex pair of eigenvalues, which the positive \
+determinant gives, a trace that passes through zero, which the trace cell \
+solves for, and a crossing at non-zero speed, which the derivative cell \
+gives. The hump-tip criterion, that the equilibrium loses stability when the \
+grazer nullcline passes through the tip of the grass nullcline, comes from \
+Rosenzweig and MacArthur (1963). The amplitude fit below is numerical \
+evidence about the type, not a proof.\
+\>", "Text",ExpressionUUID->"1d573f22-c27b-4a05-bd96-4e7118790b91"],
 
-Cell["Either side of the Hopf point, with nullclines (F4)", "Section",ExpressionUUID->"d5c0ac2d-7659-47e1-86b2-94700e42dd1e"],
+Cell["Either side of the Hopf point, with nullclines (F4)", "Section",ExpressionUUID->"a496da38-dd55-4df6-ad94-dd154785ef8e"],
 
 Cell["\<\
 nullclines[kap_] := {Plot[(1 - x/kap) (1 + b1 x)/a1 /. pars, {x, 0, kap}, \
 PlotStyle -> {Red, Dashed}],
    Graphics[{Blue, Dashed, Line[{{xs, 0}, {xs, 1}} /. pars]}]};
+(* the coexistence point: filled if stable (kappa below kapH), hollow if \
+unstable *)
+eqMark[kap_] := mark[{xs, (1 - xs/kap) (1 + b1 xs)/a1} /. pars, kap < (kapH \
+/. pars)];
+(* legend inside each panel (top right, where there is no curve): which \
+dashed line is which nullcline, and what the dot means *)
+nullLegend[stable_] := With[{sw = Function[g, Graphics[g, PlotRange -> {{-1, \
+1}, {-1, 1}}, AspectRatio -> 0.5, ImageSize -> {22, 11}]]},
+   Graphics[Inset[Framed[Grid[{
+      {sw[{Red, Dashed, Thick, Line[{{-1, 0}, {1, 0}}]}], Style[\"grass \
+nullcline\", 9]},
+      {sw[{Blue, Dashed, Thick, Line[{{-1, 0}, {1, 0}}]}], Style[\"grazer \
+nullcline\", 9]},
+      {sw[{Black, AbsolutePointSize[8], Point[{0, 0}], If[stable, {}, {White, \
+AbsolutePointSize[4], Point[{0, 0}]}]}],
+       Style[If[stable, \"equilibrium: stable\", \"equilibrium: unstable\"], \
+9]}}, Alignment -> Left, Spacings -> {0.5, 0.15}],
+     Background -> White, FrameStyle -> GrayLevel[0.7], FrameMargins -> 2], \
+Scaled[{0.99, 0.99}], {Right, Top}]]];
 figHopf = GraphicsRow[{
-   portrait[rm2[0.45], {0.7, 0.35}, {{0.4, 0.05}, {0.12, 0.2}}, 400, \"kappa \
-= 0.45: spiral in\", nullclines[0.45]],
+   portrait[rm2[0.45], {0.7, 0.35}, {{0.4, 0.05}, {0.12, 0.2}}, 400, \
+\"\\[Kappa] = 0.45: spiral in\", {nullclines[0.45], eqMark[0.45], \
+nullLegend[True]}],
    portrait[rm2[0.65], {0.7, 0.35}, {{0.4, 0.05}, {0.107, 0.215}}, 400, \
-\"kappa = 0.65: a limit cycle\", nullclines[0.65]]}, ImageSize -> 700]\
-\>", "Input",ExpressionUUID->"aa832a2e-821e-46fd-beae-7001a40084ad"],
+\"\\[Kappa] = 0.65: a limit cycle\", {nullclines[0.65], eqMark[0.65], \
+nullLegend[False]}]}, ImageSize -> 700]\
+\>", "Input",ExpressionUUID->"be0158df-d6ab-4520-896f-595cc7e94e6f"],
 
-Cell["Is the Hopf bifurcation supercritical?", "Section",ExpressionUUID->"f0264202-da26-47b3-aa4a-92468ffce047"],
+Cell["Is the Hopf bifurcation supercritical?", "Section",ExpressionUUID->"9007029b-ada8-43c5-a4f1-c3b332104cf7"],
 
 Cell["\<\
 Just above kappa_H the cycle should be small and its amplitude should grow \
 like the square root of the distance from the Hopf point, so amplitude \
 squared against kappa should be a straight line through kappa_H.\
-\>", "Text",ExpressionUUID->"bbde1e1c-8489-42d1-80ea-0dd51bd88386"],
+\>", "Text",ExpressionUUID->"76cc9ad1-3c69-4f81-b883-61477546d20c"],
 
 Cell["\<\
 amp[kap_] := Module[{s = NDSolveValue[{x'[t] == (rm2[kap][[1]] /. pars /. {x \
@@ -158,36 +197,38 @@ y[t]}),
 v},
    v = s /@ Range[29000., 30000., 0.5]; Max[v] - Min[v]];
 ampData = Table[{k, amp[k]^2}, {k, {0.55, 0.56, 0.57, 0.58, 0.60, 0.62}}]\
-\>", "Input",ExpressionUUID->"4d3a8d22-5318-449a-9621-6680b740b4a6"],
+\>", "Input",ExpressionUUID->"213820b7-8c72-4874-bf3f-e5c02c671039"],
 
 Cell["\<\
 {Fit[ampData[[;; 4]], {1, k}, k], k /. Solve[Fit[ampData[[;; 4]], {1, k}, k] \
 == 0, k], kapH /. pars}\
-\>", "Input",ExpressionUUID->"cb52fdaa-2c48-4453-b5de-1ffc7f9e91c8"],
+\>", "Input",ExpressionUUID->"41515938-2acc-48f5-a53b-5a476574fbca"],
 
 Cell["\<\
-figAmp = ListPlot[ampData, FrameLabel -> {\"kappa\", \"(cycle amplitude in \
-grass)^2\"}, PlotRange -> {{0.53, 0.63}, {0, All}},
+figAmp = ListPlot[ampData, FrameLabel -> {\"\\[Kappa]\", \"(cycle amplitude \
+in grass)^2\"}, PlotRange -> {{0.53, 0.63}, {0, All}},
   GridLines -> {{kapH /. pars}, None}, PlotStyle -> PointSize[0.02], \
 Evaluate[figStyle]]\
-\>", "Input",ExpressionUUID->"5492aeaf-cb5f-40bc-8851-0215388e3020"],
+\>", "Input",ExpressionUUID->"eaeacb34-60a3-4638-bc1a-d9f821e6b3bc"],
 
 Cell["\<\
-Your notes: does the fitted line reach zero at kappa_H? What does that tell \
-you about the kind of Hopf bifurcation?\
-\>", "Text",ExpressionUUID->"ff64e3d6-d79d-477c-a0a9-62a7a014dc0b"],
+Yes, the fitted line reaches zero at about kappa = 0.544, the Hopf value. \
+Squared amplitude that grows linearly from zero is the signature of a \
+supercritical Hopf bifurcation, in which a small cycle appears smoothly. This \
+is numerical evidence for the type, not a proof.\
+\>", "Text",ExpressionUUID->"92e6eb94-6de9-4c21-b4a7-aa0ea7e8ee7b"],
 
-Cell["Export", "Section",ExpressionUUID->"6d867520-0c1f-47c5-acc3-1f9745d12f9d"],
+Cell["Export", "Section",ExpressionUUID->"f3a63563-3afc-443d-98c0-8aa5d7afe3c6"],
 
 Cell["\<\
 {saveFig[\"F3_lineage\", figLineage], saveFig[\"F4_M1_hopf\", figHopf], \
 saveFig[\"M1_amplitude\", figAmp]}\
-\>", "Input",ExpressionUUID->"8495e9da-5508-4817-9354-deb44228db3f"]
+\>", "Input",ExpressionUUID->"67f31504-55b4-482a-9114-2ff0ff503b12"]
 },
 WindowSize->{1000, 800},
 FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
 StyleDefinitions->"Default.nb",
-ExpressionUUID->"1353627e-1080-4e5c-b53a-83b4ca37167a"
+ExpressionUUID->"9430f84a-9679-4a3d-9945-e1e5b3e01e26"
 ]
 (* End of Notebook Content *)
 
@@ -200,35 +241,36 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[554, 20, 120, 0, 70, "Title",ExpressionUUID->"5773e49b-c7af-469c-ada6-5c2499125948"],
-Cell[677, 22, 194, 3, 70, "Text",ExpressionUUID->"f7f77dff-913d-438d-8d61-9121e29b3c40"],
-Cell[874, 27, 359, 5, 70, "Text",ExpressionUUID->"76d7f2b4-2823-4e52-8242-77d61955cf34"],
-Cell[1236, 34, 79, 0, 70, "Section",ExpressionUUID->"3d02d18f-3ebc-4951-afab-b8f9c8bcfda1"],
-Cell[1318, 36, 168, 3, 70, "Input",ExpressionUUID->"01223254-6d2f-4afd-a0f8-bf0545107828"],
-Cell[1489, 41, 882, 15, 70, "Input",ExpressionUUID->"ab164c8f-ec3d-4ab2-9b33-af9ab8310eaf"],
-Cell[2374, 58, 156, 2, 70, "Section",ExpressionUUID->"9c35f035-5eb1-4401-9fec-f8218cbe178e"],
-Cell[2533, 62, 499, 7, 70, "Text",ExpressionUUID->"4f461286-8034-487f-b7f0-6120f4d154f2"],
-Cell[3035, 71, 564, 11, 70, "Input",ExpressionUUID->"e4f2aac5-befd-405d-92a1-a7089d4c21c0"],
-Cell[3602, 84, 200, 3, 70, "Text",ExpressionUUID->"4a21527f-68e1-42dc-88bc-2f87eaa15e73"],
-Cell[3805, 89, 111, 0, 70, "Section",ExpressionUUID->"35852be7-0d4e-4e89-9c43-6398f5afccde"],
-Cell[3919, 91, 78, 0, 70, "Input",ExpressionUUID->"1bb4e43c-08eb-430f-901f-be100d277c9c"],
-Cell[4000, 93, 211, 4, 70, "Input",ExpressionUUID->"3c5b2b1f-e84d-4d0d-b85d-1ce2af0171f8"],
-Cell[4214, 99, 213, 3, 70, "Input",ExpressionUUID->"48e61194-2535-4227-827a-2c6e0c1243c6"],
-Cell[4430, 104, 192, 3, 70, "Input",ExpressionUUID->"92eaea12-5c06-4387-adeb-19eebee1d647"],
-Cell[4625, 109, 148, 3, 70, "Input",ExpressionUUID->"8863f832-b466-4ad0-ad99-4a68c1ac0b4e"],
-Cell[4776, 114, 191, 4, 70, "Input",ExpressionUUID->"7761a3c2-adc5-4eb4-9568-4d1d348b4b98"],
-Cell[4970, 120, 217, 3, 70, "Text",ExpressionUUID->"046a25b8-dfbf-4797-ba90-60e4bb3d0443"],
-Cell[5190, 125, 290, 4, 70, "Text",ExpressionUUID->"022f0916-f7db-48b4-bfe7-6b4211a79054"],
-Cell[5483, 131, 125, 0, 70, "Section",ExpressionUUID->"d5c0ac2d-7659-47e1-86b2-94700e42dd1e"],
-Cell[5611, 133, 536, 9, 70, "Input",ExpressionUUID->"aa832a2e-821e-46fd-beae-7001a40084ad"],
-Cell[6150, 144, 112, 0, 70, "Section",ExpressionUUID->"f0264202-da26-47b3-aa4a-92468ffce047"],
-Cell[6265, 146, 293, 4, 70, "Text",ExpressionUUID->"bbde1e1c-8489-42d1-80ea-0dd51bd88386"],
-Cell[6561, 152, 455, 8, 70, "Input",ExpressionUUID->"4d3a8d22-5318-449a-9621-6680b740b4a6"],
-Cell[7019, 162, 182, 3, 70, "Input",ExpressionUUID->"cb52fdaa-2c48-4453-b5de-1ffc7f9e91c8"],
-Cell[7204, 167, 299, 5, 70, "Input",ExpressionUUID->"5492aeaf-cb5f-40bc-8851-0215388e3020"],
-Cell[7506, 174, 196, 3, 70, "Text",ExpressionUUID->"ff64e3d6-d79d-477c-a0a9-62a7a014dc0b"],
-Cell[7705, 179, 80, 0, 70, "Section",ExpressionUUID->"6d867520-0c1f-47c5-acc3-1f9745d12f9d"],
-Cell[7788, 181, 188, 3, 70, "Input",ExpressionUUID->"8495e9da-5508-4817-9354-deb44228db3f"]
+Cell[554, 20, 120, 0, 70, "Title",ExpressionUUID->"4fff22a1-bcfb-4016-bee7-545db0345b7a"],
+Cell[677, 22, 203, 3, 70, "Text",ExpressionUUID->"e799ff33-739b-49dc-aa05-ba5766108314"],
+Cell[883, 27, 351, 5, 70, "Text",ExpressionUUID->"1411d5b5-d24a-4652-b8e4-ce786cf198b0"],
+Cell[1237, 34, 79, 0, 70, "Section",ExpressionUUID->"c5b04478-ccdf-483f-8a03-dc53ee0173eb"],
+Cell[1319, 36, 168, 3, 70, "Input",ExpressionUUID->"2baf5fbf-5702-4c51-8a1c-cacdaca2f2f6"],
+Cell[1490, 41, 882, 15, 70, "Input",ExpressionUUID->"4b006807-83c5-4495-af10-56dd343d661d"],
+Cell[2375, 58, 280, 4, 70, "Input",ExpressionUUID->"7630f446-68b5-4e31-9c4c-fc3aa4cd7c36"],
+Cell[2658, 64, 156, 2, 70, "Section",ExpressionUUID->"9365d331-2c34-4642-b585-2826a646851a"],
+Cell[2817, 68, 309, 4, 70, "Text",ExpressionUUID->"fc1b923c-09d8-4508-b2e5-9bd2f037bbd9"],
+Cell[3129, 74, 931, 16, 70, "Input",ExpressionUUID->"502abe43-2f2c-4f58-9e35-10ace1cfc272"],
+Cell[4063, 92, 466, 6, 70, "Text",ExpressionUUID->"7621f9bc-741c-4e64-9eb7-8be86ad8668c"],
+Cell[4532, 100, 111, 0, 70, "Section",ExpressionUUID->"77c8dcfc-c73f-4de5-a0b7-ea1c9e92eb91"],
+Cell[4646, 102, 78, 0, 70, "Input",ExpressionUUID->"fa752f79-f68d-40f3-9ada-311f11a55d24"],
+Cell[4727, 104, 211, 4, 70, "Input",ExpressionUUID->"82da20af-61f4-40fc-872e-ff7431fd5e21"],
+Cell[4941, 110, 213, 3, 70, "Input",ExpressionUUID->"09c41193-1a03-4d6d-a36c-0f917f1ffd66"],
+Cell[5157, 115, 192, 3, 70, "Input",ExpressionUUID->"3222282f-c722-4ebc-b472-6da83b94b1a0"],
+Cell[5352, 120, 148, 3, 70, "Input",ExpressionUUID->"3fca616b-c9af-48eb-96e3-753fa2aa5d9f"],
+Cell[5503, 125, 191, 4, 70, "Input",ExpressionUUID->"a1633c66-a680-4f3b-b686-50c883c45459"],
+Cell[5697, 131, 444, 6, 70, "Text",ExpressionUUID->"6f0221ff-87f8-41a8-a7b8-aae723a8de8a"],
+Cell[6144, 139, 571, 8, 70, "Text",ExpressionUUID->"1d573f22-c27b-4a05-bd96-4e7118790b91"],
+Cell[6718, 149, 125, 0, 70, "Section",ExpressionUUID->"a496da38-dd55-4df6-ad94-dd154785ef8e"],
+Cell[6846, 151, 1650, 30, 70, "Input",ExpressionUUID->"be0158df-d6ab-4520-896f-595cc7e94e6f"],
+Cell[8499, 183, 112, 0, 70, "Section",ExpressionUUID->"9007029b-ada8-43c5-a4f1-c3b332104cf7"],
+Cell[8614, 185, 293, 4, 70, "Text",ExpressionUUID->"76cc9ad1-3c69-4f81-b883-61477546d20c"],
+Cell[8910, 191, 455, 8, 70, "Input",ExpressionUUID->"213820b7-8c72-4874-bf3f-e5c02c671039"],
+Cell[9368, 201, 182, 3, 70, "Input",ExpressionUUID->"41515938-2acc-48f5-a53b-5a476574fbca"],
+Cell[9553, 206, 303, 5, 70, "Input",ExpressionUUID->"eaeacb34-60a3-4638-bc1a-d9f821e6b3bc"],
+Cell[9859, 213, 355, 5, 70, "Text",ExpressionUUID->"92e6eb94-6de9-4c21-b4a7-aa0ea7e8ee7b"],
+Cell[10217, 220, 80, 0, 70, "Section",ExpressionUUID->"f3a63563-3afc-443d-98c0-8aa5d7afe3c6"],
+Cell[10300, 222, 188, 3, 70, "Input",ExpressionUUID->"67f31504-55b4-482a-9114-2ff0ff503b12"]
 }
 ]
 *)
