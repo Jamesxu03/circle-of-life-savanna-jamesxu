@@ -13,4 +13,4 @@ Do[If[tst`c[[1]] === "Input", tst`k++;
      "   = " <> StringTake[ToString[tst`r, InputForm], UpTo[500]]]];
    If[MemberQ[{Graphics, Graphics3D, Legended}, Head[tst`r]],
     Export["_build/test_out/" <> tst`name <> "_" <> IntegerString[tst`k, 10, 2] <> ".png", tst`r, ImageResolution -> 70]]], {tst`c, tst`cells}];
-Print["total ", Round[AbsoluteTime[] - tst`tAll, 0.1], " s"];
+Print["total ", Round[AbsoluteTime[] - tst`tAll, 0.1]"];
