@@ -10,10 +10,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       154,          7]
-NotebookDataLength[    421015,       9384]
-NotebookOptionsPosition[    409512,       9255]
-NotebookOutlinePosition[    409854,       9270]
-CellTagsIndexPosition[    409811,       9267]
+NotebookDataLength[    421052,       9384]
+NotebookOptionsPosition[    409549,       9255]
+NotebookOutlinePosition[    409891,       9270]
+CellTagsIndexPosition[    409848,       9267]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
@@ -9228,12 +9228,12 @@ Cell["\<\
 One 3,000-unit hold at the nominal parameters takes about 0.008 s and 11,212 \
 steps (PrecisionGoal 9, AccuracyGoal 12). A Lyapunov run at kappa = 1 covers \
 25,000 units (5,000 of transient and 4,000 pieces of 5 units) with the \
-variational equation, and takes about 1.9 s, which is 34 times the 0.056 s of \
-a plain run of the same length. The scoreboard function scoreColumn takes 4.0 \
-s for 50 draws, 7.8 s for 100 and 15.7 s for 200, or 0.078 s per draw each \
-time, so its cost is linear in the number of draws and 2,000 draws take about \
-2.6 minutes. These are timings on one laptop and vary by a few percent from \
-run to run.\
+variational equation, and takes about 2 s, which is about 35 times the 0.056 \
+s of a plain run of the same length (34 to 36 times across runs). The \
+scoreboard function scoreColumn takes about 0.08 s per draw at 50, 100 and \
+200 draws (4.2, 8.3 and 16.4 s in the run above), so its cost is linear in \
+the number of draws and 2,000 draws take under three minutes. These are \
+timings on one laptop and vary by a few percent from run to run.\
 \>", "Text",ExpressionUUID->"500b1100-4568-44c6-8fed-08f19be8719b"],
 
 Cell["Export", "Section",ExpressionUUID->"c3a11455-c012-4df4-8443-31b0136da59e"],

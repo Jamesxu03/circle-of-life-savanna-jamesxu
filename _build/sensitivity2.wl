@@ -18,19 +18,24 @@ Module[{s = run[um["state"], 0, 1, 30000], cen, yc, firsts},
   cen = Range[14., 30000., 14.]; yc = s[[2]] /@ cen;
   firsts = Table[Module[{noisy = yc RandomVariate[LogNormalDistribution[0, 0.2], Length[cen]]},
      SelectFirst[Range[9, Length[cen]], Mean[noisy[[# - 8 ;; #]]] > thr &, Missing[]]], {200}];
+  Print["(B) mean of the log-normal error factor Exp[0.2^2/2] = ", Round[Exp[0.2^2/2], 0.01]];
   Print["(B) unpoached, noisy yearly count over 30,000 units (", Round[30000 26/365], " yr): trials with any false alarm ", Count[firsts, _Integer], "/200; median years to first false alarm ", If[Count[firsts, _Integer] > 0, Round[Median[Cases[firsts, _Integer]]], "-"]]];
-(* (C) sudden poaching and basin escape: years from alarm (noise-free cycle-mean herd > thr) to loss (cycle-mean lions < bar) *)
+(* (C) sudden poaching: the alarm is the noise-free herd averaged over one lion cycle (131 units) passing thr;
+   it is first available at t = 130, when one full cycle of counts exists. The loss time is when the lions
+   themselves first fall below the bar. Times are in model units; 26 days per unit converts them to years. *)
 cyc[v_] := MovingAverage[v, 131];
-lead[u0_, qv_, T_] := Module[{s = run[u0, qv, 1, T], g, ym, zm, tL, tD},
-   g = Range[0., T, 1.]; ym = cyc[s[[2]] /@ g]; zm = cyc[s[[3]] /@ g];
-   tL = SelectFirst[Range[Length[zm]], zm[[#]] < bar &, Missing[]];
-   tD = SelectFirst[Range[Length[ym]], ym[[#]] > thr &, Missing[]];
-   {tD, tL}];
-Print["(C) sudden jump to q=0.007 from today's state: {alarm, loss} in units ", lead[um["state"], 0.007, 6000]];
-Module[{ns = nominalStarts[20], res},
+lead[u0_, qv_, T_] := Module[{s = run[u0, qv, 1, T], g, ym, zr, iD, tL},
+   g = Range[0., T, 1.]; ym = cyc[s[[2]] /@ g]; zr = s[[3]] /@ g;
+   iD = SelectFirst[Range[Length[ym]], ym[[#]] > thr &, Missing[]];
+   tL = SelectFirst[Range[Length[zr]], zr[[#]] < bar &, Missing[]];
+   {If[IntegerQ[iD], g[[iD + 130]], iD], If[IntegerQ[tL], g[[tL]], tL]}];
+Print["(C) sudden jump to q=0.007 from today's state: {first alarm t, lions below bar t} ", lead[um["state"], 0.007, 6000]];
+Module[{ns = nominalStarts[20], res, lost, kept},
   res = lead[#["state"], 0.006, 6000] & /@ ns;
-  Print["(C) q=0.006 from 20 phases {alarm, loss}: ", res];
-  Print["(C) leads in years where lost: ", Round[(#[[2]] - #[[1]]) 26/365] & /@ Select[res, IntegerQ[#[[2]]] && IntegerQ[#[[1]]] &]]];
+  lost = Select[res, NumberQ[#[[2]]] &]; kept = Select[res, ! NumberQ[#[[2]]] &];
+  Print["(C) q=0.006 from 20 phases {first alarm t, lions below bar t}: ", res];
+  Print["(C) phases that lose the pride ", Length[lost], "; years from first alarm to loss: ", N@Round[(#[[2]] - #[[1]]) 26/365, 0.1] & /@ lost];
+  Print["(C) phases that keep the pride ", Length[kept], "; of these the alarm fired in ", Count[kept, {_?NumberQ, _}]]];
 Print["time ", Round[AbsoluteTime[] - t0]];
 (* (D) cycle statistics on the slow reserve (slow[4]) with and without its cull c = 0.05, log variables *)
 slowStats[cv_] := Module[{pp = slow[4], sl, ts, xs, ys, zs},
