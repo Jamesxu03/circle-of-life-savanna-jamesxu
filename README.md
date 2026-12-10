@@ -69,4 +69,4 @@ Each row gives a number as the report quotes it, the notebook that computes it a
 
 ## Use of generative AI
 
-Claude (by Anthropic) was used as a coding copilot while I wrote the simulation code, mainly to help debug errors. I designed the model, ran the simulations and interpreted the results myself, and I checked and edited all AI-assisted code and text before including it.
+Generative AI was used in two ways in this coursework. First, it was used as a coding copilot while I wrote the simulation code, mainly to help debug errors. Second, it was used as a writing assistant to make the report clearer and more coherent: it helped shorten the abstract and correct grammar. I designed the model, ran the simulations and interpreted the results myself, and I checked and edited all AI-assisted code and text before including it.
