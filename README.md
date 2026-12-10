@@ -67,4 +67,4 @@ Each row gives a number as the report quotes it, the notebook that computes it a
 
 ## Use of generative AI
 
-The code, the notebooks, the figures and the first draft of the report were produced with a generative AI assistant (Claude, by Anthropic). The report's last section states what the assistant did and what the author did, and the commit messages record which files it generated.
+The code, the notebooks, the figures and the first draft of the report were produced with a generative AI assistant (Claude, by Anthropic). The report's last section states what the assistant did and what the author did.
