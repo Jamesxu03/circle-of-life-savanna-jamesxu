@@ -37,7 +37,7 @@ Column[{
   Grid[{{"nominal q_inv, q_H, q_SN", {qInv[pars], qHopf[pars], qSN[1] /. pars}}, {"share of draws with q_inv < 0", N@Mean[Boole[# < 0] & /@ qiL]}}, Frame -> All],
   Grid[Prepend[{#[[1]], Round[#[[2]], 0.01]} & /@ rhoS, {"parameter", "Spearman rank correlation with q_inv"}], Frame -> All]}, Spacings -> 1.5]
 #% Text
-The median q_inv is 0.0015, the median q_H 0.0067, close to nominal, and the median q_SN 0.0075, and q_inv is negative in about a quarter of draws. The rank correlations say q_inv falls with the grazers' attack rate a1 (about -0.6) and rises with the lions' a2 (about +0.55). A negative q_inv means that a reserve which has lost its lions could not get them back even with no poaching, so "anti-poaching lets them recover" becomes "never let them fall".
+The median q_inv is 0.0015, the median q_H 0.0067, close to nominal, and the median q_SN 0.0075, and q_inv is negative in about a quarter of draws. The rank correlations say q_inv falls with the grazers' attack rate a1 (about -0.6) and rises with the lions' a2 (about +0.58). A negative q_inv means that a reserve which has lost its lions could not get them back even with no poaching, so "anti-poaching lets them recover" becomes "never let them fall".
 #% Input
 pctq[l_] := 10^4 l;   (* poaching as % of the nominal natural lion mortality 0.01 *)
 histQ[l_, lab_, nom_] := Histogram[pctq[l], 20, FrameLabel -> {lab, "draws"}, ImageSize -> 300,

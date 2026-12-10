@@ -38594,8 +38594,7 @@ rsAFr+OaXTwI+x9F5zwC
 
 Cell["\<\
 Lions first appear at kappa = 0.20 and the three species settle to a steady \
-state up to 0.77. Regular cycles start at 0.768 and period-double into chaos \
-from about 0.96, and at about 1.208 most of the lions go at once, after which \
+state up to 0.77. Regular cycles start at 0.768 and are chaotic from about 0.96 (Abrams and Roth find a period doubling near 0.90, which this sweep's step does not resolve), and at about 1.208 most of the lions go at once, after which \
 the rest decline smoothly to zero at 1.32. The up and down sweeps differ for \
 1.152 < kappa < 1.208, where two attractors coexist, and a low value near the \
 upper end is slow regrowth and not a second attractor, since the lions' \

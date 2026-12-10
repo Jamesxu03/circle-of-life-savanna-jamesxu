@@ -102,7 +102,7 @@ figOrbit = Show[
      Alignment -> Left, Spacings -> {0.6, 0.3}], Background -> White, FrameStyle -> GrayLevel[0.7], FrameMargins -> 4],
     Scaled[{0.02, 0.04}], {Left, Bottom}]}]
 #% Text
-Lions first appear at kappa = 0.20 and the three species settle to a steady state up to 0.77. Regular cycles start at 0.768 and period-double into chaos from about 0.96, and at about 1.208 most of the lions go at once, after which the rest decline smoothly to zero at 1.32. The up and down sweeps differ for 1.152 < kappa < 1.208, where two attractors coexist, and a low value near the upper end is slow regrowth and not a second attractor, since the lions' e-folding time there is of order 10,000 units and I held each value for 150,000. The figure reproduces Example 1 of Abrams and Roth (1994), with the lower panel of invasion rates added here.
+Lions first appear at kappa = 0.20 and the three species settle to a steady state up to 0.77. Regular cycles start at 0.768 and are chaotic from about 0.96 (Abrams and Roth find a period doubling near 0.90, which this sweep's step does not resolve), and at about 1.208 most of the lions go at once, after which the rest decline smoothly to zero at 1.32. The up and down sweeps differ for 1.152 < kappa < 1.208, where two attractors coexist, and a low value near the upper end is slow regrowth and not a second attractor, since the lions' e-folding time there is of order 10,000 units and I held each value for 150,000. The figure reproduces Example 1 of Abrams and Roth (1994), with the lower panel of invasion rates added here.
 #% Section
 The upper edge of the lion-rich state
 #% Text

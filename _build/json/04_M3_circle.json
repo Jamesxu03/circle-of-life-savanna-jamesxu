@@ -33,7 +33,7 @@
 ],
 [
 "Text",
-"I take the nutrient pool as the main model. In scaled form the pool obeys dn/dt = m (d1 y + d2 z - n) and the capacity becomes kappa (1 + rho n), so at rho = 1 each unit of grass embodied in a carcass adds one unit of capacity. The pool is the physical picture, with deaths feeding it and a turnover time 1/m, and the instantaneous form is its limit as m grows large. The weak point is the reading of K as capacity without animal inputs, with carcasses as a local subsidy."
+"I take the nutrient pool as the main model. In scaled form the pool obeys dn/dt = m (d1 y + d2 z - n) and the capacity becomes kappa (1 + rho n), so n is the rate at which the pool releases nutrients (the pool holds n/m), rho has the units of time, and at rho = 1 and kappa = 1 the capacity gained equals the grass embodied in one time unit's carcasses. The pool is the physical picture, with deaths feeding it and a turnover time 1/m, and the instantaneous form is its limit as m grows large. The weak point is the reading of K as capacity without animal inputs, with carcasses as a local subsidy."
 ],
 [
 "Section",

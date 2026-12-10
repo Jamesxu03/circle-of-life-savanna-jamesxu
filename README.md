@@ -60,7 +60,7 @@ Each row gives a number as the report quotes it, the notebook that computes it a
 | Slow grazer: lions highest between kappa of about 1.2 and 1.5, falling to zero near 7.6 | `06_robustness` | (b) Slower grazers: enrichment |
 | Slow grazer: lions lost near q = 0.018 | `06_robustness` | (b) Slower grazers: poaching |
 | Slow grazer's unmanaged herd falls to 2e-11 against 0.015 for the fast grazer | `06_robustness` | Scoreboard with a slower grazer |
-| A fixed cull of 0.2 removes the slow reserve's pride in every draw | `06_robustness` | Scoreboard with a slower grazer |
+| A fixed cull of 0.2 fails the requirement in every draw of the slow reserve | `06_robustness` | Scoreboard with a slower grazer |
 | Lions' minimum 1e-73 at w = 0, 1e-17 at w = 0.5, 1e-7 at w = 1; stable for 2.0 < w < 15.6 | `06_robustness` | The sourced clocks; Predator interference at the sourced clocks |
 | E-folding time near 10,000 units at kappa = 1.35; default solver stops near t = 100,000 | `06_robustness` | Two traps: run length and stiffness |
 | Baseline fails in 1 of 1,909 fast draws (draw 457) and 2 of 2,000 slow draws (215 and 1730) | `_build/baseline_failures.wl` | Reads the scoreboard cell of notebook 06 |
