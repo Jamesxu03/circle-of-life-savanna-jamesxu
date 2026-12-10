@@ -44,7 +44,7 @@
 \title{Cliffs in the Circle of Life:\\ enrichment, poaching and the loss of a top predator\\ in a three-level food chain}
 \author{James Xu (CID 02607578)\\[2pt]
   \small DESE71019 Modelling and Simulation, Imperial College London}
-\date{10 December 2026}
+\date{}
 
 \begin{document}
 \maketitle
@@ -438,13 +438,20 @@ The approach is quiet. From $q\approx0.0033$ the chaos has given way to a steady
   \end{tabular}
 \end{table}
 
-Figure~\ref{fig:F8} joins the two continuous dials in one chart. The black outline encloses the cells that pass at the nominal parameters, and it reaches poaching of $+50\%$. The cells that pass in 95\% of draws are far fewer: pastures between 0.6 and 1.0 of the reference with no poaching, and between 0.7 and 1.0 with poaching of $+10\%$. Ten per cent enrichment already fails (85\%). Near the bar a share of 200 draws has a standard error of about 1.5 points, so cells at 190 or 191 are marginal. Notebook \texttt{05\_interventions.nb} animates the stepwise poaching sweep (section ``Animation of the sweep''; \href{https://github.com/Jamesxu03/circle-of-life-savanna-jamesxu/blob/main/figures/poaching_sweep.gif}{\texttt{figures/poaching\_sweep.gif}}) and ends with a model with sliders for $\kap$, $q$ and $c$ (section ``Interactive'').
+Figure~\ref{fig:F8} joins the two continuous dials in one chart. The black outline encloses the cells that pass at the nominal parameters, and it reaches poaching of $+50\%$. The cells that pass in 95\% of draws are far fewer: pastures between 0.6 and 1.0 of the reference with no poaching, and between 0.7 and 1.0 with poaching of $+10\%$. Ten per cent enrichment already fails (85\%). Near the bar a share of 200 draws has a standard error of about 1.5 points, so cells at 190 or 191 are marginal. Notebook \texttt{05\_interventions.nb} animates the stepwise poaching sweep (section ``Animation of the sweep''; \href{https://github.com/Jamesxu03/circle-of-life-savanna-jamesxu/blob/main/figures/poaching_sweep.gif}{\texttt{figures/poaching\_sweep.gif}}) and ends with a model with sliders for $\kap$, $q$ and $c$ (section ``Interactive''); Figure~\ref{fig:manip} shows it with poaching at the top of its range.
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.8\linewidth]{F8_design_chart}
   \caption{Design chart over pasture richness $\kap$ and poaching $q$. Each cell gives the number of 200 parameter draws (within $\pm20\%$) that meet the requirement. Cells with 190 or more, the 95\% bar, have a white outline. The black outline encloses the cells in which all ten starts at the nominal parameters meet it.}
   \label{fig:F8}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\linewidth]{manipulate}
+  \caption{The interactive model in notebook~05, a \texttt{Manipulate} with sliders for $\kap$ (0.4 to 1.4), $q$ (0 to 0.007) and $c$ (0 to 0.5), each setting running 3{,}000 time units from $(0.8,0.15,9)$. Shown at $\kap\approx1$, $q=0.007$ (above $\qH$) and $c=0$: left, the run in the (grass, grazers) plane, which settles on the lion-free cycle; right, the lions, gone within about 1{,}000 units.}
+  \label{fig:manip}
 \end{figure}
 
 Every number in this section belongs to a grazer that lives two months. Do the verdicts survive a slower one?

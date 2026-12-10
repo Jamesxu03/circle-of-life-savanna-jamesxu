@@ -35,7 +35,7 @@ The section "Interactive" of notebook 05 is a `Manipulate` with sliders for past
 
 - Every code cell was evaluated in the Wolfram 15.0.1 kernel from a script (`_build/test.wl`), one cell at a time, with no messages.
 - The figures in `figures/` are the ones those runs exported.
-- The `Manipulate` was rendered at three slider settings by a script. It has not been tested by hand on screen.
+- The `Manipulate` was rendered at three slider settings by a script and then used by hand on screen; `figures/manipulate.jpg` is a screenshot of it (shown in section 7 of the report).
 
 ## `_build/`
 
