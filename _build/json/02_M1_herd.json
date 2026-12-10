@@ -113,6 +113,18 @@
 ],
 [
 "Section",
+"The limit cycle at kappa = 1"
+],
+[
+"Text",
+"This cell runs grass and grazers at kappa = 1 in log variables for 3,000 units and measures the period (the mean time between upward crossings of grass = 0.5 over the last ten cycles) and the lowest grass over the last 1,000 units, as a fraction of the carrying capacity (which is 1 at kappa = 1). It gives a period of 19.80 and a lowest grass of 0.00042, which is 0.042% of capacity. The report uses the two numbers for the sentence that at kappa = 1 the grass falls to 0.04% of capacity every 20 time units."
+],
+[
+"Input",
+"cycle1 = Module[{sol, ev, times, ts},\n   {sol, ev} = Reap[NDSolveValue[{a'[t] == (1 - Exp[a[t]] - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. pars),\n       b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - d1 /. pars), a[0] == Log[0.5], b[0] == Log[0.2],\n       WhenEvent[a[t] > Log[0.5], Sow[t]]}, {a, b}, {t, 0, 3000}, MaxSteps -> Infinity, PrecisionGoal -> 10, AccuracyGoal -> 12]];\n   times = ev[[1]]; ts = Subdivide[2000., 3000., 200000];\n   <|\"period\" -> (times[[-1]] - times[[-11]])/10, \"lowest grass\" -> Exp[Min[sol[[1]] /@ ts]], \"lowest grass as % of capacity\" -> 100 Exp[Min[sol[[1]] /@ ts]],\n    \"highest grass\" -> Exp[Max[sol[[1]] /@ ts]], \"lowest grazers\" -> Exp[Min[sol[[2]] /@ ts]]|>]"
+],
+[
+"Section",
 "Export"
 ],
 [

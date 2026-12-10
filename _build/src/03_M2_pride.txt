@@ -118,6 +118,21 @@ Grid[Prepend[edgeRows, {"kappa", "number of maxima", "mean interval", "largest m
 #% Text
 At each value from 1.188 to 1.208 the lion-rich state is a regular cycle with the largest and steadiest lion numbers. Its amplitude stays finite right up to the edge and its period stays finite, which is consistent with a fold of limit cycles and not a Hopf bifurcation, where the cycle would shrink to zero. This comes from one start per value, so it is not a proof.
 #% Section
+Grass minimum on the two attractors
+#% Text
+Where two attractors coexist (1.152 < kappa < 1.208) this cell takes the carried state of the up sweep (the lion-rich attractor) and of the down sweep (the lion-poor attractor) at kappa = 1.16, 1.18 and 1.20 (and the reference attractor at kappa = 1), runs each for 3,000 units in log variables, and records the lowest grass and the mean lions over the final 1,000 units. The report uses the pair of grass minima to show that on the lion-poor attractor nothing turns the grass crash back, whereas the lion-rich attractor never lets the grass fall far. The lion-poor minimum is 0.0032, 0.0011 and 0.0005 at the three values, the lion-rich minimum 0.096, 0.24 and 0.23; on the reference attractor at kappa = 1 the lowest grass is 0.152.
+#% Input
+grassMin[u0_, kap_] := Module[{s, ts},
+   s = NDSolveValue[{a'[t] == (1 - Exp[a[t]]/kap - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. pars),
+      b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - a2 Exp[c[t]]/(1 + b2 Exp[b[t]]) - d1 /. pars),
+      c'[t] == (a2 Exp[b[t]]/(1 + b2 Exp[b[t]]) - d2 /. pars),
+      a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]]}, {a, b, c}, {t, 0, 3000}, MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];
+   ts = Subdivide[2000., 3000., 100000];
+   <|"lowest grass" -> Exp[Min[s[[1]] /@ ts]], "mean lions" -> Mean[Exp[s[[3]] /@ ts]]|>];
+grassTable = Table[<|"kappa" -> kv, "lion-rich (up sweep)" -> grassMin[SelectFirst[up, Abs[#[[1]] - kv] < 10^-6 &][[3]], kv],
+    "lion-poor (down sweep)" -> grassMin[SelectFirst[dn, Abs[#[[1]] - kv] < 10^-6 &][[3]], kv]|>, {kv, {1.16, 1.18, 1.2}}];
+{grassTable, <|"kappa" -> 1., "reference attractor (up sweep)" -> grassMin[SelectFirst[up, Abs[#[[1]] - 1.] < 10^-6 &][[3]], 1.]|>}
+#% Section
 Why the lions go: the invasion rate on the lion-free cycle
 #% Input
 strip = Table[{kv, f2bar[kv, 0] - (d2 /. pars)}, {kv, 0.80, 1.50, 0.05}];
@@ -184,7 +199,13 @@ figDiv = Show[ListLinePlot[meanSep, PlotStyle -> Black],
   PlotLabel -> Style[Row[{ToString[Length[starts]] <> " pairs, started ", Superscript[10, -8], " apart, \[Kappa] = 1"}], 13],
   Epilog -> Text[Style["red dashed: fit over t = 200 to 1500,\nslope " <> ToString[NumberForm[slopeDiv, {3, 4}]] <> " per time unit", Red, 13], {2450, -13}, {1, 0}]]
 #% Text
-Yes. The variational equation gives 0.0065 to 0.0075 in single runs at kappa = 1, and the divergence of 40 pairs of starts gives a slope of 0.0070. A rate of 0.0070 gives a forecast horizon 1/lambda of about 140 time units, which is about ten years at 26 days per unit. An error grows tenfold in ln(10)/lambda, about 330 units or about 23 years.
+Yes. The variational equation gives 0.0062 to 0.0072 in seven single runs at kappa = 1 (see the seven-run cell below), and the divergence of 40 pairs of starts gives a slope of 0.0070. A rate of 0.0070 gives a forecast horizon 1/lambda of about 140 time units, which is about ten years at 26 days per unit. An error grows tenfold in ln(10)/lambda, about 330 units or about 23 years.
+#% Text
+The exponent depends slightly on the random direction in which the tangent vector starts. This cell runs the same calculation as above seven times at kappa = 1, with a fixed seed so that the directions are reproducible, and gives the seven values with their minimum, maximum and mean. The seven values run from 0.0062 to 0.0072 with a mean of 0.0068. The report uses the range for its sentence on the scatter between runs.
+#% Input
+SeedRandom[7];
+lamSeven = Table[lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}], {7}];
+<|"seven runs" -> lamSeven, "minimum" -> Min[lamSeven], "maximum" -> Max[lamSeven], "mean" -> Mean[lamSeven]|>
 #% Section
 A Poincaré section and return map
 #% Input
@@ -203,6 +224,12 @@ figPoinc = GraphicsRow[{
     Epilog -> {GrayLevel[0.4], AbsoluteThickness[1], Dashed, Line[{{0.950, 0.950}, {0.981, 0.981}}]}]}, ImageSize -> 600, Spacings -> 0, Alignment -> Bottom]
 #% Text
 The crossings lie on a single line, and grass at one crossing against grass at the next is a single-valued curve with two humps. So the three-dimensional flow behaves almost like a one-dimensional map with two humps, which is what a deterministic chaotic attractor looks like, whereas a cloud of points would have meant noise or more dimensions.
+#% Text
+This cell repeats the 30,000-unit run of the section with the crossing times recorded, and gives the number of crossings (the count above) and the mean time between them. The report uses the mean interval as the length of one lion cycle, and the count for the caption of the Poincaré figure. It gives 228 crossings and a mean interval of 131.4 units.
+#% Input
+tPoinc = Reap[NDSolveValue[{eqs[0, 1, 0, 0, pars], Thread[{x[0], y[0], z[0]} == um["state"]],
+      WhenEvent[z[t] < 9., Sow[t]]}, z[30000], {t, 0, 30000}, MaxSteps -> Infinity, PrecisionGoal -> 10, AccuracyGoal -> 12]][[2, 1]];
+<|"crossings" -> Length[tPoinc], "mean interval between crossings" -> Mean[Differences[tPoinc]], "30,000 divided by crossings" -> 30000./Length[tPoinc]|>
 #% Section
 Export
 #% Input

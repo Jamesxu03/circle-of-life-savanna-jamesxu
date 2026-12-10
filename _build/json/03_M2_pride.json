@@ -113,6 +113,18 @@
 ],
 [
 "Section",
+"Grass minimum on the two attractors"
+],
+[
+"Text",
+"Where two attractors coexist (1.152 < kappa < 1.208) this cell takes the carried state of the up sweep (the lion-rich attractor) and of the down sweep (the lion-poor attractor) at kappa = 1.16, 1.18 and 1.20 (and the reference attractor at kappa = 1), runs each for 3,000 units in log variables, and records the lowest grass and the mean lions over the final 1,000 units. The report uses the pair of grass minima to show that on the lion-poor attractor nothing turns the grass crash back, whereas the lion-rich attractor never lets the grass fall far. The lion-poor minimum is 0.0032, 0.0011 and 0.0005 at the three values, the lion-rich minimum 0.096, 0.24 and 0.23; on the reference attractor at kappa = 1 the lowest grass is 0.152."
+],
+[
+"Input",
+"grassMin[u0_, kap_] := Module[{s, ts},\n   s = NDSolveValue[{a'[t] == (1 - Exp[a[t]]/kap - a1 Exp[b[t]]/(1 + b1 Exp[a[t]]) /. pars),\n      b'[t] == (a1 Exp[a[t]]/(1 + b1 Exp[a[t]]) - a2 Exp[c[t]]/(1 + b2 Exp[b[t]]) - d1 /. pars),\n      c'[t] == (a2 Exp[b[t]]/(1 + b2 Exp[b[t]]) - d2 /. pars),\n      a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]]}, {a, b, c}, {t, 0, 3000}, MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];\n   ts = Subdivide[2000., 3000., 100000];\n   <|\"lowest grass\" -> Exp[Min[s[[1]] /@ ts]], \"mean lions\" -> Mean[Exp[s[[3]] /@ ts]]|>];\ngrassTable = Table[<|\"kappa\" -> kv, \"lion-rich (up sweep)\" -> grassMin[SelectFirst[up, Abs[#[[1]] - kv] < 10^-6 &][[3]], kv],\n    \"lion-poor (down sweep)\" -> grassMin[SelectFirst[dn, Abs[#[[1]] - kv] < 10^-6 &][[3]], kv]|>, {kv, {1.16, 1.18, 1.2}}];\n{grassTable, <|\"kappa\" -> 1., \"reference attractor (up sweep)\" -> grassMin[SelectFirst[up, Abs[#[[1]] - 1.] < 10^-6 &][[3]], 1.]|>}"
+],
+[
+"Section",
 "Why the lions go: the invasion rate on the lion-free cycle"
 ],
 [
@@ -173,7 +185,15 @@
 ],
 [
 "Text",
-"Yes. The variational equation gives 0.0065 to 0.0075 in single runs at kappa = 1, and the divergence of 40 pairs of starts gives a slope of 0.0070. A rate of 0.0070 gives a forecast horizon 1/lambda of about 140 time units, which is about ten years at 26 days per unit. An error grows tenfold in ln(10)/lambda, about 330 units or about 23 years."
+"Yes. The variational equation gives 0.0062 to 0.0072 in seven single runs at kappa = 1 (see the seven-run cell below), and the divergence of 40 pairs of starts gives a slope of 0.0070. A rate of 0.0070 gives a forecast horizon 1/lambda of about 140 time units, which is about ten years at 26 days per unit. An error grows tenfold in ln(10)/lambda, about 330 units or about 23 years."
+],
+[
+"Text",
+"The exponent depends slightly on the random direction in which the tangent vector starts. This cell runs the same calculation as above seven times at kappa = 1, with a fixed seed so that the directions are reproducible, and gives the seven values with their minimum, maximum and mean. The seven values run from 0.0062 to 0.0072 with a mean of 0.0068. The report uses the range for its sentence on the scatter between runs."
+],
+[
+"Input",
+"SeedRandom[7];\nlamSeven = Table[lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}], {7}];\n<|\"seven runs\" -> lamSeven, \"minimum\" -> Min[lamSeven], \"maximum\" -> Max[lamSeven], \"mean\" -> Mean[lamSeven]|>"
 ],
 [
 "Section",
@@ -190,6 +210,14 @@
 [
 "Text",
 "The crossings lie on a single line, and grass at one crossing against grass at the next is a single-valued curve with two humps. So the three-dimensional flow behaves almost like a one-dimensional map with two humps, which is what a deterministic chaotic attractor looks like, whereas a cloud of points would have meant noise or more dimensions."
+],
+[
+"Text",
+"This cell repeats the 30,000-unit run of the section with the crossing times recorded, and gives the number of crossings (the count above) and the mean time between them. The report uses the mean interval as the length of one lion cycle, and the count for the caption of the Poincaré figure. It gives 228 crossings and a mean interval of 131.4 units."
+],
+[
+"Input",
+"tPoinc = Reap[NDSolveValue[{eqs[0, 1, 0, 0, pars], Thread[{x[0], y[0], z[0]} == um[\"state\"]],\n      WhenEvent[z[t] < 9., Sow[t]]}, z[30000], {t, 0, 30000}, MaxSteps -> Infinity, PrecisionGoal -> 10, AccuracyGoal -> 12]][[2, 1]];\n<|\"crossings\" -> Length[tPoinc], \"mean interval between crossings\" -> Mean[Differences[tPoinc]], \"30,000 divided by crossings\" -> 30000./Length[tPoinc]|>"
 ],
 [
 "Section",

@@ -41,6 +41,30 @@ The section "Interactive" of notebook 05 is a `Manipulate` with sliders for past
 
 The notebooks are generated from text sources, which are easier to diff than `.nb` files. `src/*.txt` are the sources (`#% Style` marks a cell), `make_json.py` converts them to JSON, `build.wl` writes the `.nb` files, and `test.wl <name>` evaluates one notebook's code cells in the kernel.
 
+`build_evaluated.wl NAME` (for example `wolframscript -file _build/build_evaluated.wl 05_interventions`, run from the repository root after `make_json.py`) evaluates every code cell of one notebook in a plain kernel and writes `NAME.nb` with its outputs, print lines and messages saved. It is what produced the committed `.nb` files; `build.wl` writes the same notebooks without outputs. `baseline_failures.wl` regenerates the three baseline failures named in the caption of the scoreboard table (draw 457 of the fast column, draws 215 and 1730 of the slow column) from the same seed, without rerunning the 2,000-draw scoreboard.
+
+## Where each quoted number is computed
+
+Each row gives a number as the report quotes it, the notebook that computes it and the title of the section that holds the cell.
+
+| Number as quoted in the report | Notebook | Section of the notebook |
+|---|---|---|
+| A pride meets the requirement only below q of about 0.00104 | `05_interventions` | Reintroduction (first of the two added cells) |
+| Every release establishes only from about q = 0.0010 down (a release of 4 never does at 0.0012); at q = 0.002 none establishes for z0 up to 6 or at 12, and 43% at 8 or 9 | `05_interventions` | Reintroduction (the original release table at q = 0.002 and the added table at q = 0.0008 to 0.0013) |
+| Largest Lyapunov exponent 0.007 at kappa = 1, seven runs spanning 0.0062 to 0.0072 | `03_M2_pride` | The chaos is measured (F6), seven-run cell |
+| Lion cycle of 131 time units and 228 crossings in 30,000 units | `03_M2_pride` | A Poincaré section and return map |
+| At kappa = 1.20, grass minimum 0.0005 on the lion-poor attractor against 0.23 on the lion-rich one | `03_M2_pride` | Grass minimum on the two attractors |
+| Grass falls to 0.04% of capacity every 20 time units at kappa = 1 in M1 | `02_M1_herd` | The limit cycle at kappa = 1 |
+| Mean herd 0.138; z* = 9.8 unpoached and 9.1 at q_H; herd equilibrium from 0.125 to 0.249 | `05_interventions` | The herd indicator |
+| At q = 0.006 all or nothing; at kappa = 1.25 lions average 8 over three lifetimes and then fall to 2 | `05_interventions` | The requirement and the scoreboard |
+| Slow grazer: lions highest between kappa of about 1.2 and 1.5, falling to zero near 7.6 | `06_robustness` | (b) Slower grazers: enrichment |
+| Slow grazer: lions lost near q = 0.018 | `06_robustness` | (b) Slower grazers: poaching |
+| Slow grazer's unmanaged herd falls to 2e-11 against 0.015 for the fast grazer | `06_robustness` | Scoreboard with a slower grazer |
+| A fixed cull of 0.2 removes the slow reserve's pride in every draw | `06_robustness` | Scoreboard with a slower grazer |
+| Lions' minimum 1e-73 at w = 0, 1e-17 at w = 0.5, 1e-7 at w = 1; stable for 2.0 < w < 15.6 | `06_robustness` | The sourced clocks; Predator interference at the sourced clocks |
+| E-folding time near 10,000 units at kappa = 1.35; default solver stops near t = 100,000 | `06_robustness` | Two traps: run length and stiffness |
+| Baseline fails in 1 of 1,909 fast draws (draw 457) and 2 of 2,000 slow draws (215 and 1730) | `_build/baseline_failures.wl` | Reads the scoreboard cell of notebook 06 |
+
 ## Use of generative AI
 
 The code, the notebooks, the figures and the first draft of the report were produced with a generative AI assistant (Claude, by Anthropic). The report's last section states what the assistant did and what the author did, and the commit messages record which files it generated.

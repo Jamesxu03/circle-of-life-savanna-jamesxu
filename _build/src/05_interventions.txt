@@ -104,6 +104,19 @@ figInd = Module[{avgY},
    ImageSize -> 800]]
 #% Text
 As q rises towards the threshold the herd changes and the lions barely move: the herd equilibrium doubles from 0.125 to 0.249 at q_H, while the lions z* go only from 9.8 to 9.1. If a manager could count only one of them each year, the herd gives the warning. It is a slow reading, because one lion cycle is about nine years.
+#% Text
+The next cell computes the numbers quoted in the report's paragraph on the herd indicator: the herd and lion equilibria without poaching and at q_H, the mean herd on the unpoached attractor (the same run as the first dot of the left panel), and the ratio of the herd equilibrium at q_H to that mean. The cell gives herd equilibria of 0.125 and 0.249, lion equilibria of 9.81 and 9.07, a mean herd of 0.138 on the unpoached attractor (another run on the same attractor gives 0.139, since the chaotic average depends slightly on the start) and a ratio of 1.80. The report uses them for the claim that the pride is lost when the herd average reaches about 1.8 times its unpoached level.
+#% Input
+meanHerd0 = Module[{r = First[sweepUp], s},
+   s = NDSolveValue[{
+      la'[t] == (1 - Exp[la[t]] - a1 Exp[lb[t]]/(1 + b1 Exp[la[t]]) /. pars),
+      lb'[t] == (a1 Exp[la[t]]/(1 + b1 Exp[la[t]]) - a2 Exp[lc[t]]/(1 + b2 Exp[lb[t]]) - d1 /. pars),
+      lc'[t] == (a2 Exp[lb[t]]/(1 + b2 Exp[lb[t]]) - d2 /. pars),
+      la[0] == Log[r[[3, 1]]], lb[0] == Log[r[[3, 2]]], lc[0] == Log[r[[3, 3]]]},
+     lb, {t, 0, 30000}, MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];
+   Mean[Exp[s /@ Subdivide[20000., 30000., 4000]]]];
+<|"herd equilibrium y*, q = 0" -> herdStar[0], "herd equilibrium y*, q = q_H" -> herdStar[qH], "lion equilibrium z*, q = 0" -> zStar[0],
+  "lion equilibrium z*, q = q_H" -> zStar[qH], "mean herd on the unpoached attractor" -> meanHerd0, "y*(q_H) divided by that mean" -> herdStar[qH]/meanHerd0|>
 #% Section
 Animation of the sweep
 #% Text
@@ -177,6 +190,24 @@ Grid[Prepend[{#[[1]], Round[#[[2]], 0.01], ToString[Round[100 #[[3]]]] <> "%", T
   {"intervention", "final-500 mean lions (nominal)", "share of nominal starts meeting it", "share of draws meeting it"}], Frame -> All, Alignment -> Left]
 #% Text
 Poaching at q = 0.003 and enrichment to kappa = 1.15 both pass at the nominal parameters, and the lions even rise, yet across 2,000 parameter draws only 79.7% and 75.5% meet the requirement. At q = 0.006 and kappa = 1.25 the shares are 38.8% and 54.8%. So the nominal run flatters every risky option and should not be trusted alone. This notebook makes 220 draws so that at least 200 have a pride, and at 2,000 draws 1,909 had one; the other 91 are excluded because with no unmanaged lions there is nothing to protect.
+#% Text
+This cell checks the report's statement that at q = 0.006 the outcome is all or nothing. For every draw that has a pride it takes the final-500 mean of the lions after the 3,000-unit hold as a fraction of that draw's own unmanaged mean and counts how many draws end near zero, in between, or near their full pride; it also counts how many of the 20 nominal starts keep their lions. Of the 212 draws, 126 end below 1% of their own unmanaged mean, none end between 1% and 80%, and 86 end at 92% to 120% of it; 4 of the 20 nominal starts keep their lions. The report uses the counts to say that the share of draws, and not an average, is the right summary at this poaching level.
+#% Input
+frac006 = Table[Last@hold[ums[[i]]["state"], 0.006, 1, 3000, 500, 0, 0, draws[[i]]]/ums[[i]]["mean"], {i, keep}];
+nom006 = Table[Last@hold[st["state"], 0.006, 1, 3000, 500, 0, 0, pars], {st, ns}];
+<|"draws with a pride" -> Length[frac006], "ending below 1% of own unmanaged mean" -> Count[frac006, _?(# < 0.01 &)],
+  "between 1% and 80%" -> Count[frac006, _?(0.01 <= # < 0.8 &)], "80% or more" -> Count[frac006, _?(# >= 0.8 &)],
+  "range of the last group" -> MinMax[Select[frac006, # >= 0.8 &]],
+  "nominal starts (of 20) that keep the pride" -> Count[nom006, _?(# > ns[[1]]["mean"]/2 &)]|>
+#% Text
+The next cell follows the nominal reserve at kappa = 1.25 (no poaching, no cull) from its unmanaged attractor and gives the lions' mean over the first three lion lifetimes (3/d2 = 300 time units) and over the final 500 units of the 3,000-unit hold, for the 20 nominal starts and for the single unmanaged state. The 20 starts give 8.0 and 2.3. The report uses the pair to say that the early years of an enriched reserve mislead: the lions look fine at first and then fall.
+#% Input
+winMean[u0_, kap_, a_, b_] := Module[{s = run[u0, 0, kap, 3000]}, Mean[s[[3]] /@ Subdivide[a, b, 2000]]];
+lifetimes3 = 3/(d2 /. pars);
+early125 = Table[{winMean[st["state"], 1.25, 0., lifetimes3], winMean[st["state"], 1.25, 2500., 3000.]}, {st, ns}];
+<|"first three lifetimes (units)" -> lifetimes3, "mean lions, first three lifetimes, 20 starts" -> Mean[early125[[All, 1]]],
+  "mean lions, final 500 units, 20 starts" -> Mean[early125[[All, 2]]], "range, first three lifetimes" -> MinMax[early125[[All, 1]]],
+  "single unmanaged state: first three lifetimes, final 500" -> {winMean[umNom["state"], 1.25, 0., lifetimes3], winMean[umNom["state"], 1.25, 2500., 3000.]}|>
 #% Section
 F8: the design chart
 #% Text
@@ -238,6 +269,26 @@ figRel = ListPlot[Transpose[{zRel, 100 shareRel}], Joined -> True, PlotMarkers -
 The figure plots the table as percentages. The dashed line marks the unmanaged mean of 9.06 lions. The share of releases that establish is zero for six lions or fewer, rises to a peak of 43% at nine lions, and falls to zero again at twelve.
 #% Text
 At q = 0.002, none of the releases with six lions or fewer established. The shares for z0 = 7, 8, 9, 10 and 11 are 33.5%, 42.5%, 43%, 37% and 24.5%, and a release of 12 fails. Too few cannot grow, and too many crash the herd they depend on. I read this against q_inv = 0.00135: at 0.002 we are above it, so only a release of the right size at the right phase works, whereas below q_inv any release establishes.
+#% Text
+This cell finds the highest poaching rate at which a pride can be rebuilt without any release. It starts from the lion-free reserve (a state on the grass and grazer cycle with 10^-6 lions), lets the lions invade for 400,000 time units and scores the final 30,000 against the requirement (more than half the unmanaged mean). A scan in steps of 0.0004 brackets the switch, ten bisections locate it, and the bracket is rechecked from three other phases of the cycle. The bar is 4.52, the highest q that meets it is 0.001045 (bracket 0.0010449 to 0.0010453, the same from the three other phases), and at q = 0.0012 the lions invade but settle near 0.75. The report uses the value for the sentence that a pride meeting the requirement is possible only below q of about 0.00104.
+#% Input
+qMeetResult = Module[{bar = umNom["mean"]/2, invade, scan, lo, hi, mid, chk},
+  invade[qv_?NumericQ, ph_] := holdL[{free[[1]][ph], free[[2]][ph], 1.*^-6}, qv, 1, 400000, 30000, pars][[2]];
+  scan = Table[{qv, invade[qv, 2000.]}, {qv, 0.0004 Range[1, 4]}];
+  lo = Max[Select[scan, #[[2]] > bar &][[All, 1]]]; hi = lo + 0.0004;
+  Do[mid = (lo + hi)/2; If[invade[mid, 2000.] > bar, lo = mid, hi = mid], {10}];
+  chk = Table[{ph, invade[lo, ph] > bar, invade[hi, ph] > bar}, {ph, {2005., 2011., 2016.}}];
+  <|"bar (half the unmanaged mean)" -> bar, "scan: q and final mean lions" -> scan, "highest q meeting the requirement (bracket)" -> {lo, hi},
+    "q_inv" -> qI, "other phases: {phase, meets at lower end, meets at upper end}" -> chk|>]
+#% Text
+This cell repeats the release experiment of the previous section at poaching rates below and just above q_inv, to see whether every release establishes once q is below q_inv. It uses the same method and the same definition of establishing (final-500 mean above 4.53 after 5,000 units, from a random phase of the lion-free cycle) with the first 100 of the 200 phases used above, and gives the percentage of releases that establish for each q and each release size. With 100 releases per point it gives 100% at q = 0.0008 and 0.0010 for every size, but at q = 0.0012 and 0.0013 (both below q_inv = 0.001352) a release of 4 never establishes and at 0.0013 releases of 6 and 12 establish in 89% and 69% of cases. So being below q_inv is not enough: every release establishes, whatever its size, only from about q = 0.0010 down, which is what the report says.
+#% Input
+relQ = {0.0008, 0.0010, 0.0012, 0.0013};
+relZ = {4, 6, 8, 9, 12};
+phases100 = Take[phases, 100];
+relTable = Table[Table[100. Mean@Boole@Table[Last[hold[{free[[1]][ph], free[[2]][ph], z0}, qv, 1, 5000, 500, 0, 0, pars]] > 4.53, {ph, phases100}], {qv, relQ}], {z0, relZ}];
+Column[{Grid[Prepend[MapThread[Prepend, {relTable, relZ}], Prepend[("q = " <> ToString[#]) & /@ relQ, "released z0"]], Frame -> All],
+  <|"q_inv" -> qI, "releases per point" -> Length[phases100]|>}]
 #% Section
 Interactive
 #% Text

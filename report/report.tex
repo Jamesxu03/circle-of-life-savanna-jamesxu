@@ -268,7 +268,7 @@ At the coexistence point the lion equation gives $f_2(y^*)=d_2+q$, so
 \begin{equation}
   y^*=\frac{d_2+q}{a_2-b_2(d_2+q)}=0.125\quad\text{at }q=0 .
 \end{equation}
-The herd is set by the lions alone; neither $\kap$ nor $c$ appears. Extra grass becomes lions, not grazers, a top-down pattern of the kind studied in exploitation-ecosystem theory \citep{oksanen1981}. It holds here as an equilibrium statement; on a cycling or chaotic attractor it is the time-average of $f_2(y)$ that equals $d_2$, so the mean herd (0.139 at $\kap=1$) sits a little above $y^*$.
+The herd is set by the lions alone; neither $\kap$ nor $c$ appears. Extra grass becomes lions, not grazers, a top-down pattern of the kind studied in exploitation-ecosystem theory \citep{oksanen1981}. It holds here as an equilibrium statement; on a cycling or chaotic attractor it is the time-average of $f_2(y)$ that equals $d_2$, so the mean herd (0.138 at $\kap=1$) sits a little above $y^*$.
 
 Table~\ref{tab:fixedpoints} lists the fixed points. Each threshold in its first three rows is the point at which the next level up can invade: grazers when $f_1(\kap)>d_1$, lions when the lion-free herd exceeds $y^*$.
 
@@ -328,7 +328,7 @@ Sweeping $\kap$ upwards (Figure~\ref{fig:F5}), as \citet{abrams1994} do in their
   \label{fig:attractor}
 \end{figure}
 
-Two independent estimates measure the chaos (Figure~\ref{fig:F6}). The largest Lyapunov exponent, from the variational equations with periodic renormalisation \citep{benettin1980}, is $\lambda\approx0.007$ at $\kap=1$: seven runs gave 0.0065 to 0.0075, the scatter coming from the random direction in which the tangent vector starts. Independently, pairs of runs started $10^{-8}$ apart separate at a rate of 0.0070. The exponent is plotted against $\kap$ because periodic windows interrupt the chaotic range; one lies within 1\% of the reference pasture, so ``the reserve is chaotic'' is itself a statement that depends on $\kap$. A forecast of this reserve has a horizon of about $1/\lambda\approx140$ time units, some ten years and roughly one lion cycle (131 units).
+Two independent estimates measure the chaos (Figure~\ref{fig:F6}). The largest Lyapunov exponent, from the variational equations with periodic renormalisation \citep{benettin1980}, is $\lambda\approx0.007$ at $\kap=1$: seven runs gave 0.0062 to 0.0072, the scatter coming from the random direction in which the tangent vector starts. Independently, pairs of runs started $10^{-8}$ apart separate at a rate of 0.0070. The exponent is plotted against $\kap$ because periodic windows interrupt the chaotic range; one lies within 1\% of the reference pasture, so ``the reserve is chaotic'' is itself a statement that depends on $\kap$. A forecast of this reserve has a horizon of about $1/\lambda\approx140$ time units, some ten years and roughly one lion cycle (131 units).
 
 \begin{figure}[ht]
   \centering
@@ -343,16 +343,16 @@ A richer pasture then loses the lions in two stages. Both are in \citet{abrams19
   \item \emph{The remaining lions then decline smoothly to zero at $\kap=1.32$.}
 \end{enumerate}
 
-The second stage has a one-line explanation. A rare lion on the lion-free grass--grazer cycle grows at the average rate $\langle f_2(y)\rangle-d_2$, the invasion criterion that \citet{kuznetsov1996} state for poaching, crediting \citet{freedman1977}. Enrichment barely changes the mean herd but widens its swings, and because $f_2$ is concave a more variable diet is a poorer one. Computed along the $\kap$ axis (Figure~\ref{fig:F5}, lower panel): it falls as $\kap$ rises and changes sign at $\kap=1.323$, where the simulations lose the last lion and within 0.01 of the extinction point Abrams and Roth report. The literature search for this report found no published version of that calculation for the enrichment axis; the collapse itself is theirs.
+The second stage has a one-line explanation. A rare lion on the lion-free grass--grazer cycle grows at the average rate $\langle f_2(y)\rangle-d_2$, the invasion criterion that \citet{kuznetsov1996} state for poaching, crediting \citet{freedman1977}. Enrichment barely changes the mean herd but widens its swings, and because $f_2$ is concave a more variable diet is a poorer one. Computed along the $\kap$ axis (Figure~\ref{fig:F5}, lower panel): it falls as $\kap$ rises and changes sign at $\kap=1.323$, where the simulations lose the last lion and within 0.01 of the extinction point Abrams and Roth report. The criterion is theirs; evaluating it along the $\kap$ axis is this report's calculation, and the collapse itself is Abrams and Roth's.
 
-M0's fold is at work in the first stage: on the lion-poor cycle nothing turns the grass crash back, and grass runs to 0.0005 where the lion-rich cycle never lets it fall below 0.15.
+M0's fold is at work in the first stage: on the lion-poor cycle nothing turns the grass crash back, and at $\kap=1.20$ grass runs to 0.0005, where the lion-rich cycle never lets it fall below 0.23.
 
 The circle is not yet closed: nothing returns to the soil.
 
 % ---------------------------------------------------------------------------
 \section{M3: closing the circle}
 
-Closing the circle adds no new behaviour: nutrient return acts as enrichment, and whether it costs lions depends on how it is built. \citet[ch.~6]{danby1997} suggests letting the animals fertilise the plants as a variation on his three-level chain, and \citet{hastings1991} note that they left recycling out and did not know whether the chaos would survive it. The return is built here as a pool $n$ of carcass nutrients that is fed by deaths and raises what the pasture can carry:
+Closing the circle adds no new behaviour: nutrient return acts as enrichment, and whether it costs lions depends on how it is built. \citet[ch.~6]{danby1997} suggests letting the animals fertilise the plants as a variation on the three-level chain of that chapter, and \citet{hastings1991} note that they left recycling out and did not know whether the chaos would survive it. The return is built here as a pool $n$ of carcass nutrients that is fed by deaths and raises what the pasture can carry:
 \begin{equation}
   \dot n=m\,(d_1y+d_2z-n),\qquad \kap\;\to\;\kap\,(1+\rho\,n).
 \end{equation}
@@ -392,11 +392,11 @@ The approach is quiet. From $q\approx0.0033$ the chaos has given way to a steady
   \label{fig:F7b}
 \end{figure}
 
-\textbf{The herd is the indicator.} Because $y^*$ is set by lion mortality alone, the herd equilibrium doubles over the same range, from 0.125 to 0.249. What a manager can measure is the herd averaged over a lion cycle (Figure~\ref{fig:F7b}, left). Unpoached that average is 0.139, a little above $y^*$ because the reserve is chaotic; from $q\approx0.0033$ the reserve is steady and the average is $y^*$ itself. The pride is lost when the long-run herd average reaches about 1.8 times its unpoached level; the lion count gives no such warning. It is a slow reading, since one lion cycle is about nine years. The indicator is not in the papers reproduced here.
+\textbf{The herd is the indicator.} Because $y^*$ is set by lion mortality alone, the herd equilibrium doubles over the same range, from 0.125 to 0.249. What a manager can measure is the herd averaged over a lion cycle (Figure~\ref{fig:F7b}, left). Unpoached that average is 0.138, a little above $y^*$ because the reserve is chaotic; from $q\approx0.0033$ the reserve is steady and the average is $y^*$ itself. The pride is lost when the long-run herd average reaches about 1.8 times its unpoached level; the lion count gives no such warning. It is a slow reading, since one lion cycle is about nine years. The indicator is not in the papers reproduced here.
 
 \textbf{The basin shrinks before the equilibrium fails.} At $q=0.006$ the steady state is still stable, yet of 20 runs started at different phases of today's attractor only four keep their lions, because few starting states still lead to it. This is why the requirement starts from the reserve as it is: stability of a fixed point says nothing about whether the reserve can reach it.
 
-\textbf{Recovery needs a far deeper cut than the loss, and releasing lions does not get round it.} Lions return on their own only below $\qinv$, and a pride that meets the requirement only below $q\approx0.00104$, a sixth of the level that caused the loss. \citet{abrams1994} warn that restoring the top predator from the lower state needs a large reintroduction. Here it also needs luck. At $q=0.002$, of 200 releases at random phases of the lion-free cycle, none establishes when the release is below two thirds of the unmanaged pride ($z_0\le6$) or a third above it ($z_0=12$), and 43\% do when it is about the size of the pride itself ($z_0=8$ or 9; Figure~\ref{fig:F7e}): too few cannot grow, and too many crash the herd they depend on. Below $\qinv$ every release establishes, whatever its size. So the order of work is anti-poaching first and release second.
+\textbf{Recovery needs a far deeper cut than the loss, and releasing lions does not get round it.} Lions return on their own only below $\qinv$, and a pride that meets the requirement only below $q\approx0.00104$, a sixth of the level that caused the loss. \citet{abrams1994} warn that restoring the top predator from the lower state needs a large reintroduction. Here it also needs luck. At $q=0.002$, of 200 releases at random phases of the lion-free cycle, none establishes when the release is below two thirds of the unmanaged pride ($z_0\le6$) or a third above it ($z_0=12$), and 43\% do when it is about the size of the pride itself ($z_0=8$ or 9; Figure~\ref{fig:F7e}): too few cannot grow, and too many crash the herd they depend on. Size still matters just below $\qinv$: at $q=0.0012$ a release of four never establishes, and at $q=0.0013$ one of twelve fails in a third of cases. Only from about $q=0.0010$ down does every release establish, whatever its size. So the order of work is anti-poaching first and release second.
 
 \begin{figure}[ht]
   \centering
@@ -445,7 +445,7 @@ The poaching and enrichment verdicts do not survive a slower grazer, and a real 
 
 \textbf{Within $\pm20\%$ the thresholds move a great deal.} Across 300 draws the median $\qH$ is 0.0067, close to nominal, but $\qinv$ is negative in about a quarter of them. There, anti-poaching alone cannot bring a lost pride back.
 
-\textbf{With the grazer four times slower both cliffs are gone.} Dividing $a_1$ and $d_1$ by four gives a grazer that lives eight months (Figure~\ref{fig:slow}). Enrichment has no cliff: mean lions peak near $\kap=1.5$ and decline smoothly to zero near $\kap=7.6$. Poaching has no hysteresis loop: lions are lost near $q=0.018$, and the downward sweep retraces the upward one. In the second column of Table~\ref{tab:scoreboard}, poaching and enrichment at the levels that failed now pass. Two caveats belong with that column.
+\textbf{With the grazer four times slower both cliffs are gone.} Dividing $a_1$ and $d_1$ by four gives a grazer that lives eight months (Figure~\ref{fig:slow}). Enrichment has no cliff: mean lions are highest between $\kap\approx1.2$ and 1.5 and decline smoothly to zero near $\kap=7.6$. Poaching has no hysteresis loop: lions are lost near $q=0.018$, and the downward sweep retraces the upward one. In the second column of Table~\ref{tab:scoreboard}, poaching and enrichment at the levels that failed now pass. Two caveats belong with that column.
 \begin{itemize}\setlength{\itemsep}{0pt}
   \item It tests sensitivity; it is not a calibrated savanna. Its unmanaged herd falls to $2\times10^{-11}$ between swings, against 0.015 for the fast grazer.
   \item A cull must be sized against the herd's own turnover. A fixed $c=0.2$ is half the fast grazer's death rate and twice the slow one's, and it removes the slow reserve's pride in every draw.

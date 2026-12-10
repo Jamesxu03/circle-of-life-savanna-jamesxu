@@ -84,7 +84,7 @@ hold[u0_, qv_, kap_, T_, tail_, imm_, cv_, pp_List] := Module[{s},
 (* sweep a list of kap values, carrying the end state; returns {kap, mean z} pairs.
    Up: sweepKap[Range[0.3, 1.5, 0.02], {0.3, 0.12, 2.}, 30000, 10000, 0, pars]
    Down: start from the last state of the up sweep, with a small imm (say 10^-9) so lions can return;
-   say so in the caption. Near kap = 1.33 lions decay with an e-folding time of about 10,000, so
+   say so in the caption. Near kap = 1.35 lions decay with an e-folding time of about 10,000 (about 40,000 at 1.33), so
    30,000 is too short there: lengthen the run and check the slope of Log[z]. *)
 sweepKap[kaps_, u0_, T_, tail_, imm_, pp_List] := Module[{u = u0, zm, out = {}},
    Do[{u, zm} = hold[u, 0, k, T, tail, imm, 0, pp]; AppendTo[out, {k, zm}], {k, kaps}];
