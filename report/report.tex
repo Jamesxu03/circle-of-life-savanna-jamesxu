@@ -49,6 +49,10 @@
 \begin{document}
 \maketitle
 
+\begin{abstract}
+A reserve manager has three dials: pasture richness, poaching and culling. I model the reserve as a grass--grazer--lion food chain built one level at a time, and test each dial against a requirement: after 3{,}000 time units, lions must average more than half their unmanaged number in 95\% of parameter draws within $\pm20\%$. On the literature parameters, about 20\% enrichment or 66\% extra lion mortality loses the pride with no warning in the lion count, while the herd average gives one, and recovery needs a far deeper cut in poaching. Returning carcass nutrients acts as enrichment. With a grazer four times slower these cliffs vanish, so the verdicts depend on how fast the herbivore lives.
+\end{abstract}
+
 \noindent\textbf{Repository:} \url{https://github.com/Jamesxu03/circle-of-life-savanna-jamesxu}\\
 \textbf{Word count:} about 5{,}200 (sections 1--10, without captions, tables and equations)
 
@@ -396,7 +400,14 @@ The approach is quiet. From $q\approx0.0033$ the chaos has given way to a steady
 
 \textbf{The basin shrinks before the equilibrium fails.} At $q=0.006$ the steady state is still stable, yet of 20 runs started at different phases of today's attractor only four keep their lions, because few starting states still lead to it. This is why the requirement starts from the reserve as it is: stability of a fixed point says nothing about whether the reserve can reach it.
 
-\textbf{Recovery needs a far deeper cut than the loss, and releasing lions does not get round it.} Lions return on their own only below $\qinv$, and a pride that meets the requirement only below $q\approx0.00104$, a sixth of the level that caused the loss. \citet{abrams1994} warn that restoring the top predator from the lower state needs a large reintroduction. Here it also needs luck. A release establishes if lions average more than 4.53, the requirement's bar, over the last 500 of 5{,}000 time units. At $q=0.002$, of 200 releases at random phases of the lion-free cycle, none establishes when the release is below two thirds of the unmanaged pride ($z_0\le6$) or a third above it ($z_0=12$), and 43\% do when it is about the size of the pride itself ($z_0=8$ or 9; Figure~\ref{fig:F7e}): too few cannot grow, and too many crash the herd they depend on. Size still matters just below $\qinv$: at $q=0.0012$ a release of four never establishes, and at $q=0.0013$ one of twelve fails in a third of cases. Only from about $q=0.0010$ down does every release establish, whatever its size. So the order of work is anti-poaching first and release second.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.75\linewidth]{F7c_poaching_loop}
+  \caption{Hysteresis under poaching ($\kap=1$). Mean lions as $q$ is raised from 0 in steps of 0.0003, each run continued from the last with a small nudge (black), and then lowered from the lion-free state in steps of 0.0004 with lions floored at $10^{-6}$ so that they can return (red, dashed). The pride is lost just above $\qH$ and comes back only once $q$ is near 0.001.}
+  \label{fig:F7c}
+\end{figure}
+
+\textbf{Recovery needs a far deeper cut than the loss, and releasing lions does not get round it.} Lions return on their own only below $\qinv$, and a pride that meets the requirement only below $q\approx0.00104$, a sixth of the level that caused the loss (Figure~\ref{fig:F7c}). \citet{abrams1994} warn that restoring the top predator from the lower state needs a large reintroduction. Here it also needs luck. A release establishes if lions average more than 4.53, the requirement's bar, over the last 500 of 5{,}000 time units. At $q=0.002$, of 200 releases at random phases of the lion-free cycle, none establishes when the release is below two thirds of the unmanaged pride ($z_0\le6$) or a third above it ($z_0=12$), and 43\% do when it is about the size of the pride itself ($z_0=8$ or 9; Figure~\ref{fig:F7e}): too few cannot grow, and too many crash the herd they depend on. Size still matters just below $\qinv$: at $q=0.0012$ a release of four never establishes, and at $q=0.0013$ one of twelve fails in a third of cases. Only from about $q=0.0010$ down does every release establish, whatever its size. So the order of work is anti-poaching first and release second.
 
 \begin{figure}[ht]
   \centering
