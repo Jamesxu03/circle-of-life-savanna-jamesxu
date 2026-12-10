@@ -1,3 +1,4 @@
+# Notebook skeleton
 """Turn src/NN_name.txt (cells marked with lines '#% Style') into json/NN_name.json for build.wl and test.wl."""
 import io, json, glob, os, sys
 os.makedirs("json", exist_ok=True)

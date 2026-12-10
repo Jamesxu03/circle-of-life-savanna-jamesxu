@@ -1,3 +1,4 @@
+(* Notebook skeleton *)
 (* evaluate copies of notebooks 03-06 inside a front end; then build notebook 05's Manipulate at three settings,
    export each as a picture and save one into a notebook file for the reopen test.
    Every script symbol lives in the context fe` because the notebooks clear Global`. *)

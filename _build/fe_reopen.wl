@@ -1,3 +1,4 @@
+(* Notebook skeleton *)
 (* fresh kernel, no definitions loaded: open the saved Manipulate notebook and rasterize it *)
 dir = FileNameJoin[{Directory[], "_build", "fe_test"}];
 Print[UsingFrontEnd[Module[{nb = NotebookOpen[FileNameJoin[{dir, "manip_saved.nb"}]], r}, Pause[20];
