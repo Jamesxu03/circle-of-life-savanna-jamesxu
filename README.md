@@ -35,6 +35,7 @@ The section "Interactive" of notebook 05 is a `Manipulate` with sliders for past
 
 - Every code cell was evaluated in the Wolfram 15.0.1 kernel from a script (`_build/test.wl`), one cell at a time, with no messages.
 - The figures in `figures/` are the ones those runs exported.
+- `_build/check_numbers.wl` recomputes 21 of the report's numbers (thresholds, the unmanaged mean, the cull's effect on the attractor) and checks each against the value quoted, within a tolerance; it also checks that each simulated run reaches its end time. It exits with status 1 if any check fails. Run it from this folder with `wolframscript -file _build/check_numbers.wl`; all checks pass.
 - The `Manipulate` was rendered at three slider settings by a script and then used by hand on screen; `figures/manipulate.jpg` is a screenshot of it (shown in section 7 of the report).
 
 ## `_build/`
