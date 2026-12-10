@@ -69,4 +69,4 @@ Each row gives a number as the report quotes it, the notebook that computes it a
 
 ## Use of generative AI
 
-The code, the notebooks, the figures and the first draft of the report were produced with a generative AI assistant (Claude, by Anthropic). The report's last section states what the assistant did and what the author did.
+Claude (by Anthropic) was used as a coding copilot while I wrote the simulation code, mainly to help debug errors. I designed the model, ran the simulations and interpreted the results myself, and I checked and edited all AI-assisted code and text before including it.
