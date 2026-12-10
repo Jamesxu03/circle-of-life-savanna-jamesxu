@@ -1,7 +1,7 @@
 #% Title
 05 · Interventions — poaching, culling, and the requirement
 #% Text
-Every code cell below has been run in Wolfram 15.0.1 (about five minutes in all; the design chart is the slow cell, about three and a half minutes). The text cells say what each result shows; report section 7 uses it.
+Every code cell below has been run in Wolfram 15.0.1 (about six and a half minutes in all; the design chart is the slow cell, about three and a half minutes). The text cells say what each result shows; report section 7 uses it.
 #% Text
 Questions this notebook answers: At what poaching rates do the lions disappear, and at what rates can they come back? What does culling the grazers do to the lions? Which combinations of kappa, q and c meet the requirement for a pride, for the nominal parameters and for parameters drawn at random?
 #% Section
@@ -268,7 +268,7 @@ figRel = ListPlot[Transpose[{zRel, 100 shareRel}], Joined -> True, PlotMarkers -
 #% Text
 The figure plots the table as percentages. The dashed line marks the unmanaged mean of 9.06 lions. The share of releases that establish is zero for six lions or fewer, rises to a peak of 43% at nine lions, and falls to zero again at twelve.
 #% Text
-At q = 0.002, none of the releases with six lions or fewer established. The shares for z0 = 7, 8, 9, 10 and 11 are 33.5%, 42.5%, 43%, 37% and 24.5%, and a release of 12 fails. Too few cannot grow, and too many crash the herd they depend on. I read this against q_inv = 0.00135: at 0.002 we are above it, so only a release of the right size at the right phase works, whereas below q_inv any release establishes.
+At q = 0.002, none of the releases with six lions or fewer established. The shares for z0 = 7, 8, 9, 10 and 11 are 33.5%, 42.5%, 43%, 37% and 24.5%, and a release of 12 fails. Too few cannot grow, and too many crash the herd they depend on. I read this against q_inv = 0.00135: at 0.002 we are above it, so only a release of the right size at the right phase works, whereas just below q_inv size still matters (the table further down), and only from about q = 0.0010 down does every release establish.
 #% Text
 This cell finds the highest poaching rate at which a pride can be rebuilt without any release. It starts from the lion-free reserve (a state on the grass and grazer cycle with 10^-6 lions), lets the lions invade for 400,000 time units and scores the final 30,000 against the requirement (more than half the unmanaged mean). A scan in steps of 0.0004 brackets the switch, ten bisections locate it, and the bracket is rechecked from three other phases of the cycle. The bar is 4.52, the highest q that meets it is 0.001045 (bracket 0.0010449 to 0.0010453, the same from the three other phases), and at q = 0.0012 the lions invade but settle near 0.75. The report uses the value for the sentence that a pride meeting the requirement is possible only below q of about 0.00104.
 #% Input

@@ -19,10 +19,10 @@ Each notebook is independent: it reloads `00_common.wl`, which clears all global
 | Notebook | Report section | Report figures and tables | Other output | Run time |
 |---|---|---|---|---|
 | `01_M0_pasture.nb` | 3 | `F2_M0_bifurcation_and_hysteresis` | `M0_cut_comparison` | 5 s |
-| `02_M1_herd.nb` | 4 | `F3_lineage`, `F4_M1_hopf` | `M1_amplitude` | 5 s |
-| `03_M2_pride.nb` | 5 | `M2_attractor`, `M2_series`, `M2_poincare`, `F5_M2_enrichment`, `F6_chaos_measured` | `F5_inset_nullcline`, `M2_eigenvalue` | 2 min |
-| `04_M3_circle.nb` | 6 | `F9_M3_nutrient_return` | | 1.5 min |
-| `05_interventions.nb` | 7 | `F7_poaching`, `F7b_herd_indicator`, `F7e_reintroduction`, `F8_design_chart`, scoreboard (fast grazer), reintroduction shares | `F7c_poaching_loop`, `F7d_culling`, `poaching_sweep.gif`, interactive model | 5 min |
+| `02_M1_herd.nb` | 4 | `F3_lineage`, `F4_M1_hopf` | `M1_amplitude` | 7 s |
+| `03_M2_pride.nb` | 5 | `M2_attractor`, `M2_series`, `M2_poincare`, `F5_M2_enrichment`, `F6_chaos_measured` | `F5_inset_nullcline`, `M2_eigenvalue` | 2.5 min |
+| `04_M3_circle.nb` | 6 | `F9_M3_nutrient_return` | | 1.7 min |
+| `05_interventions.nb` | 7 | `F7_poaching`, `F7b_herd_indicator`, `F7e_reintroduction`, `F8_design_chart`, scoreboard (fast grazer), reintroduction shares | `F7c_poaching_loop`, `F7d_culling`, `poaching_sweep.gif`, interactive model | 6.5 min |
 | `06_robustness.nb` | 8 and 9 | `R23_slow_grazer`, scoreboard (slow grazer), interference test and its scoring, solver-tolerance table, `V1_verification` | `R1_threshold_ensemble`, `R2_slow_grazer_enrichment`, `R3_slow_grazer_poaching` | 7 min |
 
 Figure 1 of the report (the system diagram) is drawn in the LaTeX source.
@@ -39,7 +39,7 @@ The section "Interactive" of notebook 05 is a `Manipulate` with sliders for past
 
 ## `_build/`
 
-The notebooks are generated from text sources, which are easier to diff than `.nb` files. `src/*.txt` are the sources (`#% Style` marks a cell), `make_json.py` converts them to JSON, `build.wl` writes the `.nb` files, and `test.wl <name>` evaluates one notebook's code cells in the kernel.
+The notebooks are generated from text sources, which are easier to diff than `.nb` files. `src/*.txt` are the sources (`#% Style` marks a cell), `make_json.py` converts them to JSON, `build.wl` writes the `.nb` files, and `test.wl <name>` evaluates one notebook's code cells in the kernel and prints each result (from the repository root: `wolframscript -file _build/test.wl 03_M2_pride`). A fresh clone of the repository ran all six this way with no messages.
 
 `build_evaluated.wl NAME` (for example `wolframscript -file _build/build_evaluated.wl 05_interventions`, run from the repository root after `make_json.py`) evaluates every code cell of one notebook in a plain kernel and writes `NAME.nb` with its outputs, print lines and messages saved. It is what produced the committed `.nb` files; `build.wl` writes the same notebooks without outputs. `baseline_failures.wl` regenerates the three baseline failures named in the caption of the scoreboard table (draw 457 of the fast column, draws 215 and 1730 of the slow column) from the same seed, without rerunning the 2,000-draw scoreboard.
 

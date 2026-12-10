@@ -1,7 +1,7 @@
 #% Title
 03 · M2 — the full chain: grass, grazers, lions
 #% Text
-Every code cell below has been run in Wolfram 15.0.1 (about four minutes in all; the Lyapunov cells are the slow ones). The text cells say what each result shows; report section 5 uses it.
+Every code cell below has been run in Wolfram 15.0.1 (about two and a half minutes in all; the Lyapunov cells are the slow ones). The text cells say what each result shows; report section 5 uses it.
 #% Text
 Questions this notebook answers: Is the chain without saturation ever unsteady? What do lions do to the stability of the grass and grazer pair? What happens to the lions as the pasture is enriched, and why? Is the irregular behaviour chaos, and how can it be measured?
 #% Section
@@ -174,7 +174,7 @@ Round[lamK, 0.0001]
 lamRich = Table[{r[[1]], lyapVar[chain[0, r[[1]], 0, 0], {x, y, z}, pars, r[[3]], 5., 4000, 0.], r[[2]]}, {r, Select[up, Min[Abs[#[[1]] - {1.16, 1.172, 1.18, 1.188, 1.196, 1.204}]] < 10^-6 &]}];
 Round[lamRich, 0.0001]
 #% Input
-lamOne = lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}];   (* the exponent at kappa = 1 itself, which is not on the grid above (the nearest grid point, 0.994, sits in a periodic window) *)
+lamOne = lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}];   (* the exponent at kappa = 1 from its own start, the value quoted in the report *)
 lamTxt = "\[Kappa] = 1: \[Lambda] = " <> ToString[NumberForm[lamOne, {2, 4}]];
 figLam = ListLinePlot[{lamK, lamRich[[All, {1, 2}]], {{1, lamOne}}}, PlotMarkers -> {{"\[FilledCircle]", 8}, {"\[FilledSquare]", 8}, {"\[FilledCircle]", 14}},
   PlotStyle -> {ColorData[97, 1], ColorData[97, 2], Red}, PlotRange -> All, GridLines -> {None, {0}},

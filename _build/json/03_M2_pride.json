@@ -5,7 +5,7 @@
 ],
 [
 "Text",
-"Every code cell below has been run in Wolfram 15.0.1 (about four minutes in all; the Lyapunov cells are the slow ones). The text cells say what each result shows; report section 5 uses it."
+"Every code cell below has been run in Wolfram 15.0.1 (about two and a half minutes in all; the Lyapunov cells are the slow ones). The text cells say what each result shows; report section 5 uses it."
 ],
 [
 "Text",
@@ -173,7 +173,7 @@
 ],
 [
 "Input",
-"lamOne = lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}];   (* the exponent at kappa = 1 itself, which is not on the grid above (the nearest grid point, 0.994, sits in a periodic window) *)\nlamTxt = \"\\[Kappa] = 1: \\[Lambda] = \" <> ToString[NumberForm[lamOne, {2, 4}]];\nfigLam = ListLinePlot[{lamK, lamRich[[All, {1, 2}]], {{1, lamOne}}}, PlotMarkers -> {{\"\\[FilledCircle]\", 8}, {\"\\[FilledSquare]\", 8}, {\"\\[FilledCircle]\", 14}},\n  PlotStyle -> {ColorData[97, 1], ColorData[97, 2], Red}, PlotRange -> All, GridLines -> {None, {0}},\n  PlotLegends -> Placed[{\"from a fixed start\", \"following the lion-rich branch\", lamTxt}, {0.3, 0.8}],\n  FrameLabel -> {\"\\[Kappa]\", \"largest Lyapunov exponent\"}, AspectRatio -> 0.4, Frame -> True, BaseStyle -> {FontFamily -> \"Helvetica\", FontSize -> 13},\n  ImageSize -> 650, ImagePadding -> {{85, 15}, {44, 8}}]"
+"lamOne = lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}];   (* the exponent at kappa = 1 from its own start, the value quoted in the report *)\nlamTxt = \"\\[Kappa] = 1: \\[Lambda] = \" <> ToString[NumberForm[lamOne, {2, 4}]];\nfigLam = ListLinePlot[{lamK, lamRich[[All, {1, 2}]], {{1, lamOne}}}, PlotMarkers -> {{\"\\[FilledCircle]\", 8}, {\"\\[FilledSquare]\", 8}, {\"\\[FilledCircle]\", 14}},\n  PlotStyle -> {ColorData[97, 1], ColorData[97, 2], Red}, PlotRange -> All, GridLines -> {None, {0}},\n  PlotLegends -> Placed[{\"from a fixed start\", \"following the lion-rich branch\", lamTxt}, {0.3, 0.8}],\n  FrameLabel -> {\"\\[Kappa]\", \"largest Lyapunov exponent\"}, AspectRatio -> 0.4, Frame -> True, BaseStyle -> {FontFamily -> \"Helvetica\", FontSize -> 13},\n  ImageSize -> 650, ImagePadding -> {{85, 15}, {44, 8}}]"
 ],
 [
 "Input",

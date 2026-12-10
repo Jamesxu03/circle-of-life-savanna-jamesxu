@@ -5,7 +5,7 @@
 ],
 [
 "Text",
-"Every code cell below has been run in Wolfram 15.0.1 (about five minutes in all; the design chart is the slow cell, about three and a half minutes). The text cells say what each result shows; report section 7 uses it."
+"Every code cell below has been run in Wolfram 15.0.1 (about six and a half minutes in all; the design chart is the slow cell, about three and a half minutes). The text cells say what each result shows; report section 7 uses it."
 ],
 [
 "Text",
@@ -221,7 +221,7 @@
 ],
 [
 "Text",
-"At q = 0.002, none of the releases with six lions or fewer established. The shares for z0 = 7, 8, 9, 10 and 11 are 33.5%, 42.5%, 43%, 37% and 24.5%, and a release of 12 fails. Too few cannot grow, and too many crash the herd they depend on. I read this against q_inv = 0.00135: at 0.002 we are above it, so only a release of the right size at the right phase works, whereas below q_inv any release establishes."
+"At q = 0.002, none of the releases with six lions or fewer established. The shares for z0 = 7, 8, 9, 10 and 11 are 33.5%, 42.5%, 43%, 37% and 24.5%, and a release of 12 fails. Too few cannot grow, and too many crash the herd they depend on. I read this against q_inv = 0.00135: at 0.002 we are above it, so only a release of the right size at the right phase works, whereas just below q_inv size still matters (the table further down), and only from about q = 0.0010 down does every release establish."
 ],
 [
 "Text",

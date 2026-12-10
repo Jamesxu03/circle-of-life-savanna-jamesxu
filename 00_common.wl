@@ -4,7 +4,7 @@
    Loading it clears every Global` symbol, so load it at the top, in a fresh kernel.
    Plain ASCII on purpose: kap = kappa (relative carrying capacity), rho = nutrient-return strength,
    q = extra lion mortality (poaching), c = culling of grazers, imm = lion immigration.
-   Started from notes/starter_definitions_kappa.wl (tested in Wolfram 15.0.1); the block at the end
+   Tested in Wolfram 15.0.1; the block at the end
    ("additions for the notebooks") was added and tested on 6 Dec 2026. *)
 
 ClearAll["Global`*"];
@@ -112,7 +112,7 @@ draw[] := Thread[Keys[pars] -> (Values[pars] RandomReal[{0.8, 1.2}, Length[pars]
    ums   = unmanaged /@ draws;                              (* the slow part: do it once and save it *)
    keep  = Flatten@Position[ums, _?(#["pride"] &), {1}, Heads -> False];   (* draws with a pride *)
    share[kap_, qv_, cv_] := Mean@Boole@Table[meetsFrom[ums[[i]], kap, qv, cv, draws[[i]]], {i, keep}];
-   share[1.15, 0, 0]                                        (* Python, 6000 draws: 0.736; Wolfram 15.0.1, 2000 draws: 0.738; 150-200 draws scatter by +-0.03 *) *)
+   share[1.15, 0, 0]                                        (* Wolfram 15.0.1, 2000 draws: 0.738; 150-200 draws scatter by +-0.03 *) *)
 
 (* 4. several starts on the nominal unmanaged attractor (different phases), for the nominal column *)
 nominalStarts[n_] := Module[{um = unmanaged[pars], u, zm},

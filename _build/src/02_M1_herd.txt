@@ -28,10 +28,10 @@ Volterra's model (no limit on grass, feeding proportional to encounters); the sa
 volterra = {x - a1 x y, a1 x y - d1 y};
 logisticPrey = {x (1 - x) - a1 x y, a1 x y - d1 y};
 saturating = rm2[1];
-figLineage = GraphicsRow[MapThread[Show[#1, ImagePadding -> {{64, 14}, {56, 58}}, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> 16}, FrameTicks -> {{{0, 0.2, 0.4, 0.6}, None}, {#2, None}}] &, {{
+figLineage = GraphicsRow[MapThread[Show[#1, ImagePadding -> {{64, 14}, {56, 58}}, BaseStyle -> {FontFamily -> "Helvetica", FontSize -> 16}, FrameTicks -> {{{0, 0.2, 0.4, 0.6, 0.8, 1, 1.2}, None}, {#2, None}}] &, {{
    portrait[volterra, {0.6, 0.6}, {{0.2, 0.2}, {0.3, 0.2}, {0.12, 0.2}}, 60, "Lotka\[Dash]Volterra"],
-   portrait[logisticPrey, {1.1, 0.6}, {{0.9, 0.05}, {0.3, 0.4}}, 200, "logistic grass,\nunsaturated grazing", mark[{d1/a1, (1 - d1/a1)/a1} /. pars, True]],
-   portrait[saturating, {1.1, 0.6}, {{0.9, 0.05}, {0.12, 0.18}}, 300, "logistic grass,\nsaturating grazing", mark[{xs, (1 - xs) (1 + b1 xs)/a1} /. pars, False]]}, {{0, 0.2, 0.4, 0.6}, {0, 0.5, 1}, {0, 0.5, 1}}}], ImageSize -> 900, Alignment -> Bottom]
+   portrait[logisticPrey, {1.1, 1.2}, {{0.9, 0.05}, {0.3, 0.4}}, 200, "logistic grass,\nunsaturated grazing", mark[{d1/a1, (1 - d1/a1)/a1} /. pars, True]],
+   portrait[saturating, {1.1, 1.2}, {{0.9, 0.05}, {0.12, 0.18}}, 300, "logistic grass,\nsaturating grazing", mark[{xs, (1 - xs) (1 + b1 xs)/a1} /. pars, False]]}, {{0, 0.2, 0.4, 0.6}, {0, 0.5, 1}, {0, 0.5, 1}}}], ImageSize -> 900, Alignment -> Bottom]
 #% Text
 Volterra's model gives closed orbits around a centre, with no preferred amplitude. Adding logistic grass makes every run spiral in to a steady point, and replacing the unsaturated feeding by a saturating law gives one limit cycle around an unstable point. I read the saturation as the ingredient that creates the cycle, because the logistic term on its own damps the oscillation.
 #% Section

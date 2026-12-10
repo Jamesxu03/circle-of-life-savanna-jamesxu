@@ -1,7 +1,7 @@
 #% Title
 04 · M3 — closing the circle: nutrients from the dead return to the grass
 #% Text
-Every code cell below has been run in Wolfram 15.0.1 (about two minutes; the Lyapunov cell is the slow one). The text cells say what each result shows; report section 6 uses it.
+Every code cell below has been run in Wolfram 15.0.1 (under two minutes; the Lyapunov cell is the slow one). The text cells say what each result shows; report section 6 uses it.
 #% Text
 Questions this notebook answers: What happens to the lions, and to the irregular behaviour, when dead grazers and lions return nutrients to the grass? Does the answer depend on how the return is written down? What are the assumptions of the return term, and where is its weak point?
 #% Section
@@ -79,9 +79,9 @@ Grid[Prepend[{#[[1]], Round[#[[2]][1.], 0.01], Round[#[[2]][2.], 0.01]} & /@ var
 #% Text
 Whose carcasses count changes the answer most. Grazer carcasses alone reproduce the loss (8.90 lions at rho = 1 and 1.02 at rho = 2), while lion carcasses alone cost nothing (9.07 and 9.98). The turnover of the pool matters less and not in one direction: at rho = 2 the lions are 0.97 at m = 10, 2.22 at m = 1, 3.54 at m = 0.1 and 2.20 at m = 0.003.
 #% Section
-An additive return (after Danby's suggestion, with this report's weights)
+An additive return (the first form tried, with this report's weights)
 #% Text
-Danby suggests letting the animals fertilise the plants as a variation on his three-level chain. I write that as an additive term, rho (d1 y + d2 z), in the grass equation, with weights that are my own choice. Compare it with the three forms above, and find where it stops being bounded.
+The simplest way to let the animals fertilise the plants is an additive term, rho (d1 y + d2 z), in the grass equation, with weights that are my own choice. Compare it with the three forms above, and find where it stops being bounded.
 #% Input
 addRhs[rho_] := chain[0, 1, 0, 0] + {rho (d1 y + d2 z), 0, 0};
 addEqs[rho_] := Thread[{x'[t], y'[t], z'[t]} == (addRhs[rho] /. pars /. toT)];

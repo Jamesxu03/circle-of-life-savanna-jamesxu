@@ -22,7 +22,7 @@ Cell["06 \[CenterDot] Robustness \[LongDash] how far do the headline results \
 survive?", "Title",ExpressionUUID->"23142386-59ab-427c-8513-9c856e1bf6b4"],
 
 Cell["\<\
-Every code cell below has been run in Wolfram 15.0.1 (about nine minutes; the \
+Every code cell below has been run in Wolfram 15.0.1 (about seven minutes; the \
 fine poaching sweep for grazers 2\[Times] slower is the long one, about four \
 and a half minutes). The text cells say what each result shows; report \
 sections 8 and 9 use it.\
@@ -94,8 +94,7 @@ Cell["\<\
 The cell prints the number of draws, 300, then the number where q_inv could \
 not be computed and the number where no Hopf threshold was found. Draws that \
 fail are left out of the quantiles for that threshold and counted separately. \
-In the 600-draw run behind the report a Hopf point below the fold was found \
-in 599 of 600 draws.\
+Here both thresholds were found in all 300 draws.\
 \>", "Text",ExpressionUUID->"567aeb46-bc87-45c9-8274-1fbe75c18753"],
 
 Cell["\<\
@@ -6062,7 +6061,7 @@ AccuracyGoal -> 9];
    {Exp[{sl[[1]][T], sl[[2]][T], sl[[3]][T]}], (sl[[4]][T] - sl[[4]][T - \
 tail])/tail}];
 (* the unmanaged attractor of one parameter set: start 1% off its coexistence \
-point, 9000 units of transient, then two windows of 3000 *)
+point, 9,000 units whose last 3,000 are averaged, then a further 3,000 *)
 unmanagedL[pp_List] := Module[{fp = fp3[1., 0., 0., pp], u0, u1, u2, z1, z2},
    u0 = If[MissingQ[fp], {0.8, 0.15, 9.}, fp {1.01, 1.01, 0.99}];
    {u1, z1} = holdMean[u0, 0, 1, 9000., 3000., pp];
@@ -9161,8 +9160,7 @@ Cell[BoxData[
 Cell["\<\
 The reference at T = 200 is (0.9174, 0.0718, 7.7106). The largest error of \
 the default solver over the three components falls from 3.1 x 10^-2 at goal 4 \
-(208 steps) to 3.6 x 10^-10 at goal 12 (947 steps). The error is 300 to 1,300 \
-times the tolerance 10^-g at every goal (the dashed line). Part of that gap \
+(208 steps) to 3.6 x 10^-10 at goal 12 (947 steps). The error is 100 to 1,300 times the tolerance 10^-g (the dashed line). Part of that gap \
 is the growth of errors on the attractor, about a factor of 4 over 200 time \
 units; the rest is that the goal limits the error made in each step, and the \
 steps add up. The error does not fall evenly with g, and goal 11 is barely \

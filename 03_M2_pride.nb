@@ -22,8 +22,7 @@ Cell["03 \[CenterDot] M2 \[LongDash] the full chain: grass, grazers, lions", \
 "Title",ExpressionUUID->"508b1a8f-af02-4f40-b116-3db7bfefe5cd"],
 
 Cell["\<\
-Every code cell below has been run in Wolfram 15.0.1 (about four minutes in \
-all; the Lyapunov cells are the slow ones). The text cells say what each \
+Every code cell below has been run in Wolfram 15.0.1 (about two and a half minutes in all; the Lyapunov cells are the slow ones). The text cells say what each \
 result shows; report section 5 uses it.\
 \>", "Text",ExpressionUUID->"0ceafc31-f258-410d-b3a6-2ff372125eb5"],
 
@@ -157992,9 +157991,7 @@ Cell[BoxData[
  CellLabel->"Out[45]=",ExpressionUUID->"a8f13323-f293-480e-97c3-b04ffe97e051"],
 
 Cell["\<\
-lamOne = lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}];   (* \
-the exponent at kappa = 1 itself, which is not on the grid above (the nearest \
-grid point, 0.994, sits in a periodic window) *)
+lamOne = lyapVar[chain[0, 1, 0, 0], {x, y, z}, pars, {0.8, 0.2, 8.}];   (* the exponent at kappa = 1 from its own start, the value quoted in the report *)
 lamTxt = \"\\[Kappa] = 1: \\[Lambda] = \" <> ToString[NumberForm[lamOne, {2, \
 4}]];
 figLam = ListLinePlot[{lamK, lamRich[[All, {1, 2}]], {{1, lamOne}}}, \

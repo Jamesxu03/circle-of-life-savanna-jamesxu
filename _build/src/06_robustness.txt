@@ -1,7 +1,7 @@
 #% Title
 06 · Robustness — how far do the headline results survive?
 #% Text
-Every code cell below has been run in Wolfram 15.0.1 (about nine minutes; the fine poaching sweep for grazers 2× slower is the long one, about four and a half minutes). The text cells say what each result shows; report sections 8 and 9 use it.
+Every code cell below has been run in Wolfram 15.0.1 (about seven minutes; the fine poaching sweep for grazers 2× slower is the long one, about four and a half minutes). The text cells say what each result shows; report sections 8 and 9 use it.
 #% Text
 Questions this notebook answers: How much does the re-invasion threshold change when every parameter is uncertain, and which parameter matters most? Do the enrichment peak, the poaching cliff and the hysteresis loop survive when the grazers are slower? What happens with the slowest, sourced clocks?
 #% Section
@@ -25,7 +25,7 @@ SeedRandom[2026]; draws = Table[draw[], nEns];
 ens = Table[<|"qinv" -> Quiet@Check[qInv[par], Missing["fail"]], "qH" -> qHopf[par], "qSN" -> (qSN[1] /. par)|>, {par, draws}];
 {Length[ens], Count[ens[[All, "qinv"]], _Missing], Count[ens[[All, "qH"]], _Missing]}
 #% Text
-The cell prints the number of draws, 300, then the number where q_inv could not be computed and the number where no Hopf threshold was found. Draws that fail are left out of the quantiles for that threshold and counted separately. In the 600-draw run behind the report a Hopf point below the fold was found in 599 of 600 draws.
+The cell prints the number of draws, 300, then the number where q_inv could not be computed and the number where no Hopf threshold was found. Draws that fail are left out of the quantiles for that threshold and counted separately. Here both thresholds were found in all 300 draws.
 #% Input
 okI = Select[Range[Length[ens]], NumericQ[ens[[#, "qinv"]]] &];
 qiL = ens[[okI, "qinv"]]; qhL = Select[ens[[All, "qH"]], NumericQ]; qsL = ens[[All, "qSN"]];
@@ -193,7 +193,7 @@ holdMean[u0_, qv_, kap_, T_, tail_, pp_List] := Module[{sl, a, b, c, m},
       a[0] == Log[u0[[1]]], b[0] == Log[u0[[2]]], c[0] == Log[u0[[3]]], m[0] == 0},
      {a, b, c, m}, {t, 0, T}, MaxSteps -> Infinity, PrecisionGoal -> 9, AccuracyGoal -> 9];
    {Exp[{sl[[1]][T], sl[[2]][T], sl[[3]][T]}], (sl[[4]][T] - sl[[4]][T - tail])/tail}];
-(* the unmanaged attractor of one parameter set: start 1% off its coexistence point, 9000 units of transient, then two windows of 3000 *)
+(* the unmanaged attractor of one parameter set: start 1% off its coexistence point, 9,000 units whose last 3,000 are averaged, then a further 3,000 *)
 unmanagedL[pp_List] := Module[{fp = fp3[1., 0., 0., pp], u0, u1, u2, z1, z2},
    u0 = If[MissingQ[fp], {0.8, 0.15, 9.}, fp {1.01, 1.01, 0.99}];
    {u1, z1} = holdMean[u0, 0, 1, 9000., 3000., pp];
@@ -432,7 +432,7 @@ figV1b = ListLogPlot[{Table[Labeled[{r[[1]], r[[2]]}, r[[3]], Right], {r, goalRo
   BaseStyle -> {FontFamily -> "Helvetica", FontSize -> fsV}, ImagePadding -> {{80, 12}, {48, 10}}, ImageSize -> 440];
 figV1 = GraphicsRow[{figV1a, figV1b}, ImageSize -> 900, Spacings -> 0]
 #% Text
-The reference at T = 200 is (0.9174, 0.0718, 7.7106). The largest error of the default solver over the three components falls from 3.1 x 10^-2 at goal 4 (208 steps) to 3.6 x 10^-10 at goal 12 (947 steps). The error is 300 to 1,300 times the tolerance 10^-g at every goal (the dashed line). Part of that gap is the growth of errors on the attractor, about a factor of 4 over 200 time units; the rest is that the goal limits the error made in each step, and the steps add up. The error does not fall evenly with g, and goal 11 is barely better than goal 10. Steps rise slowly with g (208, 242, 293, 362, 462, 559, 677, 788 and 947 for goals 4 to 12), so a tighter goal costs little.
+The reference at T = 200 is (0.9174, 0.0718, 7.7106). The largest error of the default solver over the three components falls from 3.1 x 10^-2 at goal 4 (208 steps) to 3.6 x 10^-10 at goal 12 (947 steps). The error is 100 to 1,300 times the tolerance 10^-g (the dashed line). Part of that gap is the growth of errors on the attractor, about a factor of 4 over 200 time units; the rest is that the goal limits the error made in each step, and the steps add up. The error does not fall evenly with g, and goal 11 is barely better than goal 10. Steps rise slowly with g (208, 242, 293, 362, 462, 559, 677, 788 and 947 for goals 4 to 12), so a tighter goal costs little.
 #% Input
 (* cost: seconds and steps for one 3,000-unit hold, a Lyapunov run against a plain run of the same total length, and the scoreboard against its number of draws *)
 costU = {0.8, 0.15, 9.};
