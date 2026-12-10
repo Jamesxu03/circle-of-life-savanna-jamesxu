@@ -26,6 +26,9 @@
 \renewcommand{\floatpagefraction}{0.8}
 \setcounter{topnumber}{3}
 \setcounter{totalnumber}{5}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\makeatother
 
 \newcommand{\kap}{\kappa}
 \newcommand{\qinv}{q_{\mathrm{inv}}}
@@ -52,7 +55,7 @@
 \noindent\textbf{Repository:} \url{https://github.com/Jamesxu03/circle-of-life-savanna-jamesxu}
 
 \begin{abstract}
-A reserve manager has three dials: pasture richness, poaching and culling. I model the reserve as a grass--grazer--lion food chain built one level at a time, and test each dial against a requirement: after 3{,}000 time units, lions must average more than half their unmanaged number in 95\% of parameter draws within $\pm20\%$. On the literature parameters, about 20\% enrichment or 66\% extra lion mortality loses the pride with no warning in the lion count, while the herd average gives one, and recovery needs a far deeper cut in poaching. Returning carcass nutrients acts as enrichment. With a grazer four times slower these cliffs vanish, so the verdicts depend on how fast the herbivore lives.
+A reserve manager has three dials: pasture richness, poaching and culling. I model the reserve as a grass--grazer--lion food chain built one level at a time, and test each dial against a requirement: after 3{,}000 time units, lions must average more than half their unmanaged number in 95\% of parameter draws within $\pm20\%$. On the literature parameters, about 20\% enrichment sharply reduces lion biomass, while 66\% extra lion mortality can eliminate it; noise-free mean herd size is a candidate warning indicator, and recovery needs a far deeper cut in poaching. Returning carcass nutrients acts as enrichment. With a grazer four times slower these cliffs vanish, so the verdicts depend on how fast the herbivore lives.
 \end{abstract}
 
 % ---------------------------------------------------------------------------
@@ -94,7 +97,7 @@ The manager of a small fenced reserve has to keep its lion pride, and has three 
   \label{fig:F1}
 \end{figure}
 
-``Keep the pride'' needs a definition that a simulation can test, so every intervention in this report is scored against one requirement:
+The management interventions in section~7 are scored against the following requirement; nominal M3 comparisons and its ensemble result are distinguished in sections~6 and~10:
 
 \begin{quote}
 \emph{Starting from the reserve as it is today, hold the intervention for 30 lion lifetimes (3{,}000 time units). The lion population averaged over the last five lifetimes (500 units) must stay above half its unmanaged average, and this must hold in at least 95\% of parameter sets drawn within $\pm20\%$ of the nominal values.}
@@ -194,7 +197,7 @@ Here $b_1$ says how saturated a grazer is on a full pasture, $a_1$ is grazing pr
 
 I use the standard values of \citet{hastings1991}: $a_1=5$, $b_1=3$, $a_2=0.1$, $b_2=2$, $d_1=0.4$, $d_2=0.01$. They are the literature's test-bed for this model, not a savanna calibration, and the difference is in the clocks. With the sourced grass rate one time unit is about 26 days, and the grazer of the literature set lives $1/d_1=2.5$ units, about two months, where a wildebeest lives about ten years \citep{mduma1999}. Sections~3 to~7 analyse the reserve as the literature describes it. Section~8 repeats the scoring with the grazer slowed and asks where a real savanna sits.
 
-The sourced rates in Table~\ref{tab:parameters} are illustrative scales borrowed from field studies, not fits, and each comes from a source whose own model is richer. \citet{fryxell2005} fit a maximum grass growth rate of 0.039 per day to exclosure data, with peak standing biomass of about 280\,g\,m$^{-2}$; their growth law peaks at lower biomass than a logistic, which would need twice the rate (0.079 per day) for the same peak growth, so $1/R$ is 13 to 26 days and I use 26. For the grazer, \citet[Table~4]{mduma1999} give adult monthly survival of 98.9\% to 99.5\% in six non-drought years; a constant rate $D_1=-12\ln s$ gives 0.06 to 0.13 per year, mean 0.10, against 0.45 in the 1993 drought, and the constant ignores calves and the density dependence that study is about. That mortality includes predation, which the model then subtracts again through $f_2$; the study found most adult deaths were from undernutrition and predation a minor part, so the double count is small but not zero. For the lion, \citet{barthold2016} estimate a female life expectancy of 4.7 years from three months of age (2.7 for males) from mortality that varies with age and sex; I take $D_2=1/4.7=0.21$ per year, the rate that gives the same mean lifetime. On the grass clock ($R\approx14$ per year) these are $d_1\approx0.007$ and $d_2\approx0.015$.
+The sourced rates in Table~\ref{tab:parameters} are illustrative scales borrowed from field studies, not fits, and each comes from a source whose own model is richer. \citet{fryxell2005} fit a maximum grass growth rate of 0.039 per day to exclosure data, with peak standing biomass of about 280\,g\,m$^{-2}$; their growth law peaks at lower biomass than a logistic, which would need twice the rate (0.079 per day) for the same peak growth, so $1/R$ is 13 to 26 days and I use 26. For the grazer, \citet[Table~4]{mduma1999} give adult monthly survival of 98.9\% to 99.5\% in six non-drought years; a constant rate $D_1=-12\ln s$ gives 0.06 to 0.13 per year, mean 0.10, against 0.45 in the 1993 drought, and the constant ignores calves and the density dependence that study is about. That mortality includes predation, which the model then subtracts again through $f_2$; the study found most adult deaths were from undernutrition and predation was a minor contributor. The overlap is not quantified here, and its effect on the thresholds has not been tested. For the lion, \citet{barthold2016} estimate a female life expectancy of 4.7 years from three months of age (2.7 for males) from mortality that varies with age and sex; I take $D_2=1/4.7=0.21$ per year, the rate that gives the same mean lifetime. On the grass clock ($R\approx14$ per year) these are $d_1\approx0.007$ and $d_2\approx0.015$.
 
 % ---------------------------------------------------------------------------
 \section{M0: the pasture}
@@ -318,15 +321,15 @@ Sweeping $\kap$ upwards (Figure~\ref{fig:F5}), as \citet{abrams1994} do in their
   \label{fig:F5}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[p]
   \centering
   \includegraphics[width=0.33\linewidth]{M2_attractor}\hfill
   \includegraphics[width=0.62\linewidth]{M2_series}
   \caption{The reference reserve ($\kap=1$, $q=c=0$). Left: the chaotic attractor in (grass, grazers, lions), with the plane $z=9$ used for Figure~\ref{fig:attractor}. Right: grass, grazers and lions over 600 time units, between four and five lion cycles; each lion cycle holds three or four fast swings of grass and grazers.}
   \label{fig:series}
-\end{figure}
 
-\begin{figure}[ht]
+  \par\vspace{8mm}
+
   \centering
   \includegraphics[width=0.8\linewidth]{M2_poincare}
   \caption{A Poincar\'e section of the chaotic attractor of the reference reserve ($\kap=1$, $q=c=0$), taken where lion numbers fall through $z=9$ in a run of 30{,}000 time units. Left: the crossings lie on one line in the (grass, grazers) plane. Right: grass at one crossing against grass at the next is a single-valued curve.}
@@ -335,12 +338,7 @@ Sweeping $\kap$ upwards (Figure~\ref{fig:F5}), as \citet{abrams1994} do in their
 
 Two independent estimates measure the chaos (Figure~\ref{fig:F6}). The largest Lyapunov exponent, from the variational equations with periodic renormalisation \citep{benettin1980}, is $\lambda\approx0.007$ at $\kap=1$: seven runs gave 0.0062 to 0.0072, the scatter probably coming from the random direction in which the tangent vector starts and the finite length of each run. Independently, pairs of runs started $10^{-8}$ apart separate at a rate of 0.0070. The exponent is plotted against $\kap$ because periodic windows interrupt the chaotic range; one lies within 1\% of the reference pasture, so ``the reserve is chaotic'' is itself a statement that depends on $\kap$. A small error in the state of this reserve grows $e$-fold in about $1/\lambda\approx140$ time units, some ten years and roughly one lion cycle (131 units). How far ahead a forecast holds also depends on how well the present state is known and on the error that can be tolerated: an error has to grow a hundredfold in about 650 units.
 
-\begin{figure}[ht]
-  \centering
-  \includegraphics[width=0.78\linewidth]{F6_chaos_measured}
-  \caption{Two estimates of the chaos. Upper panel: largest Lyapunov exponent $\lambda$ against $\kap$ from the variational equations (runs of at least 20{,}000 time units); zeros inside the chaotic range are periodic windows, and the red dot is the reference pasture, $\kap=1$ (0.0070 in this run). Orange points follow the lion-rich branch upwards from its own end state. Lower panel: mean log separation of 40 pairs of runs at $\kap=1$ started $10^{-8}$ apart; the fitted slope (dashed) is 0.0070.}
-  \label{fig:F6}
-\end{figure}
+
 
 A richer pasture then loses the lions in two stages. Both are in \citet{abrams1994}; Figure~\ref{fig:F5} reproduces their result.
 \begin{enumerate}\setlength{\itemsep}{0pt}
@@ -355,13 +353,22 @@ M0's fold, a threshold for a herd held fixed, is the likely mechanism in the fir
 The circle is not yet closed: nothing returns to the soil.
 
 % ---------------------------------------------------------------------------
+\clearpage
+\noindent\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}
+  \centering
+  \includegraphics[width=0.78\linewidth]{F6_chaos_measured}
+  \captionof{figure}{Two estimates of the chaos. Upper panel: largest Lyapunov exponent $\lambda$ against $\kap$ from the variational equations (runs of at least 20{,}000 time units); zeros inside the chaotic range are periodic windows, and the red dot is the reference pasture, $\kap=1$ (0.0070 in this run). Orange points follow the lion-rich branch upwards from its own end state. Lower panel: mean log separation of 40 pairs of runs at $\kap=1$ started $10^{-8}$ apart; the fitted slope (dashed) is 0.0070.}
+  \label{fig:F6}
+\end{minipage}
+
 \section{M3: closing the circle}
 
-In the runs made, closing the circle added no new behaviour: nutrient return acts as enrichment, and whether it costs lions depends on how it is built. \citet{hastings1991} note that they left recycling out and did not know whether the chaos would survive it. The return is built here as a pool $n$ of carcass nutrients that is fed by deaths and raises what the pasture can carry:
+No additional qualitative behaviour was observed in the tested recycling cases: nutrient return acts as enrichment, and whether it costs lions depends on how it is built. \citet{hastings1991} note that they left recycling out and did not know whether the chaos would survive it. The return is built here as a pool $n$ of carcass nutrients that is fed by deaths and raises what the pasture can carry:
 \begin{equation}
   \dot n=m\,(d_1y+d_2z-n),\qquad \kap\;\to\;\kap\,(1+\rho\,n).
 \end{equation}
-Here $1/m$ is the turnover time of the pool and $\rho$ the strength of the return: because $n$ is the rate at which the pool releases nutrients (the pool holds $n/m$), $\rho$ has the units of time, and at $\rho=1$ and $\kap=1$ the capacity gained equals the grass embodied in one time unit's carcasses. Setting $\rho=0$ recovers M2, and $m\to\infty$ gives an instantaneous return. At a fixed point with no poaching or culling, $n^*=d_1y^*+d_2z^*=f_1(x_3)\,y^*$: the pool returns, in the model's scaled units, what grazing removed, and the chain is M2 on a pasture of capacity $\kap_{\mathrm{eff}}=\kap\,(1+\rho\,n^*)$. The weak point is the reading of $K$ as capacity without animal inputs, with carcasses as a local subsidy. The return law is a phenomenological feedback of dead biomass on capacity, not a nutrient budget with concentrations, return efficiencies and losses, so the safe strengths of $\rho$ found below are conditional on it.
+Here $1/m$ is the turnover time of the pool and $\rho$ the strength of the return: because $n$ is the rate at which the pool releases nutrients (the pool holds $n/m$), $\rho$ has the units of time, and at $\rho=1$ and $\kap=1$ the capacity gained equals the grass embodied in one time unit's carcasses. Setting $\rho=0$ recovers M2, and $m\to\infty$ gives an instantaneous return. At a fixed point with no poaching or culling, $n^*=d_1y^*+d_2z^*=f_1(x_3)\,y^*$: the pool returns, in the model's scaled units, what grazing removed, and the chain is M2 on a pasture of capacity $\kap_{\mathrm{eff}}=\kap\,(1+\rho\,n^*)$. The weak point is the reading of $K$ as capacity without animal inputs, with carcasses as a local subsidy. The return law is a phenomenological feedback of dead biomass on capacity, not a nutrient budget with concentrations, return efficiencies and losses, so the nominally tolerated strengths of $\rho$ found below are conditional on it.
 
 Figure~\ref{fig:F9} compares three forms of the return. The slow pool ($m=0.1$) can be predicted from section~5. Unmanaged, the pool averages $d_1\langle y\rangle+d_2\langle z\rangle\approx0.146$, so mean $\kap_{\mathrm{eff}}$ rises by about 15\% for each unit of $\rho$, and the cliff that constant enrichment reaches at $+21\%$ should come near $\rho\approx1.4$. In the runs the pride is unharmed at $\rho=1$ (9.0, as without return), still whole at 1.5 (9.6) and down to 4.2 at 1.75: the predicted place, a little late. An instantaneous return loses most of the pride between $\rho=0.85$ and 1, at about two thirds of that strength, because capacity then pulses in step with the herd and deepens each crash. Chaos survives weak return in both forms (lower panel) and, as under enrichment, stops just before the pride is lost, where lions are most numerous. A third form, in which nutrients speed up grass growth and leave capacity alone, $\dot x=\bigl(1+\rho\,(d_1y+d_2z)\bigr)\,x\,(1-x/\kap)-f_1(x)\,y$, costs at most 7\% of the pride at any strength up to $\rho=3$, and the exponent rises to about 0.012 at $\rho=3$, with dips near $\rho=0.85$ and 1.5.
 
@@ -372,7 +379,7 @@ Figure~\ref{fig:F9} compares three forms of the return. The slow pool ($m=0.1$) 
   \label{fig:F9}
 \end{figure}
 
-So nutrient return loses the pride only when it raises capacity, and soonest when it is immediate. At the nominal parameters, up to $\rho=1$ the pride is lost only if the return is instantaneous. Scored over 194 parameter draws like the other dials (\texttt{\_build/sensitivity2.wl}), a pool return at $\rho=1$ meets the requirement in only 75\% of draws for the slow pool ($m=0.1$) and 62\% for $m=10$, so no tested return strength of that size passes the 95\% bar.
+In the tested cases, nutrient return loses the pride only when it raises capacity, and soonest when it is immediate. Within this nominal scan, up to $\rho=1$ the pride is lost only if the return is instantaneous. Across parameter draws, however, the slow-pool case at $\rho=1$ meets the requirement in only 75\% of draws (Table~\ref{tab:synthesis}). Scored over 194 parameter draws like the other dials (\texttt{\_build/sensitivity2.wl}), a pool return at $\rho=1$ meets the requirement in only 75\% of draws for the slow pool ($m=0.1$) and 62\% for $m=10$, so no tested return strength of that size passes the 95\% bar.
 
 % ---------------------------------------------------------------------------
 \section{Interventions and the design chart}
@@ -397,7 +404,7 @@ The approach is quiet. From $q\approx0.0033$ the chaos has given way to a steady
   \label{fig:F7b}
 \end{figure}
 
-\textbf{The herd is a candidate indicator.} Because $y^*$ is set by lion mortality alone, the herd equilibrium doubles over the same range, from 0.125 to 0.249. What a manager can measure is the herd averaged over a lion cycle (Figure~\ref{fig:F7b}, left). Unpoached that average is 0.138, a little above $y^*$ because the reserve is chaotic; from $q\approx0.0033$ the reserve is steady and the average is $y^*$ itself. At $\qH$, where the steady state fails, the long-run herd average is 1.8 times its unpoached level. If poaching rises slowly, the average reaches 1.4 times at $q=0.004$, a level at which the nominal reserve started from today's attractor already fails the requirement (the design chart below). The lion count gives no such warning. It is a slow reading, since one lion cycle is about nine years. The indicator is not in the papers reproduced here. It is an association found at the nominal parameters: on a cycle the constraint is on the mean of $f_2(y)$, not of $y$, so a change in variability or in feeding parameters could move the mean herd with no change in poaching. With poaching raised linearly to 0.0075 over 1{,}500, 3{,}000 or 6{,}000 units (about 110, 210 and 430 years) and the herd averaged over one lion cycle, the average passes 1.2 times its unpoached level at $q\approx0.0013$, while the lions fall below the bar only after $q$ reaches 0.0075: leads of 118, 207 and 382 years. Unpoached, the noise-free cycle mean never passed the threshold in 30{,}000 units (highest 0.153). A yearly count with 20\% error, averaged over nine counts, is no use as specified: with no poaching at all it passed the threshold in all 200 trials, after a median of 9 years, so its alarms carry no information. After a sudden jump to $q=0.007$ the noise-free alarm comes about 3 years before the lions fall below the bar, and at $q=0.006$, in the 16 of 20 starting phases that lose the pride, 6 to 20 years before (\texttt{\_build/sensitivity2.wl}). The lead is long because the threshold is crossed at low poaching: the indicator signals any rise in lion mortality, not closeness to the cliff (\texttt{\_build/sensitivity.wl}).
+\textbf{The herd is a candidate indicator.} Because $y^*$ is set by lion mortality alone, the herd equilibrium doubles over the same range, from 0.125 to 0.249. What a manager can measure is the herd averaged over a lion cycle (Figure~\ref{fig:F7b}, left). Unpoached that average is 0.138, a little above $y^*$ because the reserve is chaotic; from $q\approx0.0033$ the reserve is steady and the average is $y^*$ itself. At $\qH$, where the steady state fails, the long-run herd average is 1.8 times its unpoached level. If poaching rises slowly, the average reaches 1.4 times at $q=0.004$, a level at which the nominal reserve started from today's attractor already fails the requirement (the design chart below). The lion count gives no such warning. It is a slow reading, since one lion cycle is about nine years. The indicator is not in the papers reproduced here. It is an association found at the nominal parameters: on a cycle the constraint is on the mean of $f_2(y)$, not of $y$, so a change in variability or in feeding parameters could move the mean herd with no change in poaching. With poaching raised linearly to 0.0075 over 1{,}500, 3{,}000 or 6{,}000 units (about 110, 210 and 430 years) and the herd averaged over one lion cycle, the average passes 1.2 times its unpoached level at $q\approx0.0013$, while the lions fall below the bar only after $q$ reaches 0.0075: leads of 118, 207 and 382 years. Unpoached, the noise-free cycle mean never passed the threshold in 30{,}000 units (highest 0.153). A yearly count with 20\% error, averaged over nine counts, is no use as specified: with no poaching at all it passed the threshold in all 200 trials, after a median of 9 years, so its alarms carry no information. After a sudden jump to $q=0.007$ the noise-free alarm comes about 3 years before the lions fall below the bar, and at $q=0.006$, in the 16 of 20 starting phases that lose the pride, 6 to 20 years before (\texttt{\_build/sensitivity2.wl}). The lead is long because the threshold is crossed at low poaching: in these scenarios, the indicator signals increased lion mortality rather than closeness to the cliff (\texttt{\_build/sensitivity.wl}).
 
 \textbf{The basin shrinks before the equilibrium fails.} At $q=0.006$ the steady state is still stable, yet of 20 runs started at different phases of today's attractor only four keep their lions, because few starting states still lead to it. This is why the requirement starts from the reserve as it is: stability of a fixed point says nothing about whether the reserve can reach it.
 
@@ -413,7 +420,7 @@ The approach is quiet. From $q\approx0.0033$ the chaos has given way to a steady
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.5\linewidth]{F7e_reintroduction}
-  \caption{Releasing lions into the lion-free reserve at $q=0.002$: share of 200 releases, at random phases of the grass--grazer cycle, that establish a pride, against the number released. The dashed line is the unmanaged mean, 9.06.}
+  \caption{Releasing lions into the lion-free reserve at $q=0.002$: share of 200 releases, at random phases of the grass--grazer cycle, that establish a pride, against released scaled biomass $z_0$. The dashed line is the unmanaged mean, 9.06.}
   \label{fig:F7e}
 \end{figure}
 
@@ -519,7 +526,7 @@ Scoring that chain gives a third set of verdicts (Table~\ref{tab:interference}).
   \end{tabular}
 \end{table}
 
-So the cliffs in the lion equation belong to chains with short-lived herbivores, while the fold in the grass equation, for a herd held fixed, contains no clock.
+The cliffs disappear along the joint $a_1,d_1$ change tested here; the fixed-herd grass fold contains neither $d_1$ nor $d_2$.
 
 % ---------------------------------------------------------------------------
 \section{Numerical methods}
@@ -554,14 +561,14 @@ Table~\ref{tab:tolerance} repeats three headline results at looser and tighter t
   \end{tabular}
 \end{table}
 
-A regression script, \texttt{\_build/check\_numbers.wl}, recomputes 21 of the report's numbers (the thresholds, the unmanaged mean and the cull's effect on the attractor, with a check that each run reaches its end time) and exits with an error if any leaves its tolerance; all pass. That protects the quoted numbers. A second script, \texttt{\_build/sensitivity.wl}, tests the scoring itself. On 200 draws (194 with a pride) the shares for the baseline, the cull and poaching at $q=0.003$ are the same for averaging windows of 300, 500 and 1{,}000 units (100\%, 98.5\% and 80.4\%), and after a further 18{,}000 units of transient they are 100\%, 98.5\% and 80.9\%. At the nominal parameters, 20 starting phases give the same verdicts for all three windows and for holds of 3{,}000 and 6{,}000 units; only at $q=0.006$ does the outcome vary, with 4 of 20 phases keeping the lions whatever the window or hold. So the starting phase, not the window, decides the marginal cases. With tighter solver goals (precision 12, accuracy 14) the three shares are unchanged. On the slow reserve a cull of half its grazer death rate ($c=0.05$) does not steady the grass as it does on the fast chain: grass still falls to 0.02 (0.0007 without the cull), the herd still peaks at 1.56 (1.85), far above the fold, and mean lions fall by a quarter (2.19 to 1.66). Two traps remain. The first is run length: at $\kap=1.35$ the lions decay with an e-folding time near 10{,}000 units, so near any threshold the slope of $\ln z$ is checked, not its value. The second is stiffness: at the sourced clocks the default method stops near $t=100{,}000$ with a convergence failure, and \texttt{StiffnessSwitching} is needed. Cost is linear in every factor. At a fixed goal the steps are proportional to the run length $T$, about 3.7 per time unit, so a 3{,}000-unit run takes some 11{,}000 steps and under 0.01~s. A Lyapunov run adds a tangent vector whose right-hand side is the $3\times3$ Jacobian times that vector, $O(N^2)$ work per step for $N=3$ states, and restarts the integrator at each of 4{,}000 renormalisations; it takes 34 times as long as a plain run of the same length. The scoreboard costs $O(N_{\mathrm{draws}}N_{\mathrm{rows}}T)$: 0.08~s per draw, measured at 50, 100 and 200 draws, for the 30{,}000 time units each draw needs, or 24{,}000 scored runs in under five minutes for Table~\ref{tab:scoreboard}. The design chart costs $O(G_\kap G_qN_{\mathrm{draws}}T)$, 96 cells of 200 draws, and takes three and a half minutes.
+A regression script, \texttt{\_build/check\_numbers.wl}, recomputes 21 of the report's numbers (the thresholds, the unmanaged mean and the cull's effect on the attractor, with a check that each run reaches its end time) and exits with an error if any leaves its tolerance; all pass. That protects the quoted numbers. A second script, \texttt{\_build/sensitivity.wl}, tests the scoring itself. On 200 draws (194 with a pride) the shares for the baseline, the cull and poaching at $q=0.003$ are the same for averaging windows of 300, 500 and 1{,}000 units (100\%, 98.5\% and 80.4\%), and after a further 18{,}000 units of transient they are 100\%, 98.5\% and 80.9\%. At the nominal parameters, 20 starting phases give the same verdicts for all three windows and for holds of 3{,}000 and 6{,}000 units; only at $q=0.006$ does the outcome vary, with 4 of 20 phases keeping the lions whatever the window or hold. In these tested cases, the starting phase rather than the averaging window decides the outcome. With tighter solver goals (precision 12, accuracy 14) the three shares are unchanged. On the slow reserve a cull of half its grazer death rate ($c=0.05$) does not steady the grass as it does on the fast chain: grass still falls to 0.02 (0.0007 without the cull), the herd still peaks at 1.56 (1.85), far above the fold, and mean lions fall by a quarter (2.19 to 1.66). Two traps remain. The first is run length: at $\kap=1.35$ the lions decay with an e-folding time near 10{,}000 units, so near any threshold the slope of $\ln z$ is checked, not its value. The second is stiffness: at the sourced clocks the default method stops near $t=100{,}000$ with a convergence failure, and \texttt{StiffnessSwitching} is needed. Cost is linear in every factor. At a fixed goal the steps are proportional to the run length $T$, about 3.7 per time unit, so a 3{,}000-unit run takes some 11{,}000 steps and under 0.01~s. A Lyapunov run adds a tangent vector whose right-hand side is the $3\times3$ Jacobian times that vector, $O(N^2)$ work per step for $N=3$ states, and restarts the integrator at each of 4{,}000 renormalisations; it takes 34 times as long as a plain run of the same length. The scoreboard costs $O(N_{\mathrm{draws}}N_{\mathrm{rows}}T)$: 0.08~s per draw, measured at 50, 100 and 200 draws, for the 30{,}000 time units each draw needs, or 24{,}000 scored runs in under five minutes for Table~\ref{tab:scoreboard}. The design chart costs $O(G_\kap G_qN_{\mathrm{draws}}T)$, 96 cells of 200 draws, and takes three and a half minutes.
 
 Each notebook produces one part of the report: \texttt{01} section~3, \texttt{02} section~4, \texttt{03} section~5, \texttt{04} section~6, \texttt{05} section~7 and \texttt{06} sections~8 and~9. All load \texttt{00\_common.wl}, and the repository's README maps every figure to its notebook.
 
 % ---------------------------------------------------------------------------
 \section{What the manager should do, and what the model cannot say}
 
-The central result is that the advice depends on the model: the cliffs exist on the literature's fast grazer and vanish when the grazer is slowed, so the rules below are conditional statements about this model, not instructions for a real reserve. A manager should weigh most the rules that held at both clocks tested and treat the rest as conditional on how fast the herbivore lives. Table~\ref{tab:synthesis} sets the models side by side.
+The ensemble pass rates refer to the stated sampling and initial-state rules and finite scoring window; they do not establish indefinite persistence or safe intervention thresholds for a real reserve. Table~\ref{tab:synthesis} sets the models side by side.
 
 \begin{table}[ht]
   \centering
@@ -575,23 +582,23 @@ The central result is that the advice depends on the model: the cliffs exist on 
     M0, fixed herd & 1 & transcritical point and fold; hysteresis & no: $Y_{SN}/Y_T=4/3$ & stock below the fold, with a margin \\
     M1, herd responds & 2 & Hopf point at $\kap_H=0.544$; limit cycle & through $x^*$ only & a richer pasture cycles \\
     M2, pride & 3 & 3D Hopf, chaos, two attractors; cliffs in $\kap$ and $q$ & yes: no cliffs with a $4\times$ slower grazer & do not enrich; hold poaching within $+10\%$ \\
-    M3, nutrient return & 4 & nothing new; acts as enrichment & as M2 & fails the 95\% bar over draws, 75\% even for the slow pool at $\rho=1$ \\
+    M3, nutrient return & 4 & no additional behaviour observed in tested cases & as M2 & fails the 95\% bar over draws, 75\% even for the slow pool at $\rho=1$ \\
     M2 with interference & 3 & steady state at sourced clocks for $2.0<w<15.6$ & run at sourced clocks & the cull is the risk \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Three rules rest on equilibrium identities that contain no clock. The cycle statistics quoted with them (grass minima, herd peaks, lion losses) come from the fast chain and were not recomputed on the slow one.
+The fixed-herd fold contains neither $d_1$ nor $d_2$; the culling trade-off and herd indicator below are findings for the tested cases.
 \begin{enumerate}\setlength{\itemsep}{0pt}
   \item \emph{Keep stocking below the fold, with a margin.} The pasture flips a third above the level at which bare ground first becomes stable, and recovery needs a cut back below that level. The ratio contains no clock.
   \item \emph{A light cull buys steadier grass at the price of lions, and a richer pasture does not carry more grazers.} While the pride is intact the lions hold the mean herd well below the fold (0.138 against 0.267 at the literature set), and neither dial moves that mean much. Unmanaged, the herd's brief peaks pass the fold and grass dips to 0.15. A cull of half the grazer's death rate keeps the peaks below the fold and the grass above 0.55 on the fast chain, though not on the slow reserve (section~8), and costs a fifth of the pride. Cull only if steadier grass is worth that, and never to raise lion numbers. This is a property of the model without interference between predators.
-  \item \emph{Watch the herd, not the pride.} A rising long-run herd average is the measurable sign of rising lion mortality; $y^*(q)$ contains no grazer parameter, though with interference between lions it would also depend on their number.
+  \item \emph{Treat the herd mean as an exploratory indicator.} In the nominal simulations, noise-free mean herd size rises with poaching. The stated noisy-count rule produced false alarms in all 200 unpoached trials and is unsuitable as an operational alarm.
 \end{enumerate}
 Rules 1 and 2 fit together: what walks the herd equilibrium $y^*$ to the fold is rising lion mortality. Protecting the pride and protecting the pasture are the same act.
 
-One rule is conditional. If the reserve's main herbivore is short-lived, months and not years, the fast column of Table~\ref{tab:scoreboard} applies. Do not enrich: ten per cent already fails the 95\% bar. Hold poaching to within a tenth of natural lion mortality, because beyond that the loss comes without warning and is slow and costly to reverse. If the lions are already lost, bring poaching down to that level first and release second; at $q=0.002$, a fifth above natural mortality, a release of the best size fails more often than it works. If it is long-lived, the one scoring at savanna clocks (Table~\ref{tab:interference}) says nearly the opposite: poaching of $+30\%$ and enrichment of 25\% pass, and a cull is the danger. In either case size a cull against the herd's turnover, not as a rate copied from another reserve.
+For the literature parameter set, the fast column of Table~\ref{tab:scoreboard} gives the conditional intervention scores. Do not enrich: ten per cent already fails the 95\% bar. Hold poaching to within a tenth of natural lion mortality, because beyond that the loss comes without warning and is slow and costly to reverse. If the lions are already lost, bring poaching down to that level first and release second; at $q=0.002$, a fifth above natural mortality, a release of the best size fails more often than it works. For the tested interference model at savanna clocks, the scoring (Table~\ref{tab:interference}) says nearly the opposite: poaching of $+30\%$ and enrichment of 25\% pass, and a cull is the danger. In either case size a cull against the herd's turnover, not as a rate copied from another reserve.
 
-The model cannot say what a real lion reserve will do. Neither column of Table~\ref{tab:scoreboard} is a savanna, and at sourced clocks M2 is unphysical. It has no seasons, space, age structure or chance, and its continuum populations survive crashes that would end a real herd. The last full modelling step added nutrient return, because that is the theme's claim. The step the calibration calls for is interference between lions, and section~8 takes it only as far as one scoring. Sourcing $w$ and repeating the analysis of sections~4 to~7 on that model is the next iteration. What the model says at both clocks tested is that the grass has an edge. For a short-lived herbivore, the animals most at risk from it are the ones at the top.
+The model cannot say what a real lion reserve will do. Neither column of Table~\ref{tab:scoreboard} is a savanna, and at sourced clocks M2 is unphysical. It has no seasons, space, age structure or chance, and its continuum populations survive crashes that would end a real herd. The last full modelling step added nutrient return, because that is the theme's claim. The step the calibration calls for is interference between lions, and section~8 takes it only as far as one scoring. Sourcing $w$ and repeating the analysis of sections~4 to~7 on that model is the next iteration. What the model says at the clocks tested is that the grass has an edge. For a short-lived herbivore, the animals most at risk from it are the ones at the top.
 
 % ---------------------------------------------------------------------------
 \bibliographystyle{plainnat}
