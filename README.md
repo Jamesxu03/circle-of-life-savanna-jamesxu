@@ -49,7 +49,8 @@ Each row gives a number as the report quotes it, the notebook that computes it a
 
 | Number as quoted in the report | Notebook | Section of the notebook |
 |---|---|---|
-| A pride meets the requirement only below q of about 0.00104 | `05_interventions` | Reintroduction (first of the two added cells) |
+| Lions regrow from a trace above the bar of 4.53 only below q of about 0.00104 (runs of 400,000 units) | `05_interventions` | Reintroduction (first of the two added cells) |
+| A cull of c = 0.2 takes mean lions from 9.06 to 7.13, mean grass from 0.745 to 0.797, lowest grass from 0.151 to 0.555, highest herd from 0.430 to 0.247 | `05_interventions` | Final mean lions for four (kappa, c) pairs, the added cell |
 | Every release establishes only from about q = 0.0010 down (a release of 4 never does at 0.0012); at q = 0.002 none establishes for z0 up to 6 or at 12, and 43% at 8 or 9 | `05_interventions` | Reintroduction (the original release table at q = 0.002 and the added table at q = 0.0008 to 0.0013) |
 | Largest Lyapunov exponent 0.007 at kappa = 1, seven runs spanning 0.0062 to 0.0072 | `03_M2_pride` | The chaos is measured (F6), seven-run cell |
 | Lion cycle of 131 time units and 228 crossings in 30,000 units | `03_M2_pride` | A Poincaré section and return map |

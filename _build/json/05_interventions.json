@@ -145,7 +145,19 @@
 ],
 [
 "Text",
-"The unmanaged mean is about 9.1, so at kappa = 1 the culls only remove lions: about 7.1 at c = 0.2 and about 4.8 at c = 0.4, which is only just above the bar of 4.53. The two enriched pairs keep about 7.4 lions (kappa = 1.15, c = 0.2) and 5.6 (kappa = 1.25, c = 0.4). At kappa = 1 I would keep none, since a cull buys nothing there. A cull paired with enrichment keeps the pride above the bar at the nominal parameters, but whether that is worth keeping depends on how well the parameters are known, as the next cell shows."
+"The unmanaged mean is about 9.1, so at kappa = 1 the culls remove lions: about 7.1 at c = 0.2 and about 4.8 at c = 0.4, which is only just above the bar of 4.53. The two enriched pairs keep about 7.4 lions (kappa = 1.15, c = 0.2) and 5.6 (kappa = 1.25, c = 0.4). At kappa = 1 a cull buys no lions; what it does to the grass and the herd is measured in the next cell. A cull paired with enrichment keeps the pride above the bar at the nominal parameters, but whether that is worth keeping depends on how well the parameters are known, as the scoreboard below shows."
+],
+[
+"Text",
+"The equilibrium argument says the fixed point's herd and grass do not move with c. It does not say the cycle around that point stays the same. This cell measures grass, herd and lions on the attractor itself, with and without the light cull: a run of 60,000 time units from (0.8, 0.15, 9), with the first 15,000 discarded."
+],
+[
+"Input",
+"cullStats = Table[Module[{s = run[{0.8, 0.15, 9.}, 0, 1, 60000, cv, pars], ts = Range[15000., 60000., 0.25], xs, ys, zs},\n    {xs, ys, zs} = Table[s[[i]][ts], {i, 3}];\n    {cv, Mean[xs], Min[xs], Mean[ys], Max[ys], Mean[zs]}], {cv, {0., 0.2}}];\nGrid[Prepend[Round[#, 0.001] & /@ cullStats, {\"c\", \"mean grass\", \"lowest grass\", \"mean herd\", \"highest herd\", \"mean lions\"}], Frame -> All]"
+],
+[
+"Text",
+"The cull at c = 0.2 costs about a fifth of the lions (9.06 to 7.13) and damps the swings. Mean grass rises from 0.745 to 0.797 and its lowest point from 0.151 to 0.555; the herd's highest point falls from 0.430 to 0.247, below the fold at 0.267. The mean herd moves little (0.139 to 0.130, towards the unchanged equilibrium 0.125). So a light cull is a trade, fewer lions for steadier grass, and not a measure that achieves nothing."
 ],
 [
 "Section",
