@@ -49,7 +49,8 @@
 \begin{document}
 \maketitle
 
-\noindent\textbf{Repository:} \url{https://github.com/Jamesxu03/circle-of-life-savanna-jamesxu}
+\noindent\textbf{Repository:} \url{https://github.com/Jamesxu03/circle-of-life-savanna-jamesxu}\\[4pt]
+\textbf{Disclaimer:} Generative AI (Claude by Anthropic: Fable~5.2 and Opus~5.5, with smaller Claude models for routine checks; used through Claude Code, \url{https://claude.com/claude-code}, 5--10 December 2026) proposed the model sequence, wrote and ran the Wolfram code and made the figures, found and checked the references, and drafted and checked the text of this report. I set the task, took the modelling decisions it put to me, and checked and revised its output, and I take responsibility for the content.
 
 \begin{abstract}
 A reserve manager has three dials: pasture richness, poaching and culling. I model the reserve as a grass--grazer--lion food chain built one level at a time, and test each dial against a requirement: after 3{,}000 time units, lions must average more than half their unmanaged number in 95\% of parameter draws within $\pm20\%$. On the literature parameters, about 20\% enrichment or 66\% extra lion mortality loses the pride with no warning in the lion count, while the herd average gives one, and recovery needs a far deeper cut in poaching. Returning carcass nutrients acts as enrichment. With a grazer four times slower these cliffs vanish, so the verdicts depend on how fast the herbivore lives.
@@ -592,18 +593,6 @@ One rule is conditional. If the reserve's main herbivore is short-lived, months 
 The model cannot say what a real lion reserve will do. Neither column of Table~\ref{tab:scoreboard} is a savanna, and at sourced clocks M2 is unphysical. It has no seasons, space, age structure or chance, and its continuum populations survive crashes that would end a real herd. The last full modelling step added nutrient return, because that is the theme's claim. The step the calibration calls for is interference between lions, and section~8 takes it only as far as one scoring. Sourcing $w$ and repeating the analysis of sections~4 to~7 on that model is the next iteration. What the model does say, at every clock, is that the grass has an edge. For a short-lived herbivore, the animals most at risk from it are the ones at the top.
 
 % ---------------------------------------------------------------------------
-\section*{Use of generative AI}
-
-This coursework was produced with extensive use of a generative AI assistant (Claude, by Anthropic, used through the Claude Code application) between 5 and 10 December 2026. I set the task and its constraints, took the decisions the assistant put to me, and reviewed and revised its output. The assistant did the following.
-\begin{itemize}\setlength{\itemsep}{0pt}
-  \item \emph{Planning.} It read the course material and past reports and proposed the system, the sequence of models M0 to M3, the design requirement and the interventions.
-  \item \emph{Code and figures.} It wrote the Wolfram Language code in the repository (\texttt{00\_common.wl}, the six notebooks and the scripts that build and test them), ran it, and generated the figures. It also drafted the explanatory text in the notebooks.
-  \item \emph{Literature.} It searched for and checked the references and extracted the sourced rates in Table~\ref{tab:parameters}.
-  \item \emph{Text.} It drafted the text, tables and captions of this report, which I then revised.
-  \item \emph{Review.} It checked the draft's numbers, citations and figures against the notebooks and sources, and marked the draft against the module's learning outcomes; the draft was revised in response.
-\end{itemize}
-I take responsibility for the content of this report.
-
 \bibliographystyle{plainnat}
 \bibliography{references}
 
